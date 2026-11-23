@@ -1,1 +1,0 @@
-"""iContent Studio (web UI)."""
