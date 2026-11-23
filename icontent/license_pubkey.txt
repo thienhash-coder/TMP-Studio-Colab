@@ -1,6 +1,7 @@
-# Dán vào dòng dưới cùng khoá CÔNG KHAI iContent mà lệnh keygen sinh ra trên máy tác giả:
+# Chưa có khoá công khai — chạy trên máy tác giả để tạo cặp khoá mới:
 #     icontent.cmd keygen generate
-# Một dòng 43 ký tự. Khoá công khai đưa lên git được. Không bao giờ dán khoá bí mật vào đây.
+# Lệnh đó ghi khoá công khai (một dòng 43 ký tự) vào đây. Khoá công khai đưa lên git được.
+# Không bao giờ dán khoá bí mật vào đây.
 # Có dòng khoá thì `icontent.cmd release` ra bản khoá bản quyền; chưa có thì lệnh đó từ chối (trừ khi thêm --free).
 # LƯU Ý: tạo cặp khoá mới làm mọi key cũ do cặp khoá trước cấp hết hiệu lực, phải cấp lại.
 oiVtW3CFzzgdYkpVBA4RlqcDk_nmYhUHnFfxJGLXQqQ
