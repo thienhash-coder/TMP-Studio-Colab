@@ -37,7 +37,7 @@ SKIP_SUFFIX = {".pyc", ".pyo", ".log", ".bak", ".part", ".copying"}
 SKIP_NAMES = {"Thumbs.db", ".DS_Store", "desktop.ini", "_build_info.py"}      # _build_info.py do chính lệnh này sinh vào gói
 # những thứ chỉ có trên máy đóng gói: nằm đâu trong gói cũng không được có
 PRIVATE_NAMES = {"keys.json", "config.yaml", "presets.json", "trends_saved.json", "cookies.txt", "index.json", ".freecut-workspace.json",
-                 "license.json", ".install_id"}
+                 "license.json", ".install_id", "license_private.key"}  # khoá riêng ký bản quyền: không bao giờ vào gói
 PUBKEY_FILE = "license_pubkey.txt"      # khoá CÔNG KHAI iContent của bot cấp key (công khai, được commit)
 # chỉ dò mẫu key trong mã của chính iContent: thư viện đóng gói sẵn của Trình dựng có chuỗi ngẫu nhiên dài, dò mẫu dễ báo nhầm
 KEY_PATTERNS = [re.compile(p) for p in (rb"AIza[0-9A-Za-z_\-]{35}", rb"sk-ant-[A-Za-z0-9_\-]{20,}", rb"sk-[A-Za-z0-9]{40,}", rb"hf_[A-Za-z0-9]{30,}")]
@@ -212,12 +212,12 @@ def resolve_pubkey(pubkey: str | None, root: Path = ROOT) -> str:
     except ValueError:
         ok = False
     if not ok:
-        raise RuntimeError("Khoá công khai không đúng dạng: phải là dòng 43 ký tự bot in ra sau lệnh python -m ikey.keygen icontent --enable")
+        raise RuntimeError("Khoá công khai không đúng dạng: phải là dòng 43 ký tự do lệnh icontent.cmd keygen generate sinh ra trên máy tác giả")
     return raw
 
 
 def build_info(pubkey: str, bot: str, version: str) -> str:
-    return ('"""Sinh tự động bởi `icontent release`. Không sửa tay: bản phát hành này khoá bản quyền, key do bot Telegram cấp."""\n'
+    return ('"""Sinh tự động bởi `icontent release`. Không sửa tay: bản phát hành này khoá bản quyền, key do tác giả ký bằng khoá riêng giữ trên máy mình."""\n'
             f"PUBLIC_KEY = {pubkey!r}\nENFORCE = True\nTELEGRAM = {bot!r}\nVERSION = {version!r}\n")
 
 
@@ -266,8 +266,8 @@ def build(out_dir: Path | None = None, root: Path = ROOT, python: str | None = N
     out_dir = Path(out_dir or root / "dist")
     pub = "" if free else resolve_pubkey(pubkey, root)
     if not free and not pub:
-        raise RuntimeError("Chưa có khoá công khai iContent của bot cấp key. Trên VPS chạy: python -m ikey.keygen icontent --enable, "
-                           f"chép dòng khoá công khai vào icontent/{PUBKEY_FILE} (hoặc --pubkey), rồi đóng gói lại. Muốn bản không khoá: --free")
+        raise RuntimeError("Chưa có khoá công khai iContent. Trên máy tác giả chạy: icontent.cmd keygen generate, "
+                           f"lệnh đó ghi khoá công khai vào icontent/{PUBKEY_FILE} (hoặc --pubkey), rồi đóng gói lại. Muốn bản không khoá: --free")
     bot = (bot or DEFAULT_BOT).lstrip("@")
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{3,31}", bot):
         raise RuntimeError(f"Tên bot Telegram không hợp lệ: {bot}")

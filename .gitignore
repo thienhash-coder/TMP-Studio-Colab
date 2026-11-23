@@ -1,0 +1,11 @@
+# Khoá riêng ký bản quyền iContent — CHỈ tác giả giữ trên máy mình, không bao giờ commit.
+# File này do `icontent.cmd keygen generate` tạo ở %LOCALAPPDATA%\iContent\license_private.key (ngoài repo),
+# nhưng chặn cả trường hợp ai đó vô tình copy nó vào repo.
+license_private.key
+**/license_private.key
+*.private.key
+icontent/license_private.key
+
+# File riêng tư khác của máy tác giả (đã có trong release.py PRIVATE_NAMES, chặn luôn ở git)
+license.json
+.install_id
