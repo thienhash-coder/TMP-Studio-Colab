@@ -10,7 +10,7 @@ deep-translator>=1.9 # dịch miễn phí khi chưa kết nối AI
 sherpa-onnx>=2.0      # nhận diện người nói (dấu giọng, CPU)
 scipy>=1.11
 rapidocr>=3.0         # OCR (ONNX): tự dò + đọc phụ đề Trung in sẵn
-fastapi>=0.110        # iContent Studio (web UI)
+fastapi>=0.110        # TMP-Studio (web UI)
 uvicorn>=0.30
 # GPU NVIDIA cho faster-whisper (CUDA 12)
 nvidia-cublas-cu12; sys_platform == "win32" or sys_platform == "linux"

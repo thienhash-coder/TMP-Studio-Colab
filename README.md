@@ -1,4 +1,4 @@
-# iContent Studio
+# TMP-Studio
 
 Dán link Douyin / Bilibili / Xiaohongshu / Weibo... → tool tự **tải video → nhận dạng tiếng Trung (ghép với sub gốc in trên video) → dịch sang tiếng Việt có ngữ cảnh → lồng tiếng giọng nam/nữ khớp timeline → xóa hẳn sub gốc, burn phụ đề kiểu TikTok → xuất video nhiều khung + ảnh bìa + tiêu đề/caption/hashtag**. Có giao diện web để sửa từng câu, nghe thử và xuất lại.
 
@@ -11,7 +11,7 @@ link ─► download ─► audio ─► separate ─► hardsub ─► asr ─�
 
 Mỗi bước lưu kết quả vào `workspace/<job>/`, nên chạy lại sẽ bỏ qua bước đã xong và chỉ làm lại phần thay đổi.
 
-**iContent miễn phí.** Thấy hữu ích thì [mời tác giả ly cà phê](#mời-tác-giả-cà-phê). Việc ủng hộ hoàn toàn tự nguyện, không ảnh hưởng đến quyền sử dụng.
+**TMP-Studio miễn phí.** Thấy hữu ích thì [mời tác giả ly cà phê](#mời-tác-giả-cà-phê). Việc ủng hộ hoàn toàn tự nguyện, không ảnh hưởng đến quyền sử dụng.
 
 ## Điểm nổi bật
 
@@ -27,7 +27,7 @@ Mỗi bước lưu kết quả vào `workspace/<job>/`, nên chạy lại sẽ b
 - **Video kể chuyện từ ảnh:** dán kịch bản hoặc nhờ AI viết từ một ý tưởng, mỗi cảnh một ảnh (ảnh tự có, ảnh trong thư viện, hoặc Gemini vẽ), lời dẫn và phụ đề tự khớp, máy quay zoom và lia nhẹ, chuyển cảnh, nhạc nền tự nhỏ đi khi có lời. Có sẵn một loạt ảnh thì chọn cùng lúc, mỗi ảnh thành một cảnh.
 - **Nhân vật nhất quán:** mỗi nhân vật lưu 1 đến 4 ảnh mẫu (tải lên hoặc AI vẽ từ mô tả), AI vẽ mọi cảnh giữ đúng mặt, tóc, quần áo. Nguồn vẽ: Google Gemini, OpenAI (ChatGPT), Meta Muse Image, Cloudflare (có hạn mức miễn phí), hoặc chép lời nhắn sang ChatGPT, Copilot trên web rồi dán ảnh về.
 - **Đọc văn bản:** dán chữ, chọn giọng (VieNeu chạy trên máy hoặc Edge), ra file MP3 kèm phụ đề SRT khớp từng câu.
-- **Trình dựng tự do kiểu CapCut:** nhiều track hình và tiếng, keyframe, chuyển cảnh, hiệu ứng, chỉnh màu, chữ chuyển động, giao diện tiếng Việt. Từ Studio bấm một nút là mở video đã xóa sub và lồng tiếng, phụ đề nằm trên track riêng sửa được; dựng xong gửi về iContent để kiểm định và đóng gói đăng. Dựa trên [FreeCut](https://github.com/walterlow/freecut) (giấy phép MIT).
+- **Trình dựng tự do kiểu CapCut:** nhiều track hình và tiếng, keyframe, chuyển cảnh, hiệu ứng, chỉnh màu, chữ chuyển động, giao diện tiếng Việt. Từ Studio bấm một nút là mở video đã xóa sub và lồng tiếng, phụ đề nằm trên track riêng sửa được; dựng xong gửi về TMP-Studio để kiểm định và đóng gói đăng. Dựa trên [FreeCut](https://github.com/walterlow/freecut) (giấy phép MIT).
 - **Sửa ảnh:** trình sửa ảnh đầy đủ (lớp, chữ, hiệu ứng, cắt, tẩy) nhúng sẵn, giao diện tiếng Việt, mở thẳng khung hình đã xóa sub, lưu làm ảnh bìa hoặc sticker. Dựa trên [miniPaint](https://github.com/viliusle/miniPaint) (giấy phép MIT).
 - **Lồng tiếng từng câu:** thu giọng của bạn bằng micro hoặc tải file âm thanh cho đúng câu đó, đọc thử bản đang sửa, dịch lại một câu.
 - **Studio như phần mềm dựng phim:**
@@ -51,13 +51,13 @@ Mỗi bước lưu kết quả vào `workspace/<job>/`, nên chạy lại sẽ b
 
 ## Cài đặt (Windows)
 
-Giải nén file zip, rồi bấm đúp file **`Cai dat iContent.cmd`**. Cần mạng Internet, lần đầu mất khoảng 5 đến 15 phút.
+Giải nén file zip, rồi bấm đúp file **`Cai dat TMP-Studio.cmd`**. Cần mạng Internet, lần đầu mất khoảng 5 đến 15 phút.
 
-Bộ cài tự tìm Python 3.11 đến 3.13 (chưa có thì cài Python 3.13 qua `winget`), môi trường cũ bị hỏng thì tự tạo lại, tạo `.venv`, cài thư viện, kiểm tra ffmpeg (chưa có thì cài qua `winget`), tạo `config.yaml`, chạy `doctor`, đặt biểu tượng **iContent Studio** lên màn hình nền rồi mở phần mềm. Lỗi mạng giữa chừng thì chạy lại, phần đã tải không phải tải lại. Thư mục cài có dấu tiếng Việt hay dấu nháy đều được. Tạo lại biểu tượng bất cứ lúc nào bằng `.\icontent.cmd shortcut`.
+Bộ cài tự tìm Python 3.11 đến 3.13 (chưa có thì cài Python 3.13 qua `winget`), môi trường cũ bị hỏng thì tự tạo lại, tạo `.venv`, cài thư viện, kiểm tra ffmpeg (chưa có thì cài qua `winget`), tạo `config.yaml`, chạy `doctor`, đặt biểu tượng **TMP-Studio** lên màn hình nền rồi mở phần mềm. Lỗi mạng giữa chừng thì chạy lại, phần đã tải không phải tải lại. Thư mục cài có dấu tiếng Việt hay dấu nháy đều được. Tạo lại biểu tượng bất cứ lúc nào bằng `.\tmp-studio.cmd shortcut`.
 
 Bộ cài dừng sớm, báo đúng một câu dễ hiểu, khi gặp lỗi hay gặp: bấm đúp ngay trong cửa sổ xem file zip (chưa giải nén), đặt trong Program Files (không ghi được), ổ còn dưới 4 GB, Windows 32-bit. Thư mục nằm trong OneDrive thì nhắc chuyển ra ngoài. Bản phát hành có `constraints.txt`: thư viện được cài đúng phiên bản đã chạy qua bộ test; không cài được thì tự thử lại với phiên bản mới nhất.
 
-**Cập nhật bản mới:** giải nén đè lên đúng thư mục cũ rồi bấm đúp `Cai dat iContent.cmd` lần nữa. Video, cấu hình, key, giọng đã thu được giữ nguyên. Lần mở đầu sau khi cập nhật, Trang chủ hiện **Có gì mới**.
+**Cập nhật bản mới:** giải nén đè lên đúng thư mục cũ rồi bấm đúp `Cai dat TMP-Studio.cmd` lần nữa. Video, cấu hình, key, giọng đã thu được giữ nguyên. Lần mở đầu sau khi cập nhật, Trang chủ hiện **Có gì mới**.
 
 Để dịch hay nhất, vào **Cài đặt → Kết nối AI**, chọn nhà cung cấp, dán API key, bấm **Dịch thử** (người mới thì làm ngay ở bước 1 của hướng dẫn lần đầu):
 
@@ -76,11 +76,11 @@ Lần đầu chạy, tool tải model nhận dạng (`large-v3-turbo` khoảng 1
 
 Tùy chọn **tách nhạc nền** để lồng tiếng sạch mà vẫn giữ BGM: `.\.venv\Scripts\pip install "audio-separator[gpu]"`. Gói này nặng vì kéo theo PyTorch. Nếu không cài, tool vẫn giữ tiếng gốc nhỏ và tự hạ nó xuống khi có lời lồng.
 
-## iContent Studio (giao diện)
+## TMP-Studio (giao diện)
 
-Bấm đúp biểu tượng **iContent Studio** hoặc file **`iContent Studio.cmd`**: phần mềm mở thành cửa sổ riêng (dùng Edge hoặc Chrome có sẵn trên máy, hồ sơ riêng, không đụng tới trình duyệt của bạn). Đóng cửa sổ thì khoảng 3 phút sau phần mềm tự tắt; còn video đang xử lý, hoặc còn tab trình duyệt đang mở iContent, thì chưa tắt. Nhật ký nằm ở `workspace/studio.log`.
+Bấm đúp biểu tượng **TMP-Studio** hoặc file **`TMP-Studio.cmd`**: phần mềm mở thành cửa sổ riêng (dùng Edge hoặc Chrome có sẵn trên máy, hồ sơ riêng, không đụng tới trình duyệt của bạn). Đóng cửa sổ thì khoảng 3 phút sau phần mềm tự tắt; còn video đang xử lý, hoặc còn tab trình duyệt đang mở TMP-Studio, thì chưa tắt. Nhật ký nằm ở `workspace/studio.log`.
 
-Muốn xem nhật ký trên dòng lệnh, hoặc dùng trình duyệt thường: `.\icontent.cmd ui` rồi mở http://127.0.0.1:8765.
+Muốn xem nhật ký trên dòng lệnh, hoặc dùng trình duyệt thường: `.\tmp-studio.cmd ui` rồi mở http://127.0.0.1:8765.
 
 | Trang | Làm gì |
 |---|---|
@@ -103,22 +103,22 @@ Cài đặt ở trang này được lưu vào `config.yaml` (bản cũ lưu ở 
 
 ## Trang chủ
 
-Mở iContent là vào **Trang chủ**:
+Mở TMP-Studio là vào **Trang chủ**:
 
 - **Bạn muốn làm gì:** 8 việc thường làm (dịch và lồng tiếng video, truyện AI từ ý tưởng, video từ ảnh của tôi, kể chuyện từng cảnh, đọc văn bản, thumbnail, dựng tự do, tìm video thịnh hành). Bấm là vào thẳng, hai việc làm video từ ý tưởng, từ ảnh mở sẵn quy trình mẫu.
 - **Đang chạy:** video đang dịch, đang dựng, quy trình đang chạy, kèm tiến độ.
 - **Gần đây:** mọi thứ vừa làm ở một chỗ (video dịch, câu chuyện, quy trình, giọng đọc), lọc theo loại, bấm là mở lại.
-- **Máy đã sẵn sàng chưa:** FFmpeg, card đồ họa, mô hình AI trên máy, AI dịch và viết kịch bản, AI vẽ ảnh, giọng của tôi, trình dựng, ổ đĩa còn trống. Mục nào thiếu có nút sửa ngay. Trạng thái key vẽ ảnh lấy từ lần vẽ thật gần nhất: key Gemini gói miễn phí có key nhưng không vẽ được ảnh nào, iContent nói rõ điều đó thay vì báo "sẵn sàng".
+- **Máy đã sẵn sàng chưa:** FFmpeg, card đồ họa, mô hình AI trên máy, AI dịch và viết kịch bản, AI vẽ ảnh, giọng của tôi, trình dựng, ổ đĩa còn trống. Mục nào thiếu có nút sửa ngay. Trạng thái key vẽ ảnh lấy từ lần vẽ thật gần nhất: key Gemini gói miễn phí có key nhưng không vẽ được ảnh nào, TMP-Studio nói rõ điều đó thay vì báo "sẵn sàng".
 
-Video xong hay lỗi trong lúc bạn đang ở cửa sổ khác thì Windows hiện thông báo ở góc màn hình, bấm vào là mở đúng video (lần bấm đầu tiên trong iContent sẽ hỏi cho phép thông báo).
+Video xong hay lỗi trong lúc bạn đang ở cửa sổ khác thì Windows hiện thông báo ở góc màn hình, bấm vào là mở đúng video (lần bấm đầu tiên trong TMP-Studio sẽ hỏi cho phép thông báo).
 
-Có key Gemini mà AI dịch đang chọn (Claude, OpenAI...) chưa có key thì iContent tự dịch bằng Gemini, không phải dịch offline.
+Có key Gemini mà AI dịch đang chọn (Claude, OpenAI...) chưa có key thì TMP-Studio tự dịch bằng Gemini, không phải dịch offline.
 
 ### Hướng dẫn lần đầu
 
-Người mới mở iContent (chưa có video, câu chuyện nào) thì hướng dẫn 3 bước tự bật; ai cũng mở lại được bằng nút **Hướng dẫn 3 bước** ở Trang chủ hoặc `Ctrl+K`:
+Người mới mở TMP-Studio (chưa có video, câu chuyện nào) thì hướng dẫn 3 bước tự bật; ai cũng mở lại được bằng nút **Hướng dẫn 3 bước** ở Trang chủ hoặc `Ctrl+K`:
 
-1. **Kết nối AI miễn phí:** nút mở trang lấy key Gemini, chỉ cách bấm, một ô dán key. iContent dịch thử một câu bằng chính key đó; đúng thì mới lưu và từ đó dịch bằng Gemini (trừ khi đang dùng Claude, DeepSeek có key), sai thì không lưu gì và nói lý do.
+1. **Kết nối AI miễn phí:** nút mở trang lấy key Gemini, chỉ cách bấm, một ô dán key. TMP-Studio dịch thử một câu bằng chính key đó; đúng thì mới lưu và từ đó dịch bằng Gemini (trừ khi đang dùng Claude, DeepSeek có key), sai thì không lưu gì và nói lý do.
 2. **Chuẩn bị máy:** **Tải trước** mô hình AI còn thiếu (nhận giọng, giọng đọc VieNeu, nhận diện người nói) qua hàng đợi chung, có tiến độ, hủy được, để video đầu tiên chạy ngay. Thu **Giọng của tôi**. Cho biết có card NVIDIA không.
 3. **Làm video đầu tiên:** ba việc kèm cách làm một dòng: dịch video từ link, truyện AI từ ý tưởng, đọc văn bản.
 
@@ -130,7 +130,7 @@ Mọi thứ đã làm ở một chỗ: video dịch, câu chuyện, quy trình, 
 
 - **Chọn nhiều** rồi xóa một lần. Mặc định giữ video, phụ đề, ảnh bìa đã xuất trong thư mục output; muốn giải phóng hết thì đánh dấu **Xóa luôn video đã xuất**. Mục đang chạy không xóa được.
 - **Dung lượng:** thanh màu cho biết ổ đĩa đang dùng cho video dịch, kể chuyện, quy trình, video đã xuất, mô hình AI.
-- **Dọn dẹp** chỉ xóa thứ iContent tự tạo lại được, không mất video nào:
+- **Dọn dẹp** chỉ xóa thứ TMP-Studio tự tạo lại được, không mất video nào:
   - bản xuất thêm còn sót trong thư mục làm việc (bản cũ quên xóa sau khi đã chép sang output; chỉ xóa khi output có bản cùng cỡ);
   - bản nền cho Trình dựng (mở lại sẽ tự dựng; dự án đã mở trong Trình dựng giữ bản riêng);
   - ảnh khung hình xem trước, giọng nghe thử, file dựng dở.
@@ -141,22 +141,23 @@ Mọi thứ đã làm ở một chỗ: video dịch, câu chuyện, quy trình, 
 
 Bản phát hành cần kích hoạt; key miễn phí, do tác giả ký bằng khoá riêng giữ trên máy mình (không còn nằm trên VPS). Hạn 365 ngày, 2 máy cho mỗi tài khoản Telegram.
 
-- **Tác giả tạo cặp khoá mới (chỉ làm một lần, trên chính máy tác giả):** chạy `icontent.cmd keygen generate`. Khoá RIÊNG chỉ lưu ở `%LOCALAPPDATA%\iContent\license_private.key` — ngoài repo, ngoài gói phát hành, không bao giờ commit lên git; mất file này là mất khả năng ký key mới. Khoá CÔNG KHAI ghi vào `icontent/license_pubkey.txt` (được commit), `icontent release` nhúng nó vào bản phát hành.
-- **Tác giả ký key cho một máy:** chạy `icontent.cmd keygen sign --fingerprint <mã máy 32 ký tự hex> --customer <tên khách> --days 365`, chép key trả về gửi cho khách. Xem khoá công khai hiện tại: `icontent.cmd keygen public`.
+- **Tác giả tạo cặp khoá mới (chỉ làm một lần, trên chính máy tác giả):** chạy `tmp-studio.cmd keygen generate`. Khoá RIÊNG chỉ lưu ở `%LOCALAPPDATA%\TMP-Studio\license_private.key` — ngoài repo, ngoài gói phát hành, không bao giờ commit lên git; mất file này là mất khả năng ký key mới. Khoá CÔNG KHAI ghi vào `tmp_studio/license_pubkey.txt` (được commit), `tmp_studio release` nhúng nó vào bản phát hành.
+- **Tác giả ký key cho một máy:** chạy `tmp-studio.cmd keygen sign --fingerprint <mã máy 32 ký tự hex> --customer <tên khách> --days 365`, chép key trả về gửi cho khách. Xem khoá công khai hiện tại: `tmp-studio.cmd keygen public`.
 - **CẢNH BÁO:** tạo cặp khoá mới làm khoá công khai trong bản phát hành đổi, nên mọi key cũ do cặp khoá trước cấp sẽ KHÔNG còn chạy nữa và phải cấp lại bằng khoá mới.
-- **Khách:** lần mở đầu thấy màn **Kích hoạt** có **MÃ MÁY** (32 ký tự). Bấm **Nhận key qua Telegram** là mở bot với link `t.me/Kichhoatkey_bot?start=icontent_<mã máy>` (bot hiện thẻ xác nhận iContent), bấm **Yêu cầu kích hoạt**, thầy duyệt, bot gửi key, dán vào ô (dán cả tin nhắn của bot cũng được). Gia hạn: **Cài đặt › Bản quyền**; còn 14 ngày thì Trang chủ nhắc.
-- **Kiểm key** (`icontent/license.py`, offline): key `<payload>.<chữ ký>` ký Ed25519 bằng khoá riêng của tác giả; app chỉ có khoá công khai. Phải đúng `app: "iContent"`, đúng mã máy, còn hạn. Mã máy = sha256(MachineGuid của Windows | id ngẫu nhiên của lần cài)[:32]. Key và id lần cài nằm ở `%LOCALAPPDATA%\iContent`, nên cập nhật bản mới, cài lại vào thư mục khác trên cùng máy không phải xin key lại; chép sang máy khác thì không chạy.
-- **Khoá ở máy chủ:** chưa kích hoạt thì mọi API chức năng trả 403 (chỉ còn `/api/license`, `/api/about`), kể cả từ Trình dựng; `icontent run`, `icontent download` cũng dừng và in mã máy. Hết hạn trong lúc đang mở thì lần bấm kế tiếp chuyển sang màn Gia hạn. Dòng lệnh: `.\icontent.cmd license` xem mã máy, `.\icontent.cmd license <key>` kích hoạt.
-- **Ai bị khoá:** chỉ bản đóng gói bằng `icontent release` (gói có `icontent/_build_info.py` nhúng khoá công khai, `ENFORCE = True`; sửa cấu hình, biến môi trường không tắt được). Chạy từ mã nguồn như máy tác giả thì không khoá. Thử khoá trên máy mình: đặt `ICONTENT_LICENSE_ENFORCE=1` và `ICONTENT_LICENSE_PUBKEY=<khoá công khai>`.
+- **Đổi tên từ iContent sang TMP-Studio (11/2026):** tên hiển thị, gói Python (`tmp_studio`), lệnh (`tmp-studio.cmd`, `python -m tmp_studio`) và thư mục dữ liệu (`%LOCALAPPDATA%\TMP-Studio`) đều đổi theo. Key kích hoạt cũ và kích hoạt cũ ở `%LOCALAPPDATA%\iContent` **KHÔNG** dùng được nữa: app mới kiểm `app: "TMP-Studio"` và đọc key ở thư mục dữ liệu mới, nên người dùng phải kích hoạt lại bằng key do tác giả ký mới cho mã máy của mình.
+- **Khách:** lần mở đầu thấy màn **Kích hoạt** có **MÃ MÁY** (32 ký tự). Bấm **Nhận key qua Telegram** là mở bot với link `t.me/Kichhoatkey_bot?start=tmp-studio_<mã máy>` (bot hiện thẻ xác nhận TMP-Studio), bấm **Yêu cầu kích hoạt**, thầy duyệt, bot gửi key, dán vào ô (dán cả tin nhắn của bot cũng được). Gia hạn: **Cài đặt › Bản quyền**; còn 14 ngày thì Trang chủ nhắc.
+- **Kiểm key** (`tmp_studio/license.py`, offline): key `<payload>.<chữ ký>` ký Ed25519 bằng khoá riêng của tác giả; app chỉ có khoá công khai. Phải đúng `app: "TMP-Studio"`, đúng mã máy, còn hạn. Mã máy = sha256(MachineGuid của Windows | id ngẫu nhiên của lần cài)[:32]. Key và id lần cài nằm ở `%LOCALAPPDATA%\TMP-Studio`, nên cập nhật bản mới, cài lại vào thư mục khác trên cùng máy không phải xin key lại; chép sang máy khác thì không chạy.
+- **Khoá ở máy chủ:** chưa kích hoạt thì mọi API chức năng trả 403 (chỉ còn `/api/license`, `/api/about`), kể cả từ Trình dựng; `tmp_studio run`, `tmp_studio download` cũng dừng và in mã máy. Hết hạn trong lúc đang mở thì lần bấm kế tiếp chuyển sang màn Gia hạn. Dòng lệnh: `.\tmp-studio.cmd license` xem mã máy, `.\tmp-studio.cmd license <key>` kích hoạt.
+- **Ai bị khoá:** chỉ bản đóng gói bằng `tmp_studio release` (gói có `tmp_studio/_build_info.py` nhúng khoá công khai, `ENFORCE = True`; sửa cấu hình, biến môi trường không tắt được). Chạy từ mã nguồn như máy tác giả thì không khoá. Thử khoá trên máy mình: đặt `TMP_STUDIO_LICENSE_ENFORCE=1` và `TMP_STUDIO_LICENSE_PUBKEY=<khoá công khai>`.
 
 ## Phát hành bản mới (cho tác giả)
 
 ```
-.\icontent.cmd release            (bản khoá bản quyền, cần icontent\license_pubkey.txt)
-.\icontent.cmd release --free     (bản không khoá)
+.\tmp-studio.cmd release            (bản khoá bản quyền, cần tmp_studio\license_pubkey.txt)
+.\tmp-studio.cmd release --free     (bản không khoá)
 ```
 
-ra `dist\iContent-<phiên bản>.zip` (khoảng 95 MB) và file `.sha256`. Gói gồm mã nguồn, giao diện, Trình dựng đã build, bộ cài, `HUONG DAN.txt` cho người dùng, và `constraints.txt` (đúng phiên bản thư viện của máy đóng gói). Không bao giờ có `keys.json`, `config.yaml`, thư mục làm việc, output, giọng đã thu. Trước khi nén, lệnh dò lại toàn bộ: file nào chứa đúng một key đang có trên máy, hay mã của iContent có chuỗi giống API key, là dừng. File `.cmd`, `.ps1` luôn được ghi xuống dòng kiểu Windows. Nhớ tăng `__version__` trong `icontent/__init__.py` và thêm dòng vào `CHANGES` trong `icontent/about.py` (người dùng thấy ở **Có gì mới**).
+ra `dist\TMP-Studio-<phiên bản>.zip` (khoảng 95 MB) và file `.sha256`. Gói gồm mã nguồn, giao diện, Trình dựng đã build, bộ cài, `HUONG DAN.txt` cho người dùng, và `constraints.txt` (đúng phiên bản thư viện của máy đóng gói). Không bao giờ có `keys.json`, `config.yaml`, thư mục làm việc, output, giọng đã thu. Trước khi nén, lệnh dò lại toàn bộ: file nào chứa đúng một key đang có trên máy, hay mã của TMP-Studio có chuỗi giống API key, là dừng. File `.cmd`, `.ps1` luôn được ghi xuống dòng kiểu Windows. Nhớ tăng `__version__` trong `tmp_studio/__init__.py` và thêm dòng vào `CHANGES` trong `tmp_studio/about.py` (người dùng thấy ở **Có gì mới**).
 
 ## Quy trình kéo thả
 
@@ -166,7 +167,7 @@ ra `dist\iContent-<phiên bản>.zip` (khoảng 95 MB) và file `.sha256`. Gói 
 - **Các khối:** Ý tưởng, Kịch bản có sẵn, Ảnh của tôi; AI viết kịch bản, Chia cảnh; Ảnh mẫu nhân vật, Vẽ ảnh từng cảnh; Giọng đọc (có Giọng của tôi), Nhạc nền; Dựng video; Thumbnail, Mở Trình dựng, Xuất bộ đăng bài.
 - **Thao tác:** kéo khối từ bảng trái vào (bấm vào khối thì nó tự nối tiếp khối đang chọn). Nối dây bằng cách kéo từ chấm bên phải khối này sang chấm cùng màu bên trái khối kia; mỗi màu là một loại dữ liệu (chữ, ảnh, câu chuyện, video, thumbnail), sai loại thì không nối được. Bấm khối để chỉnh thiết lập, phím Delete để xóa khối hoặc dây. Kéo nền để di chuyển, lăn chuột để phóng to.
 - **Khi chạy:** từng khối sáng lên, xong thì hiện kết quả ngay trên khối (ảnh cảnh, video, thumbnail, nút mở thư mục xuất). Câu chuyện tạo ra nằm trong Kể chuyện để sửa tay. Chạy lại không tốn thêm: AI không viết lại khi đầu vào không đổi, cảnh đã có ảnh không vẽ lại, video không dựng lại khi câu chuyện không đổi.
-- **Khối có dấu $** gọi AI vẽ ảnh trả phí. Trước khi chạy, iContent hỏi lại kèm số ảnh ước tính và giá.
+- **Khối có dấu $** gọi AI vẽ ảnh trả phí. Trước khi chạy, TMP-Studio hỏi lại kèm số ảnh ước tính và giá.
 - **Xuất bộ đăng bài:** thư mục `output\dang_bai\<tên>` gồm video, `thumbnail.jpg` và `mo_ta.txt`.
 
 ## Thumbnail
@@ -186,7 +187,7 @@ Trang Sửa ảnh cũ (miniPaint) vẫn dùng để thiết kế lớp ảnh ph�
 
 **Kể chuyện** (thanh bên trái): bấm **Câu chuyện mới**, chọn một trong ba cách:
 
-1. **AI viết từ ý tưởng:** viết một câu ý tưởng, chọn độ dài. AI viết lời dẫn tiếng Việt, chia cảnh, mô tả hình từng cảnh và lập danh sách nhân vật. Dùng AI đang kết nối trong Cài đặt (Claude, DeepSeek...), không có thì dùng Gemini nếu đã có key (gói miễn phí của Gemini viết kịch bản được). iContent tự chọn model Gemini Flash mới nhất đang trả lời nhanh, vì Google cho model cũ nghỉ hưu và model mới ra có lúc quá tải.
+1. **AI viết từ ý tưởng:** viết một câu ý tưởng, chọn độ dài. AI viết lời dẫn tiếng Việt, chia cảnh, mô tả hình từng cảnh và lập danh sách nhân vật. Dùng AI đang kết nối trong Cài đặt (Claude, DeepSeek...), không có thì dùng Gemini nếu đã có key (gói miễn phí của Gemini viết kịch bản được). TMP-Studio tự chọn model Gemini Flash mới nhất đang trả lời nhanh, vì Google cho model cũ nghỉ hưu và model mới ra có lúc quá tải.
 2. **Tôi có kịch bản:** dán kịch bản. Mỗi đoạn văn ít nhất một cảnh, đoạn dài chia theo câu. Có AI thì tick để AI chia cảnh và gợi ý hình, giữ nguyên lời.
 3. **Từ ảnh của tôi:** chọn nhiều ảnh cùng lúc, mỗi ảnh thành một cảnh theo đúng thứ tự, thêm lời dẫn sau nếu muốn. Cảnh không có lời dài 3 giây.
 
@@ -196,7 +197,7 @@ Trong câu chuyện:
 - **Từng cảnh:** chọn chuyển động máy quay, kiểu chuyển cảnh vào cảnh đó (để trống là theo kiểu chung) và thời lượng. Cảnh có lời: thời lượng là tối thiểu, lời dài hơn thì cảnh tự dài theo, lời không bao giờ bị cắt. Cảnh im lặng: đúng thời lượng đặt, để trống là 3 giây.
 - **Chuyển cảnh, mở đầu, kết thúc** (bảng bên phải): kiểu chuyển cảnh chung (mờ chồng, trượt, quét, mở tròn, cắt thẳng...) và độ dài chuyển. Bật **Cảnh mở đầu** để có tiêu đề lớn trên ảnh cảnh đầu làm mờ (trống thì lấy tên câu chuyện, thêm dòng phụ như "Tập 1"), bật **Cảnh kết thúc** để có lời kêu gọi và tên kênh trên ảnh cảnh cuối.
 - **Dựng video:** đọc lời dẫn, ghép ảnh với chuyển động máy quay, chuyển cảnh, phụ đề, nhạc nền (tự nhỏ đi khi có lời). File ra trong thư mục `output`, tên bắt đầu bằng `kechuyen_`, kèm `.srt`.
-- **Trình dựng:** mở câu chuyện trong trình dựng tự do để tự sắp xếp như CapCut. Mỗi cảnh là một clip riêng ở V1, lời dẫn của cảnh đó ở A1 (kéo đổi chỗ cảnh thì lời đi theo), phụ đề từng cảnh ở V2, chữ mở đầu và kết thúc là lớp chữ sửa được ở V3, nhạc nền ở A2 tự nhỏ đi khi có lời. Các cảnh nối thẳng, chuyển cảnh thêm trong trình dựng. Lần đầu iContent đọc lời và dựng từng cảnh (vài giây mỗi cảnh); sửa câu chuyện rồi mở lại thì cảnh nào không đổi được dùng lại. Xuất xong bấm **Gửi về iContent**: file `kechuyen_..._dung.mp4` nằm trong `output` và hiện ở mục **Kết quả** của câu chuyện.
+- **Trình dựng:** mở câu chuyện trong trình dựng tự do để tự sắp xếp như CapCut. Mỗi cảnh là một clip riêng ở V1, lời dẫn của cảnh đó ở A1 (kéo đổi chỗ cảnh thì lời đi theo), phụ đề từng cảnh ở V2, chữ mở đầu và kết thúc là lớp chữ sửa được ở V3, nhạc nền ở A2 tự nhỏ đi khi có lời. Các cảnh nối thẳng, chuyển cảnh thêm trong trình dựng. Lần đầu TMP-Studio đọc lời và dựng từng cảnh (vài giây mỗi cảnh); sửa câu chuyện rồi mở lại thì cảnh nào không đổi được dùng lại. Xuất xong bấm **Gửi về TMP-Studio**: file `kechuyen_..._dung.mp4` nằm trong `output` và hiện ở mục **Kết quả** của câu chuyện.
 
 Nguồn vẽ ảnh, chọn ở đầu trang câu chuyện (key nhập trong Cài đặt, mục **Tạo ảnh AI**; giá theo trang của từng hãng, 11/2026):
 
@@ -208,11 +209,11 @@ Nguồn vẽ ảnh, chọn ở đầu trang câu chuyện (key nhập trong Cài
 | Cloudflare Workers AI, FLUX.1 schnell | miễn phí trong hạn mức hằng ngày | không, chỉ giữ bằng mô tả |
 | ChatGPT, Copilot bản miễn phí trên web | miễn phí | tự đính kèm ảnh mẫu khi dán lời nhắn |
 
-ChatGPT và Copilot bản miễn phí không có API, iContent không tự động hóa trang web của họ (trái điều khoản, và hỏng mỗi khi họ đổi giao diện). Ở từng cảnh bấm **Chép lời nhắn** (đã kèm mô tả nhân vật), dán sang đó để vẽ, chép ảnh vẽ xong rồi bấm **Dán ảnh** (hoặc bấm vào cảnh và nhấn Ctrl+V). Trước khi vẽ hàng loạt, iContent hỏi lại kèm giá; một cảnh đang vẽ thì không bấm vẽ lần nữa được, để không bị tính tiền hai lần. Ảnh do Gemini vẽ có watermark ẩn SynthID của Google.
+ChatGPT và Copilot bản miễn phí không có API, TMP-Studio không tự động hóa trang web của họ (trái điều khoản, và hỏng mỗi khi họ đổi giao diện). Ở từng cảnh bấm **Chép lời nhắn** (đã kèm mô tả nhân vật), dán sang đó để vẽ, chép ảnh vẽ xong rồi bấm **Dán ảnh** (hoặc bấm vào cảnh và nhấn Ctrl+V). Trước khi vẽ hàng loạt, TMP-Studio hỏi lại kèm giá; một cảnh đang vẽ thì không bấm vẽ lần nữa được, để không bị tính tiền hai lần. Ảnh do Gemini vẽ có watermark ẩn SynthID của Google.
 
 **Đọc văn bản** (thanh bên trái): dán chữ (tối đa 30.000 ký tự một lần), chọn bộ giọng, giọng, tốc độ, bấm **Tạo giọng đọc**. File MP3 và phụ đề SRT nằm trong `output\giong_doc`. VieNeu chạy trên máy, đọc bao nhiêu cũng được; Edge cần mạng và đôi khi bị Microsoft giới hạn nếu đọc quá nhiều.
 
-**Giọng của tôi:** bấm nút micro cạnh ô chọn giọng (Đọc văn bản, Kể chuyện, phần Giọng đọc của Studio). Bấm **Thu âm** rồi đọc to đoạn gợi ý 10 đến 20 giây ở chỗ yên tĩnh, hoặc **Tải file ghi âm** (mp3, m4a, wav, cả video). iContent tự lấy 8 giây có tiếng nói rõ nhất, cắt ở chỗ lặng, chỉnh âm lượng, rồi báo nếu mẫu ngắn, ồn hoặc rè. Giọng đó hiện trong nhóm **Giọng của tôi** ở mọi ô chọn giọng VieNeu: đọc văn bản, lời dẫn kể chuyện, lồng tiếng video đều dùng được, chạy hẳn trên máy. Mẫu nằm trong `assets\voices` (không đưa lên git). Chỉ dùng giọng của chính mình, hoặc của người đã đồng ý.
+**Giọng của tôi:** bấm nút micro cạnh ô chọn giọng (Đọc văn bản, Kể chuyện, phần Giọng đọc của Studio). Bấm **Thu âm** rồi đọc to đoạn gợi ý 10 đến 20 giây ở chỗ yên tĩnh, hoặc **Tải file ghi âm** (mp3, m4a, wav, cả video). TMP-Studio tự lấy 8 giây có tiếng nói rõ nhất, cắt ở chỗ lặng, chỉnh âm lượng, rồi báo nếu mẫu ngắn, ồn hoặc rè. Giọng đó hiện trong nhóm **Giọng của tôi** ở mọi ô chọn giọng VieNeu: đọc văn bản, lời dẫn kể chuyện, lồng tiếng video đều dùng được, chạy hẳn trên máy. Mẫu nằm trong `assets\voices` (không đưa lên git). Chỉ dùng giọng của chính mình, hoặc của người đã đồng ý.
 
 Đo trên máy này: VieNeu đọc một đoạn hai câu tiếng Việt bằng giọng nhại trong 7 đến 14 giây (lần đầu với mỗi mẫu lâu hơn). Độ giống với mẫu đo bằng mô hình nhận diện người nói (1 là giống hệt): khoảng 0,85 với mẫu giọng nữ tiếng Việt, khoảng 0,7 với mẫu người thật nói tiếng Trung có nhạc nền; các giọng có sẵn của VieNeu chỉ được 0,02 đến 0,58 so với cùng mẫu. Nhận dạng lời lại bằng Whisper đúng khoảng 85% số từ, ngang các giọng có sẵn.
 
@@ -220,28 +221,28 @@ ChatGPT và Copilot bản miễn phí không có API, iContent không tự độ
 
 Mở từ mục **Trình dựng** trên thanh bên, nút **Trình dựng** ở Studio để dựng tiếp một video đã làm, hoặc nút **Trình dựng** trong một câu chuyện của Kể chuyện (xem phần trên). Trình dựng chạy ở cửa sổ riêng, ngay trên máy, không tải video lên đâu.
 
-1. **Lần đầu** trình dựng hỏi một thư mục để lưu dự án: tạo một thư mục mới (ví dụ `D:\iContent Editor`) rồi bấm Cho phép. Trình duyệt không cho chọn thư mục hệ thống hay `AppData`. Dự án và tư liệu nằm trong thư mục đó dưới dạng file thường. Đóng hẳn rồi mở lại, trình dựng có thể hỏi lại quyền: bấm **Kết nối lại**.
-2. **Video mở ra** đã xóa sub, đã cắt, đổi khung và lồng tiếng theo đúng những gì đã chỉnh trong Studio, vì iContent dựng một bản không ghi phụ đề (`editor_base.mp4`). Phụ đề tiếng Việt nằm trên một track riêng, đúng cỡ chữ và vị trí đã chọn. Phần hình và tiếng này đã được ghép sẵn, nên muốn sửa giọng lồng từng câu thì sửa bên Studio rồi mở lại và chọn tạo dự án mới.
-3. **Dựng xong** bấm **Xuất**, rồi **Gửi về iContent**. File nằm trong thư mục `output` với đuôi `_dung`, hiện ở Studio tab **Đăng**, phần **Bản từ trình dựng**, kiểm định được, và gói đăng bài tự kèm bản mới nhất (`video_da_dung`).
+1. **Lần đầu** trình dựng hỏi một thư mục để lưu dự án: tạo một thư mục mới (ví dụ `D:\TMP-Studio Editor`) rồi bấm Cho phép. Trình duyệt không cho chọn thư mục hệ thống hay `AppData`. Dự án và tư liệu nằm trong thư mục đó dưới dạng file thường. Đóng hẳn rồi mở lại, trình dựng có thể hỏi lại quyền: bấm **Kết nối lại**.
+2. **Video mở ra** đã xóa sub, đã cắt, đổi khung và lồng tiếng theo đúng những gì đã chỉnh trong Studio, vì TMP-Studio dựng một bản không ghi phụ đề (`editor_base.mp4`). Phụ đề tiếng Việt nằm trên một track riêng, đúng cỡ chữ và vị trí đã chọn. Phần hình và tiếng này đã được ghép sẵn, nên muốn sửa giọng lồng từng câu thì sửa bên Studio rồi mở lại và chọn tạo dự án mới.
+3. **Dựng xong** bấm **Xuất**, rồi **Gửi về TMP-Studio**. File nằm trong thư mục `output` với đuôi `_dung`, hiện ở Studio tab **Đăng**, phần **Bản từ trình dựng**, kiểm định được, và gói đăng bài tự kèm bản mới nhất (`video_da_dung`).
 
 Cần Edge hoặc Chrome đời mới và card đồ họa dùng được WebGPU; trang Trình dựng tự kiểm tra và báo trước nếu máy không đủ. Các tính năng AI có sẵn trong trình dựng (chép lời, giọng đọc, tạo nhạc) tải model riêng từ Hugging Face khi bấm dùng, không ảnh hưởng tới phần dựng. Phông chữ lấy từ Google Fonts khi có mạng, không có mạng thì dùng phông của máy.
 
-Sửa trình dựng hoặc lên bản FreeCut mới: xem `third_party/freecut/build.py` (cần git và Node 22 trở lên). Người dùng iContent không cần gì trong số này, bản đã build nằm sẵn ở `icontent/web/editor`.
+Sửa trình dựng hoặc lên bản FreeCut mới: xem `third_party/freecut/build.py` (cần git và Node 22 trở lên). Người dùng TMP-Studio không cần gì trong số này, bản đã build nằm sẵn ở `tmp_studio/web/editor`.
 
 ## Dòng lệnh
 
 ```powershell
-.\icontent.cmd run https://www.bilibili.com/video/BV1jcxX6CEyK
-.\icontent.cmd run "7.43 复制打开抖音，看看【...】 https://v.douyin.com/xxxx/"   # dán nguyên đoạn chia sẻ
-.\icontent.cmd run D:\clip.mp4 --style tiktok --aspect 9:16                    # file có sẵn
-.\icontent.cmd run -f links.txt --encoder h264_nvenc                            # nhiều link, mỗi dòng 1 link
+.\tmp-studio.cmd run https://www.bilibili.com/video/BV1jcxX6CEyK
+.\tmp-studio.cmd run "7.43 复制打开抖音，看看【...】 https://v.douyin.com/xxxx/"   # dán nguyên đoạn chia sẻ
+.\tmp-studio.cmd run D:\clip.mp4 --style tiktok --aspect 9:16                    # file có sẵn
+.\tmp-studio.cmd run -f links.txt --encoder h264_nvenc                            # nhiều link, mỗi dòng 1 link
 ```
 
 | Tùy chọn | Ý nghĩa |
 |---|---|
 | `--style tiktok` | kiểu phụ đề: `classic`, `box`, `tiktok`, `karaoke` |
 | `--voice-mode per_line` | `auto` (mặc định): chọn nam/nữ theo giọng gốc. `per_line`: từng câu. `fixed`: một giọng. `clone`: bắt chước giọng gốc |
-| `--vieneu-voice "Thiện Minh"` | một giọng cố định. Danh sách: `.\icontent.cmd voices` |
+| `--vieneu-voice "Thiện Minh"` | một giọng cố định. Danh sách: `.\tmp-studio.cmd voices` |
 | `--ref-audio mau.wav` | VieNeu clone giọng từ file mẫu 3–8 giây |
 | `--tts edge --voice vi-VN-NamMinhNeural` | dùng edge-tts (online; Microsoft giới hạn tần suất) |
 | `--no-dub` | chỉ làm phụ đề tiếng Việt, giữ tiếng gốc |
@@ -356,7 +357,7 @@ download:
 | [edge-tts](https://github.com/rany2/edge-tts) | TTS Microsoft miễn phí, có giọng vi-VN | engine phụ (khi test bị giới hạn tần suất sau vài trăm câu) |
 | [python-audio-separator](https://github.com/nomadkaraoke/python-audio-separator) | các model UVR (MDX/Roformer) | tách giọng gốc, giữ nhạc nền |
 
-Thay vì cài nguyên một bộ lớn như pyVideoTrans/VideoLingo (nặng, khó chỉnh theo quy trình riêng), iContent là một pipeline gọn. Mỗi bước là một module nhỏ trong `icontent/`, nên dễ thay engine:
+Thay vì cài nguyên một bộ lớn như pyVideoTrans/VideoLingo (nặng, khó chỉnh theo quy trình riêng), TMP-Studio là một pipeline gọn. Mỗi bước là một module nhỏ trong `tmp_studio/`, nên dễ thay engine:
 - ASR: thêm FunASR / SenseVoice / Qwen3-ASR (tốt hơn Whisper với tiếng Trung).
 - TTS: thêm F5-TTS, CosyVoice hoặc GPT-SoVITS.
 - Tải: gọi thêm API Douyin self-host.
@@ -428,7 +429,7 @@ Cài như khách, trên máy này (đã có sẵn Python và ffmpeg):
 
 | Phép thử | Kết quả |
 |---|---|
-| Bấm `Cai dat iContent.cmd` trong thư mục mới `Công cụ làm phim's` | cài xong khoảng 8,5 phút khi phải tải hết, khoảng 3 phút khi pip đã có sẵn gói tải về |
+| Bấm `Cai dat TMP-Studio.cmd` trong thư mục mới `Công cụ làm phim's` | cài xong khoảng 8,5 phút khi phải tải hết, khoảng 3 phút khi pip đã có sẵn gói tải về |
 | Cài trên môi trường không có lệnh `py`, chỉ có `python` | chạy được |
 | Làm hỏng `.venv` (trỏ tới Python không tồn tại) rồi bấm cài lại | tự nhận ra, tạo lại, cài xong |
 | Một video thật 70 giây bằng đúng bản cài đó, dịch offline, khung 9:16 theo nhân vật | chạy trọn 192 giây, 53/53 câu có dịch và có giọng, điểm kiểm định 100/100 |
@@ -449,11 +450,11 @@ Trình dựng tự do, cùng video thử 139 giây, Edge 156:
 | Bước | Kết quả |
 |---|---|
 | Dựng bản không phụ đề cho trình dựng | 19 giây khi bản chính còn mới; 135 giây khi phải cập nhật cả bản chính |
-| Mở dự án từ Studio, thư mục làm việc thật có tên tiếng Việt trên ổ D | vào trình dựng sau 11 giây: 3 track (phụ đề, hình, tiếng), 89 câu phụ đề đúng dấu, đúng cỡ chữ và vị trí như iContent |
+| Mở dự án từ Studio, thư mục làm việc thật có tên tiếng Việt trên ổ D | vào trình dựng sau 11 giây: 3 track (phụ đề, hình, tiếng), 89 câu phụ đề đúng dấu, đúng cỡ chữ và vị trí như TMP-Studio |
 | Cắt clip, lưu, tải lại trang | phụ đề đi theo clip, mở lại vẫn đủ |
 | Xuất MP4 1080x1920 trong trình duyệt (H.264 bằng card đồ họa) | 17 đến 20 giây |
 | So bản xuất với bản nền | tiếng lệch 0 ms, tương quan 1,0000; hình đúng từng khung (giống nhất ở đúng thời điểm, không lệch 1 khung) |
-| Gửi về iContent | dưới 1 giây, đã tối ưu phát ngay khi tải, gửi lần sau không ghi đè lần trước, gói đăng bài kèm `video_da_dung.mp4` |
+| Gửi về TMP-Studio | dưới 1 giây, đã tối ưu phát ngay khi tải, gửi lần sau không ghi đè lần trước, gói đăng bài kèm `video_da_dung.mp4` |
 | Hủy giữa lúc dựng bản nền rồi bấm Thử lại | báo đã hủy, không để lại file dở, thử lại chạy tiếp được |
 | Build lại trình dựng từ mã gốc + bản vá | 71 giây, ra đúng bản đang dùng |
 
@@ -484,7 +485,7 @@ Chưa kiểm tra được:
 ## Cấu trúc
 
 ```
-icontent/
+tmp_studio/
   download.py   link → source.mp4 (yt-dlp / lệnh ngoài / file local), chuẩn hóa link chia sẻ, tiến độ tải
   hardsub.py    OCR: tự dò vùng sub gốc, quét sub theo thời gian
   clean.py      xóa hẳn sub gốc: mặt nạ nét chữ theo từng câu + vá hình → clean_band.mp4
@@ -523,34 +524,34 @@ icontent/
   render.py     ffmpeg: ghép dải đã xóa sub / làm mờ, lật, zoom, màu, đổi khung, burn ASS, watermark, logo, ducking, nhạc, loudnorm
   models.py     Segment, SRT, ASS (classic / box / tiktok / karaoke / pop)
   pipeline.py   điều phối + cache + options.json + nhận file sửa tay
-  web/          iContent Studio: server.py (FastAPI, hàng đợi), content_api.py (Kể chuyện, Đọc văn bản) + static/ (giao diện: js/ theo module, không framework, chạy offline) + editor/ (FreeCut đã build)
+  web/          TMP-Studio: server.py (FastAPI, hàng đợi), content_api.py (Kể chuyện, Đọc văn bản) + static/ (giao diện: js/ theo module, không framework, chạy offline) + editor/ (FreeCut đã build)
   data/         model dò mặt YuNet (232 KB), bảng Hán-Việt, giấy phép
   cli.py        lệnh ui / run / download / voices / doctor / shortcut / release / license
-third_party/freecut/  build.py + icontent.patch: dựng lại trình dựng từ mã gốc FreeCut
+third_party/freecut/  build.py + tmp_studio.patch: dựng lại trình dựng từ mã gốc FreeCut
 tests/          test_basic.py, test_studio.py, test_features.py  (chạy: .venv\Scripts\python tests\test_features.py)
 ```
 
 ## Phần mềm bên thứ ba đi kèm
 
-- [miniPaint](https://github.com/viliusle/miniPaint) v4.14.3 của ViliusL, giấy phép MIT: trình sửa ảnh, nằm ở `icontent/web/static/vendor/minipaint/` kèm giấy phép. Dùng nguyên bản dựng sẵn của tác giả, iContent chỉ thêm lớp giao diện tiếng Việt và màu sắc ở bên ngoài.
-- [FreeCut](https://github.com/walterlow/freecut) của walterlow, giấy phép MIT: trình dựng tự do, bản đã build nằm ở `icontent/web/editor/`. Các chỗ iContent sửa (tiếng Việt, cầu nối, bỏ trang giới thiệu) ghi đủ trong `third_party/freecut/icontent.patch`. Giấy phép của FreeCut và các thư viện nằm trong bản build ở `icontent/web/editor/THIRD_PARTY_NOTICES.txt`, không có thư viện GPL hay AGPL, bước build tự dừng nếu gặp.
-- [YuNet](https://huggingface.co/opencv/face_detection_yunet) của Shiqi Yu (qua OpenCV), giấy phép MIT: model dò khuôn mặt, nằm ở `icontent/data/` kèm giấy phép.
+- [miniPaint](https://github.com/viliusle/miniPaint) v4.14.3 của ViliusL, giấy phép MIT: trình sửa ảnh, nằm ở `tmp_studio/web/static/vendor/minipaint/` kèm giấy phép. Dùng nguyên bản dựng sẵn của tác giả, TMP-Studio chỉ thêm lớp giao diện tiếng Việt và màu sắc ở bên ngoài.
+- [FreeCut](https://github.com/walterlow/freecut) của walterlow, giấy phép MIT: trình dựng tự do, bản đã build nằm ở `tmp_studio/web/editor/`. Các chỗ TMP-Studio sửa (tiếng Việt, cầu nối, bỏ trang giới thiệu) ghi đủ trong `third_party/freecut/tmp_studio.patch`. Giấy phép của FreeCut và các thư viện nằm trong bản build ở `tmp_studio/web/editor/THIRD_PARTY_NOTICES.txt`, không có thư viện GPL hay AGPL, bước build tự dừng nếu gặp.
+- [YuNet](https://huggingface.co/opencv/face_detection_yunet) của Shiqi Yu (qua OpenCV), giấy phép MIT: model dò khuôn mặt, nằm ở `tmp_studio/data/` kèm giấy phép.
 - Be Vietnam Pro, JetBrains Mono: phông chữ giấy phép SIL OFL.
-- [Unihan](https://www.unicode.org/charts/unihan.html) của Unicode, giấy phép Unicode License V3: pinyin trong `icontent/data/hanviet.tsv`, kèm giấy phép. Âm Hán-Việt trong file đó do iContent tự viết.
+- [Unihan](https://www.unicode.org/charts/unihan.html) của Unicode, giấy phép Unicode License V3: pinyin trong `tmp_studio/data/hanviet.tsv`, kèm giấy phép. Âm Hán-Việt trong file đó do TMP-Studio tự viết.
 
 ### Vì sao không nhúng OpenMontage
 
-Đã đọc kỹ [OpenMontage](https://github.com/calesthio/OpenMontage) (hệ thống sản xuất video chạy bằng AI coding assistant) và học nhiều ý tưởng hay: khung theo khuôn mặt, kiểm định sau khi dựng, nhiều bản theo nền tảng, gói đăng bài. Nhưng iContent **tự viết lại các kỹ thuật này, không dùng dòng mã nào của dự án đó**, vì:
+Đã đọc kỹ [OpenMontage](https://github.com/calesthio/OpenMontage) (hệ thống sản xuất video chạy bằng AI coding assistant) và học nhiều ý tưởng hay: khung theo khuôn mặt, kiểm định sau khi dựng, nhiều bản theo nền tảng, gói đăng bài. Nhưng TMP-Studio **tự viết lại các kỹ thuật này, không dùng dòng mã nào của dự án đó**, vì:
 
-- OpenMontage dùng giấy phép **AGPL-3.0**: nhúng mã vào rồi phát cho người dùng thì toàn bộ iContent phải theo AGPL và công khai mã nguồn. Đây là quyết định của tác giả iContent, không nên xảy ra ngầm.
-- Nó không có phần điều phối bằng code: cần một AI coding assistant (Claude Code, Cursor...) cầm lái, người dùng iContent không có.
+- OpenMontage dùng giấy phép **AGPL-3.0**: nhúng mã vào rồi phát cho người dùng thì toàn bộ TMP-Studio phải theo AGPL và công khai mã nguồn. Đây là quyết định của tác giả TMP-Studio, không nên xảy ra ngầm.
+- Nó không có phần điều phối bằng code: cần một AI coding assistant (Claude Code, Cursor...) cầm lái, người dùng TMP-Studio không có.
 - Phần dựng hình dùng Remotion (Node, dùng thương mại miễn phí chỉ cho cá nhân và công ty tới 3 người) và phần tạo video AI cần key trả phí.
 
-Nếu dùng riêng cho mình thì vẫn có thể clone OpenMontage và mở trong Claude Code để làm video giải thích, hoạt hình: đó là việc iContent không làm, và hai bên không ảnh hưởng nhau.
+Nếu dùng riêng cho mình thì vẫn có thể clone OpenMontage và mở trong Claude Code để làm video giải thích, hoạt hình: đó là việc TMP-Studio không làm, và hai bên không ảnh hưởng nhau.
 
 ## Mời tác giả cà phê
 
-iContent được làm ra với tinh thần chia sẻ, mong góp một phần nhỏ giúp những người làm nội dung bớt vất vả hơn mỗi ngày. Nếu iContent đã giúp ích cho công việc của bạn, bạn có thể mời tác giả một ly cà phê.
+TMP-Studio được làm ra với tinh thần chia sẻ, mong góp một phần nhỏ giúp những người làm nội dung bớt vất vả hơn mỗi ngày. Nếu TMP-Studio đã giúp ích cho công việc của bạn, bạn có thể mời tác giả một ly cà phê.
 
 | | |
 |---|---|
@@ -558,7 +559,7 @@ iContent được làm ra với tinh thần chia sẻ, mong góp một phần nh
 | Chủ tài khoản | NGUYEN KHAC DIEN |
 | Số tài khoản | 1079328888 |
 
-![Mã VietQR](icontent/web/static/donate-qr.png)
+![Mã VietQR](tmp_studio/web/static/donate-qr.png)
 
 Việc ủng hộ hoàn toàn tự nguyện, không ảnh hưởng đến quyền sử dụng phần mềm. Trong ứng dụng: bấm **Cà phê** ở thanh bên trái.
 
