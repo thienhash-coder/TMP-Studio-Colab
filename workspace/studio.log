@@ -949,3 +949,7 @@ ConnectionResetError: [WinError 10054] An existing connection was forcibly close
 [qc] Đang kiểm định thành phẩm ...
 [qc] Điểm thành phẩm 100/100, 0 mục cần xem
 [done] output\local_PHIM_PHIM.mp4
+[ui] iContent Studio: http://127.0.0.1:8765   (Ctrl+C để thoát)
+[ui] Miễn phí. Thấy hữu ích thì mời tác giả ly cà phê: Vietcombank 1079328888 (NGUYEN KHAC DIEN)
+[tts] Nạp VieNeu-TTS ...
+[ui] Cửa sổ đã đóng, tắt iContent Studio
