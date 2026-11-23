@@ -1,4 +1,4 @@
-﻿# Cài đặt iContent trên Windows. Khách chỉ cần bấm đúp file "Cai dat iContent.cmd".
+﻿# Cài đặt TMP-Studio trên Windows. Khách chỉ cần bấm đúp file "Cai dat TMP-Studio.cmd".
 # Dùng tay: powershell -ExecutionPolicy Bypass -File setup.ps1 [-NoShortcut] [-NoLaunch]
 param([switch]$NoShortcut, [switch]$NoLaunch)
 $ErrorActionPreference = "Stop"
@@ -70,11 +70,11 @@ function Get-VenvVersion {
 }
 
 # máy không có winget (Windows 10 chưa cập nhật, máy công ty) hoặc winget lỗi: tải thẳng đúng bản ffmpeg winget cài (Gyan, đặt trên
-# GitHub, nhanh hơn trang gyan.dev nhiều) vào tools\ffmpeg, chỗ iContent tìm đầu tiên
+# GitHub, nhanh hơn trang gyan.dev nhiều) vào tools\ffmpeg, chỗ TMP-Studio tìm đầu tiên
 function Install-FfmpegDirect {
     $ProgressPreference = "SilentlyContinue"      # thanh tiến độ của PowerShell 5.1 làm tải chậm đi hàng chục lần
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/GyanD/codexffmpeg/releases/latest" -UseBasicParsing -Headers @{ "User-Agent" = "iContent-setup" }
+    $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/GyanD/codexffmpeg/releases/latest" -UseBasicParsing -Headers @{ "User-Agent" = "TMP-Studio-setup" }
     $asset = @($rel.assets | Where-Object { $_.name -like "*-essentials_build.zip" })[0]
     if (-not $asset) { throw "Không tìm thấy bản ffmpeg để tải." }
     $tools = Join-Path $PSScriptRoot "tools"
@@ -96,7 +96,7 @@ function Install-FfmpegDirect {
     }
 }
 
-Write-Host "Cài đặt iContent Studio" -ForegroundColor Green
+Write-Host "Cài đặt TMP-Studio" -ForegroundColor Green
 Write-Host "Cần mạng Internet. Lần đầu mất khoảng 5 đến 15 phút, tải khoảng 3 GB."
 
 Step 1 "Kiểm tra máy và Python"
@@ -108,18 +108,18 @@ if (($env:TEMP -and $here.StartsWith($env:TEMP, [StringComparison]::OrdinalIgnor
 }
 foreach ($pf in @($env:ProgramFiles, ${env:ProgramFiles(x86)})) {
     if ($pf -and $here.StartsWith($pf, [StringComparison]::OrdinalIgnoreCase)) {
-        throw "Thư mục Program Files không cho phần mềm tự ghi file. Hãy chép thư mục iContent ra ổ D hoặc thư mục Documents rồi cài lại."
+        throw "Thư mục Program Files không cho phần mềm tự ghi file. Hãy chép thư mục TMP-Studio ra ổ D hoặc thư mục Documents rồi cài lại."
     }
 }
-if (-not [Environment]::Is64BitOperatingSystem) { throw "iContent cần Windows bản 64-bit." }
+if (-not [Environment]::Is64BitOperatingSystem) { throw "TMP-Studio cần Windows bản 64-bit." }
 if ($env:OneDrive -and $here.StartsWith($env:OneDrive, [StringComparison]::OrdinalIgnoreCase)) {
-    Write-Host "Lưu ý: thư mục này nằm trong OneDrive, mô hình AI và video (vài GB) sẽ bị đồng bộ lên mạng. Nên chuyển iContent ra ngoài OneDrive." -ForegroundColor Yellow
+    Write-Host "Lưu ý: thư mục này nằm trong OneDrive, mô hình AI và video (vài GB) sẽ bị đồng bộ lên mạng. Nên chuyển TMP-Studio ra ngoài OneDrive." -ForegroundColor Yellow
 }
 $freeGB = $null
 try { $freeGB = [math]::Round((Get-Item -LiteralPath $here).PSDrive.Free / 1GB, 1) } catch {}
 if ($null -ne $freeGB) {
     $drive = (Get-Item -LiteralPath $here).PSDrive.Name
-    if ($freeGB -lt 4) { throw "Ổ ${drive}: chỉ còn $freeGB GB trống, iContent cần khoảng 8 GB. Hãy dọn bớt, hoặc đặt thư mục iContent ở ổ khác rồi cài lại." }
+    if ($freeGB -lt 4) { throw "Ổ ${drive}: chỉ còn $freeGB GB trống, TMP-Studio cần khoảng 8 GB. Hãy dọn bớt, hoặc đặt thư mục TMP-Studio ở ổ khác rồi cài lại." }
     if ($freeGB -lt 8) { Write-Host "Lưu ý: ổ ${drive}: còn $freeGB GB trống. Cài được, nhưng mỗi video cần thêm vài trăm MB." -ForegroundColor Yellow }
 }
 $venvPy = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
@@ -155,7 +155,7 @@ Step 2 "Cài thư viện"
 # thì thử lại theo requirements.txt như trước
 $pipArgs = @("-m", "pip", "install", "-r", "requirements.txt", "--disable-pip-version-check")
 # chạy từ bộ cài .exe: pip in tiến độ tải từng dòng "Progress X of Y", bộ cài đọc để vẽ thanh tiến độ (cửa sổ dòng lệnh thì không cần)
-if ($env:ICONTENT_INSTALLER -eq "1") { $pipArgs += @("--progress-bar", "raw") }
+if ($env:TMP_STUDIO_INSTALLER -eq "1") { $pipArgs += @("--progress-bar", "raw") }
 $locked = Test-Path -LiteralPath "constraints.txt"
 $code = Invoke-Native $venvPy ($pipArgs + $(if ($locked) { @("-c", "constraints.txt") } else { @() }))
 if ($code -ne 0 -and $locked) {
@@ -167,8 +167,8 @@ if ($code -ne 0) {
 }
 
 Step 3 "Kiểm tra ffmpeg"
-# hỏi chính iContent: nó biết cả chỗ winget cài vào, nơi PATH chưa cập nhật cho tới khi mở lại cửa sổ
-$ffCheck = @("-c", "from icontent.util import find_ffmpeg; find_ffmpeg()")
+# hỏi chính TMP-Studio: nó biết cả chỗ winget cài vào, nơi PATH chưa cập nhật cho tới khi mở lại cửa sổ
+$ffCheck = @("-c", "from tmp_studio.util import find_ffmpeg; find_ffmpeg()")
 if ((Invoke-Native $venvPy $ffCheck) -ne 0) {
     if (Get-Command winget -ErrorAction SilentlyContinue) {
         Write-Host "Đang cài ffmpeg ..."
@@ -184,17 +184,17 @@ if ((Invoke-Native $venvPy $ffCheck) -ne 0) {
 
 Step 4 "Chuẩn bị cấu hình"
 if (-not (Test-Path -LiteralPath "config.yaml")) { Copy-Item -LiteralPath "config.example.yaml" -Destination "config.yaml" }
-[void](Invoke-Native $venvPy @("-m", "icontent", "doctor"))
+[void](Invoke-Native $venvPy @("-m", "tmp_studio", "doctor"))
 
 Step 5 "Tạo biểu tượng"
 if ($NoShortcut) {
     Write-Host "Bỏ qua theo yêu cầu."
-} elseif ((Invoke-Native $venvPy @("-m", "icontent", "shortcut")) -ne 0) {
-    Write-Host "Không tạo được biểu tượng màn hình nền. Vẫn mở được bằng file iContent Studio.cmd."
+} elseif ((Invoke-Native $venvPy @("-m", "tmp_studio", "shortcut")) -ne 0) {
+    Write-Host "Không tạo được biểu tượng màn hình nền. Vẫn mở được bằng file TMP-Studio.cmd."
 }
 
 Write-Host ""
-if ($NoShortcut) { Write-Host "Xong. Mở iContent bằng file iContent Studio.cmd trong thư mục này." -ForegroundColor Green }
-else { Write-Host "Xong. Từ giờ mở bằng biểu tượng iContent Studio trên màn hình nền." -ForegroundColor Green }
+if ($NoShortcut) { Write-Host "Xong. Mở TMP-Studio bằng file TMP-Studio.cmd trong thư mục này." -ForegroundColor Green }
+else { Write-Host "Xong. Từ giờ mở bằng biểu tượng TMP-Studio trên màn hình nền." -ForegroundColor Green }
 Write-Host "Lần mở đầu có hướng dẫn 3 bước: kết nối AI miễn phí, tải trước mô hình nhận giọng và giọng đọc (khoảng 2,6 GB), làm video đầu tiên."
-if (-not $NoLaunch) { Start-Process -FilePath (Join-Path $PSScriptRoot "iContent Studio.cmd") -WindowStyle Hidden }
+if (-not $NoLaunch) { Start-Process -FilePath (Join-Path $PSScriptRoot "TMP-Studio.cmd") -WindowStyle Hidden }

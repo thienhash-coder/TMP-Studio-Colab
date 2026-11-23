@@ -1,5 +1,5 @@
-# Sao chép thành config.yaml rồi sửa. Chỉ cần ghi những mục muốn đổi — còn lại dùng mặc định (icontent/config.py).
-# Hoặc chỉnh trong iContent Studio > Cài đặt (ghi đè file này, bản cũ lưu ở config.yaml.bak).
+# Sao chép thành config.yaml rồi sửa. Chỉ cần ghi những mục muốn đổi — còn lại dùng mặc định (tmp_studio/config.py).
+# Hoặc chỉnh trong TMP-Studio > Cài đặt (ghi đè file này, bản cũ lưu ở config.yaml.bak).
 
 work_dir: workspace        # mỗi video 1 thư mục job (cache từng bước)
 output_dir: output         # video thành phẩm
@@ -40,7 +40,7 @@ tts:
   diarize: true            # auto: nhận diện người nói, tách câu gộp lời 2 người
   male_voice: ""           # trống = Thiện Minh (vieneu) / vi-VN-NamMinhNeural (edge)
   female_voice: ""         # trống = Trúc Ly (vieneu) / vi-VN-HoaiMyNeural (edge)
-  vieneu_voice: "Thiện Minh"  # dùng khi voice_mode: fixed. Trúc Ly, Mai Anh, Hải Đăng... Xem: .\icontent.cmd voices
+  vieneu_voice: "Thiện Minh"  # dùng khi voice_mode: fixed. Trúc Ly, Mai Anh, Hải Đăng... Xem: .\tmp-studio.cmd voices
   ref_audio: ""            # file mẫu 3-8s -> VieNeu clone giọng (ưu tiên hơn vieneu_voice)
   voice: vi-VN-HoaiMyNeural   # giọng khi engine: edge (vi-VN-NamMinhNeural = nam)
   fallback_voice: ""       # edge: giọng dự phòng khi 1 câu bị từ chối
