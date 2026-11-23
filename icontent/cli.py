@@ -169,6 +169,12 @@ def _need_license() -> bool:
     return True
 
 
+def cmd_keygen(a) -> int:
+    """Tạo cặp khoá ký / ký key — chỉ chạy trên máy tác giả, không cần kích hoạt."""
+    from .keygen import main as keygen_main
+    return keygen_main(a.keygen_args)
+
+
 def cmd_license(a) -> int:
     from . import license as lic
     if a.key:
@@ -336,6 +342,10 @@ def main(argv: list[str] | None = None) -> int:
     rl.add_argument("--bot", default="", help="tên bot Telegram cấp key (mặc định Kichhoatkey_bot)")
     rl.add_argument("--free", action="store_true", help="bản không khoá bản quyền")
     rl.set_defaults(fn=cmd_release)
+
+    kg = sub.add_parser("keygen", help="tạo cặp khoá ký bản quyền và ký key — chỉ trên máy tác giả")
+    kg.add_argument("keygen_args", nargs=argparse.REMAINDER, help="generate | public | sign ... (xem: icontent keygen --help)")
+    kg.set_defaults(fn=cmd_keygen)
 
     li = sub.add_parser("license", help="xem mã máy, trạng thái bản quyền; kèm key để kích hoạt")
     li.add_argument("key", nargs="*", help="key bot gửi")
