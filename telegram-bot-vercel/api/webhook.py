@@ -38,10 +38,16 @@ MAX_MACHINES_PER_USER = 2
 DAYS = 365
 FP_RE = re.compile(r"^[0-9a-f]{32}$")
 
-TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-UPSTASH_URL = os.environ.get("UPSTASH_REDIS_REST_URL", "").strip().rstrip("/")
-UPSTASH_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "").strip()
-WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "").strip()
+def _clean(value: str) -> str:
+    # Nguoi dung hay copy gia tri kem dau nhay kep ("https://...") hoac khoang
+    # trang thua; cat sach de urlopen khong bao "unknown url type".
+    return value.strip().strip('"').strip("'").strip()
+
+
+TOKEN = _clean(os.environ.get("TELEGRAM_BOT_TOKEN", ""))
+UPSTASH_URL = _clean(os.environ.get("UPSTASH_REDIS_REST_URL", "")).rstrip("/")
+UPSTASH_TOKEN = _clean(os.environ.get("UPSTASH_REDIS_REST_TOKEN", ""))
+WEBHOOK_SECRET = _clean(os.environ.get("WEBHOOK_SECRET", ""))
 
 
 def log(msg: str) -> None:
@@ -49,23 +55,34 @@ def log(msg: str) -> None:
 
 
 # ------------------------------------------------------------------ Upstash
+# Loi o day KHONG duoc lam bot im lang: neu khong doc/ghi duoc so cap key
+# (vd sai URL/token, Upstash loi) thi van cap key cho khach va chi ghi
+# canh bao vao log — gioi han 2 may tam thoi khong ap duoc, nhung khach
+# khong bi bo roi nhu truoc.
 def kv_get(key: str):
     if not UPSTASH_URL or not UPSTASH_TOKEN:
         return None
-    url = f"{UPSTASH_URL}/get/{urllib.parse.quote(key, safe='')}"
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {UPSTASH_TOKEN}"})
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        return json.loads(resp.read().decode("utf-8")).get("result")
+    try:
+        url = f"{UPSTASH_URL}/get/{urllib.parse.quote(key, safe='')}"
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {UPSTASH_TOKEN}"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return json.loads(resp.read().decode("utf-8")).get("result")
+    except Exception as exc:  # noqa: BLE001 - chi ghi log, de bot van cap key
+        log(f"Cảnh báo: không đọc được Upstash ({key}): {exc}")
+        return None
 
 
 def kv_set(key: str, value: str) -> None:
     if not UPSTASH_URL or not UPSTASH_TOKEN:
         return
-    url = (f"{UPSTASH_URL}/set/{urllib.parse.quote(key, safe='')}"
-           f"/{urllib.parse.quote(value, safe='')}")
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {UPSTASH_TOKEN}"})
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        resp.read()
+    try:
+        url = (f"{UPSTASH_URL}/set/{urllib.parse.quote(key, safe='')}"
+               f"/{urllib.parse.quote(value, safe='')}")
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {UPSTASH_TOKEN}"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            resp.read()
+    except Exception as exc:  # noqa: BLE001 - chi ghi log, de bot van cap key
+        log(f"Cảnh báo: không ghi được Upstash ({key}): {exc}")
 
 
 # ------------------------------------------------------------------ Telegram
@@ -107,7 +124,7 @@ def key_message(key: str, *, again: bool = False) -> str:
 
 # ------------------------------------------------------------------ ký key
 def sign_key(fingerprint: str, customer: str) -> str:
-    seed_b64 = os.environ.get("LICENSE_PRIVATE_KEY", "").strip()
+    seed_b64 = _clean(os.environ.get("LICENSE_PRIVATE_KEY", ""))
     seed = base64.urlsafe_b64decode(seed_b64 + "=" * (-len(seed_b64) % 4))
     if len(seed) != 32:
         raise RuntimeError("LICENSE_PRIVATE_KEY không đúng dạng: seed phải đúng 32 byte.")
