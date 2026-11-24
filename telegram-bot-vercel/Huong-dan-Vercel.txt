@@ -1,0 +1,79 @@
+BOT CAP KEY TMP-STUDIO - CHAY BANG WEBHOOK TREN VERCEL (MIEN PHI)
+==================================================================
+
+Bot khong chay lien tuc nhu ban long-polling nua: Telegram gui moi tin
+nhan den ham webhook tren Vercel, ham xu ly xong tra ve ngay. Khong co
+ai xin key thi khong ton gi. Goi mien phi Hobby cua Vercel: khong can
+the, 1 trieu lan goi ham/thang, moi lan chay toi da 10 giay (bot nay
+xong trong 1-2 giay). So cap key luu tren Upstash Redis mien phi
+(10.000 lenh/ngay, khong can the).
+
+1. TAO DATABASE UPSTASH (luu so cap key)
+   - Vao console.upstash.com, dang ky tai khoan (khong can the).
+   - Create Database, chon Redis, region gan ban nhat (vd Singapore).
+   - Mo database vua tao, copy 2 gia tri: REST URL va REST TOKEN.
+
+2. DANG KY VERCEL VA DEPLOY
+   - Vao vercel.com, dang ky tai khoan (goi Hobby mien phi, khong can the).
+   - Cai Node.js tren may Windows neu chua co, roi mo PowerShell:
+       npm i -g vercel
+   - Giai nen goi nay ra mot thu muc, vd E:\keybot-vercel, roi chay:
+       cd E:\keybot-vercel
+       vercel
+     Dang nhap, chon scope ca nhan, dat ten project (vd tmp-studio-key-bot),
+     xong chay them mot lan nua de deploy len production:
+       vercel --prod
+   - Sau khi deploy xong ban co dia chi dang:
+       https://tmp-studio-key-bot.vercel.app
+     Ham webhook nam o:
+       https://tmp-studio-key-bot.vercel.app/api/webhook
+
+3. DAT BIEN MOI TRUONG TREN VERCEL (quan trong)
+   Vao vercel.com -> project vua tao -> Settings -> Environment Variables,
+   them 5 bien sau (nho redeploy sau khi them):
+     TELEGRAM_BOT_TOKEN        token cua bot @key_TMP_bot
+     LICENSE_PRIVATE_KEY       dong khoa rieng 43 ky tu trong file
+                               %LOCALAPPDATA%\TMP-Studio\license_private.key
+                               (chi lay dong khoa, khong lay 2 dong
+                               chu thich bat dau bang #)
+     UPSTASH_REDIS_REST_URL    REST URL o buoc 1
+     UPSTASH_REDIS_REST_TOKEN  REST TOKEN o buoc 1
+     WEBHOOK_SECRET            chuoi bat ky ban tu dat, vd 20 ky tu
+                               chu va so, de Telegram chung minh tin
+                               gui den that la tu Telegram
+   Luu y: dua khoa rieng len Vercel nghia la khoa khong con chi o may
+   ban nua (giong nhu dua len VPS). Giu ban sao luu o nha/USB. Neu lo
+   thi tao cap khoa moi (key cu het hieu luc, phai cap lai). Khong bao
+   gio ghi token hay khoa vao code hay commit len git.
+
+4. BAT WEBHOOK CHO BOT
+   Mo dia chi sau tren trinh duyet (thay <TOKEN>, <DIA-CHI>, <SECRET>
+   bang gia tri that cua ban):
+     https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://tmp-studio-key-bot.vercel.app/api/webhook&secret_token=<SECRET>&drop_pending_updates=true
+   Trang tra ve {"ok":true,...} la xong.
+
+5. TAT BOT O NHA
+   Tat het cac cua so Chay-Bot.cmd tren may Windows. Webhook va
+   long-polling khong chay cung nhau duoc (Telegram bao loi 409).
+
+6. THU
+   Nhan tin cho bot bang mot tai khoan Telegram khac: gui ma may
+   32 ky tu, bot gui lai key. Xem log tren Vercel neu loi:
+   vercel.com -> project -> Deployments -> chon deployment -> Logs.
+
+KHI GAP LOI
+- 401 o buoc 4: token sai, lay lai token o @BotFather.
+- Bot khong tra loi: kiem tra webhook con bat khong:
+    https://api.telegram.org/bot<TOKEN>/getWebhookInfo
+  Xem truong "url" co dung dia chi Vercel khong, "last_error_message"
+  noi loi gi. Thuong la thieu bien moi truong (xem log Vercel).
+- Muon ve lai chay long-polling o nha: go webhook bang:
+    https://api.telegram.org/bot<TOKEN>/deleteWebhook?drop_pending_updates=true
+  roi chay lai Chay-Bot.cmd.
+
+CLOUDFLARE WORKERS THI SAO?
+Lam duoc, nhung phai viet lai phan ky key bang JavaScript (WebCrypto
++ goi khoa vao dinh dang PKCS#8) va dung Workers KV luu so cap key.
+Ban Vercel o tren dung dung code Python ky key co san nen khong so
+sai dinh dang key. Neu ban van thich Workers thi bao minh, minh viet
+ban JavaScript sau.
