@@ -1,6 +1,6 @@
-Trình dựng trong iContent dựa trên FreeCut, kèm các thư viện dưới đây. Giấy phép gốc của từng thư viện được giữ nguyên.
+Trình dựng trong TMP-Studio dựa trên FreeCut, kèm các thư viện dưới đây. Giấy phép gốc của từng thư viện được giữ nguyên.
 ======================================================================
-FreeCut (https://github.com/walterlow/freecut), đã sửa cho iContent
+FreeCut (https://github.com/walterlow/freecut), đã sửa cho TMP-Studio
 ======================================================================
 MIT License
 
