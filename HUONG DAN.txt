@@ -12,7 +12,7 @@ Cài xong có biểu tượng TMP-Studio trên màn hình nền. Lần mở đ�
 
 KÍCH HOẠT (miễn phí)
 Lần mở đầu, TMP-Studio hiện màn Kích hoạt có MÃ MÁY (32 ký tự).
-1. Bấm "Nhận key qua Telegram": mở bot @Kichhoatkey_bot kèm sẵn mã máy (hoặc tự gửi mã máy cho bot, chọn TMP-Studio).
+1. Bấm "Nhận key qua Telegram": mở bot @key_TMP_bot kèm sẵn mã máy (hoặc tự gửi mã máy cho bot, chọn TMP-Studio).
 2. Trong bot bấm "Yêu cầu kích hoạt". Được duyệt, bot gửi key.
 3. Chép nguyên key, dán vào ô trên màn Kích hoạt, bấm Kích hoạt.
 Mỗi key dùng cho một máy. Cài lại, cập nhật bản mới trên cùng máy không phải xin key lại. Gia hạn: Cài đặt > Bản quyền.

@@ -428,7 +428,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
         except Exception as e:
             raise HTTPException(502, friendly_translate_error(e, cfg.translate.provider))
 
-    # ------------------------------------------------------------------ bản quyền (key từ bot @Kichhoatkey_bot)
+    # ------------------------------------------------------------------ bản quyền (key từ bot @key_TMP_bot)
     @app.get("/api/license")
     def license_get():
         return license_mod.public_state()
