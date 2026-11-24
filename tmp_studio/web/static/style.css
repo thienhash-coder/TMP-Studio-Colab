@@ -965,8 +965,9 @@ h1, h2, h3, h4 { letter-spacing: -.012em; }
 
 /* ---- thanh bên */
 .rail { background: linear-gradient(180deg, #141311, #0f0e0d); }
-.logo svg { filter: drop-shadow(0 4px 14px rgba(255, 178, 36, .26)); transition: transform .28s var(--spring); }
-.logo:hover svg { transform: scale(1.06) rotate(-2deg); }
+.logo svg, .logo img { filter: drop-shadow(0 4px 14px rgba(255, 178, 36, .26)); transition: transform .28s var(--spring); }
+.logo img { width: 34px; height: 34px; border-radius: 8px; }
+.logo:hover svg, .logo:hover img { transform: scale(1.06) rotate(-2deg); }
 .rail-item { transition: background .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease), transform .1s var(--ease); }
 .rail-item svg { stroke-width: 1.65; transition: transform .22s var(--spring); }
 .rail-item:hover svg { transform: translateY(-1px); }
