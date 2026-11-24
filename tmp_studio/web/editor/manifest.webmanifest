@@ -1,6 +1,6 @@
 {
-  "name": "FreeCut",
-  "short_name": "FreeCut",
+  "name": "TMP-Studio",
+  "short_name": "TMP-Studio",
   "id": "/",
   "description": "A browser-based video editor.",
   "start_url": "/",
