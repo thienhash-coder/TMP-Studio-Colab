@@ -53,10 +53,11 @@ Name: "{group}\TMP-Studio"; Filename: "{app}\TMP-Studio.cmd"; WorkingDir: "{app}
 Name: "{group}\Gỡ cài đặt TMP-Studio"; Filename: "{uninstallexe}"
 
 [Run]
-; Chạy cài đặt ngay sau khi chép file: setup.ps1 tạo .venv, tải thư viện (~3 GB), ffmpeg, tạo
-; biểu tượng rồi mở TMP-Studio. Chạy nền (nowait) để trình cài không treo trong lúc tải.
+; Chạy màn hình chờ cài đặt (installer/Setup-UI.ps1): cửa sổ đen-vàng hiện bước,
+; nhật ký và thanh tiến độ; setup.ps1 chạy ẩn ở dưới (tạo .venv, tải thư viện ~3 GB,
+; ffmpeg, tạo biểu tượng rồi mở TMP-Studio). Chạy nền (nowait) để trình cài không treo.
 ; Người dùng có thể bỏ tick để tự bấm đúp "Cai dat TMP-Studio.cmd" sau.
-Filename: "{cmd}"; Parameters: "/c ""{app}\Cai dat TMP-Studio.cmd"""; Description: "Cài đặt TMP-Studio ngay (cần mạng, mất vài phút)"; Flags: postinstall nowait skipifsilent
+Filename: "{cmd}"; Parameters: "/c powershell -WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -File ""{app}\installer\Setup-UI.ps1"""; Description: "Cài đặt TMP-Studio ngay (cần mạng, mất vài phút)"; Flags: postinstall nowait skipifsilent
 
 [Code]
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

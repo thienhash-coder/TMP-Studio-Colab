@@ -9,6 +9,10 @@ if not exist "%~dp0setup.ps1" (
   if not defined TMP_STUDIO_NO_PAUSE pause
   exit /b 1
 )
+if exist "%~dp0installer\Setup-UI.ps1" (
+  start "" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0installer\Setup-UI.ps1" %*
+  exit /b 0
+)
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup.ps1" %*
 set RC=%errorlevel%
 echo.

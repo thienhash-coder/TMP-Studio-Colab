@@ -30,7 +30,7 @@ from pathlib import Path
 from . import __version__
 from .util import ROOT
 
-TOP_FILES = ["Cai dat TMP-Studio.cmd", "TMP-Studio.cmd", "tmp-studio.cmd", "setup.ps1", "requirements.txt", "config.example.yaml", "README.md"]
+TOP_FILES = ["Cai dat TMP-Studio.cmd", "TMP-Studio.cmd", "tmp-studio.cmd", "setup.ps1", "requirements.txt", "config.example.yaml", "README.md", "installer/Setup-UI.ps1"]
 PACKAGE = "tmp_studio"
 SKIP_DIRS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
 SKIP_SUFFIX = {".pyc", ".pyo", ".log", ".bak", ".part", ".copying"}
