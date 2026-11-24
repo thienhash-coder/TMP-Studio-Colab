@@ -9,3 +9,29 @@ tmp_studio/license_private.key
 # File riêng tư khác của máy tác giả (đã có trong release.py PRIVATE_NAMES, chặn luôn ở git)
 license.json
 .install_id
+
+# File biên dịch / cache Python — sinh lại khi chạy, không commit
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Môi trường ảo và thư mục đóng gói
+.venv/
+dist/
+runtime/
+
+# Video, dữ liệu làm việc và nhật ký trên máy tác giả — không commit
+output/
+workspace/
+*.mp4
+*.log
+
+# File làm việc của Trình dựng / ứng dụng
+.freecut-workspace.json
+index.json
+
+# File gỡ cài đặt cũ của bản phát hành trước
+unins000.*
