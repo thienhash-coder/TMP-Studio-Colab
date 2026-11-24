@@ -1,4 +1,4 @@
-/* Bản quyền: màn Kích hoạt (khi bản phát hành chưa có key hợp lệ) và mục Bản quyền trong Cài đặt. Key do bot Telegram @Kichhoatkey_bot cấp. */
+/* Bản quyền: màn Kích hoạt (khi bản phát hành chưa có key hợp lệ) và mục Bản quyền trong Cài đặt. Key do bot Telegram @key_TMP_bot cấp. */
 import { S, api, busy, copyText, el, icon, toast } from './core.js';
 
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('vi-VN') : '');
