@@ -39,7 +39,7 @@ UninstallDisplayIcon={app}\tmp_studio\web\static\icon.ico
 SetupIconFile={#StageDir}\tmp_studio\web\static\icon.ico
 
 [Languages]
-Name: "vietnamese"; MessagesFile: "compiler:Languages\Vietnamese.isl"
+Name: "english"; MessagesFile: "compiler:Languages\English.isl"
 
 [Files]
 ; Toàn bộ thư mục đã dàn sẵn vào thư mục cài. Không chép workspace/output/config.yaml/keys.json:
