@@ -24,6 +24,12 @@ VOLUNTARY = "Việc ủng hộ hoàn toàn tự nguyện, không ảnh hưởng 
 
 # hiện một lần sau khi cập nhật (Trang chủ, js/onboard.js): mới nhất trước, viết cho người dùng, không phải cho lập trình viên
 CHANGES = [
+    {"version": "0.4.0", "date": "11/2026", "items": [
+        "Đổi tên iContent thành TMP-Studio: tên phần mềm, lệnh chạy và thư mục dữ liệu đều dùng tên mới.",
+        "Biểu tượng mới: nền đen, chữ vàng, hợp với giao diện của TMP-Studio.",
+        "Khóa kích hoạt giờ do chính tác giả tạo trên máy mình, không còn qua máy chủ khác.",
+        "Sửa lỗi lệnh tmp-studio.cmd không chạy được trên máy mới cài.",
+    ]},
     {"version": "0.3.1", "date": "11/2026", "items": [
         "Có file cài đặt .exe: bấm đúp, bấm Tiếp là xong; không phải giải nén, không phải cài Python.",
         "Cập nhật bản mới bằng file cài: tự tắt TMP-Studio đang mở, cài đè đúng thư mục cũ, giữ nguyên video và cấu hình.",
