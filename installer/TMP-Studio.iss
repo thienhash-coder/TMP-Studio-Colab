@@ -24,7 +24,8 @@ AppName=TMP-Studio
 AppVersion={#AppVersion}
 AppPublisher=TMP-Studio
 AppPublisherURL=https://github.com/thienhash-coder/TMP-Studio
-DefaultDirName={autopf}\TMP-Studio
+DefaultDirName={userdocs}\TMP-Studio
+; KHONG cai vao Program Files: setup.ps1 buoc 1 tu choi thu muc Program Files vi app can tu ghi file (workspace/output/config) vao thu muc cai dat.
 DefaultGroupName=TMP-Studio
 DisableProgramGroupPage=yes
 OutputDir={#OutputDir}
@@ -34,7 +35,7 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesInstallIn64BitMode=x64
 MinVersion=10.0
-PrivilegesRequired=admin
+PrivilegesRequired=lowest
 UninstallDisplayIcon={app}\tmp_studio\web\static\icon.ico
 SetupIconFile={#StageDir}\tmp_studio\web\static\icon.ico
 
