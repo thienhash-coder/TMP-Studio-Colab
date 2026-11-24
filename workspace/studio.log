@@ -1015,3 +1015,7 @@ ConnectionResetError: [WinError 10054] An existing connection was forcibly close
 [ui] Miễn phí. Thấy hữu ích thì mời tác giả ly cà phê: Vietcombank 1079328888 (NGUYEN KHAC DIEN)
 [tts] Nạp VieNeu-TTS ...
 [ui] Cửa sổ đã đóng, tắt TMP-Studio
+[ui] TMP-Studio: http://127.0.0.1:8765   (Ctrl+C để thoát)
+[ui] Miễn phí. Thấy hữu ích thì mời tác giả ly cà phê: Vietcombank 0341006970765 (NHU DINH HA)
+[tts] Nạp VieNeu-TTS ...
+[ui] Không dịch được tiêu đề: HTTP Error 500: Internal Server Error
