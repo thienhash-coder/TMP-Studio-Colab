@@ -1,0 +1,2 @@
+# Bot webhook TMP-Studio chi dung thu vien chuan Python, khong can cai them goi nao.
+# File nay co y de runtime Python cua Vercel dung o day, khong tim len requirements.txt o goc repo (toan thu vien AI nang cua TMP-Studio).
