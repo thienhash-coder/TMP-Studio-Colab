@@ -1,152 +1,152 @@
-HUONG DAN TAO BOT TELEGRAM TU DONG CAP KEY TMP-STUDIO
-BANG WEBHOOK TREN VERCEL (MIEN PHI)
+HƯỚNG DẪN TẠO BOT TELEGRAM TỰ ĐỘNG CẤP KEY TMP-STUDIO
+BẰNG WEBHOOK TRÊN VERCEL (MIỄN PHÍ)
 ========================================================
 
-Bot nay tu dong gui key kich hoat TMP-Studio cho khach qua Telegram,
-khong can tac gia duyet tay. Key co han 365 ngay, moi tai khoan
-Telegram duoc cap key cho toi da 2 may. Neu khach gui lai ma may da
-cap truoc day thi bot gui lai key cu.
+Bot này tự động gửi key kích hoạt TMP-Studio cho khách qua Telegram,
+không cần tác giả duyệt tay. Key có hạn 365 ngày, mỗi tài khoản
+Telegram được cấp key cho tối đa 2 máy. Nếu khách gửi lại mã máy đã
+cấp trước đây thì bot gửi lại key cũ.
 
-CACH HOAT DONG
-- Khach mo TMP-Studio, man hinh kich hoat hien MA MAY (32 ky tu),
-  bam "Nhan key qua Telegram" hoac tu gui 32 ky tu do cho bot.
-- Telegram day tin nhan toi ham webhook tren Vercel.
-- Ham ky key ngay trong tien trinh bang code Python co san
-  (tmp_studio/keygen.py, chi dung thu vien chuan), roi gui key lai
-  cho khach qua sendMessage.
-- So cap key luu tren Upstash Redis (mien phi) de giu gioi han 2 may
-  va gui lai key cu khi xin lai.
-- Khong co ai xin key thi ham ngu, khong ton gi. Goi mien phi Hobby
-  cua Vercel: khong can the, 1 trieu lan goi ham/thang, moi lan chay
-  toi da 10 giay (bot nay xong trong 1-2 giay).
+CÁCH HOẠT ĐỘNG
+- Khách mở TMP-Studio, màn hình kích hoạt hiện MÃ MÁY (32 ký tự),
+  bấm "Nhận key qua Telegram" hoặc tự gửi 32 ký tự đó cho bot.
+- Telegram đẩy tin nhắn tới hàm webhook trên Vercel.
+- Hàm ký key ngay trong tiến trình bằng code Python có sẵn
+  (tmp_studio/keygen.py, chỉ dùng thư viện chuẩn), rồi gửi key lại
+  cho khách qua sendMessage.
+- Sổ cấp key lưu trên Upstash Redis (miễn phí) để giữ giới hạn 2 máy
+  và gửi lại key cũ khi xin lại.
+- Không có ai xin key thì hàm ngủ, không tốn gì. Gói miễn phí Hobby
+  của Vercel: không cần thẻ, 1 triệu lần gọi hàm/tháng, mỗi lần chạy
+  tối đa 10 giây (bot này xong trong 1-2 giây).
 
-TRUOC KHI BAT DAU
-- Bot Telegram moi @key_TMP_bot: tao o @BotFather tren Telegram,
-  lay token cua no. Bot cu @Kichhoatkey_bot thi xoa bang lenh
-  /deletebot o @BotFather (chi ban lam duoc, khong ai lam thay).
-- Tai khoan GitHub thienhash-coder (repo TMP-Studio, private).
-- Tai khoan Vercel (vercel.com, dang ky mien phi, khong can the).
-- Tai khoan Upstash (console.upstash.com, dang ky mien phi).
+TRƯỚC KHI BẮT ĐẦU
+- Bot Telegram mới @key_TMP_bot: tạo ở @BotFather trên Telegram,
+  lấy token của nó. Bot cũ @Kichhoatkey_bot thì xóa bằng lệnh
+  /deletebot ở @BotFather (chỉ bạn làm được, không ai làm thay).
+- Tài khoản GitHub thienhash-coder (repo TMP-Studio, private).
+- Tài khoản Vercel (vercel.com, đăng ký miễn phí, không cần thẻ).
+- Tài khoản Upstash (console.upstash.com, đăng ký miễn phí).
 
-BUOC 1. TAO DATABASE UPSTASH (luu so cap key)
-- Vao console.upstash.com, dang ky tai khoan.
-- Create Database, chon Redis, region gan ban nhat (vd Singapore).
-- Mo database vua tao, copy 2 gia tri: REST URL va REST TOKEN.
-  REST URL co dang: https://ten-db-xxxxx.upstash.io
-  REST TOKEN co dang: AX... (bat dau bang AX, ket thuc bang ==)
+BƯỚC 1. TẠO DATABASE UPSTASH (LƯU SỔ CẤP KEY)
+- Vào console.upstash.com, đăng ký tài khoản.
+- Create Database, chọn Redis, region gần bạn nhất (vd Singapore).
+- Mở database vừa tạo, copy 2 giá trị: REST URL và REST TOKEN.
+  REST URL có dạng: https://ten-db-xxxxx.upstash.io
+  REST TOKEN có dạng: AX... (bắt đầu bằng AX, kết thúc bằng ==)
 
-BUOC 2. LAY CODE BOT
-Code nam trong repo TMP-Studio, thu muc telegram-bot-vercel/ tren
-nhanh main, gom:
-  api/webhook.py            ham webhook (nhan tin, ky key, tra loi)
-  tmp_studio/               4 file ky key (__init__, _ed25519,
-                            keygen, license — chi dung thu vien chuan)
-  requirements.txt          file TRONG, chi co dong chu thich
-  Huong-dan-Vercel.txt      file huong dan nay (ban ngan)
-File requirements.txt trong TUYET DOI khong duoc xoa: neu khong co
-no, runtime Python cua Vercel se tim len requirements.txt o goc
-repo va cai toan bo thu vien AI nang cua TMP-Studio (faster-whisper,
-sherpa-onnx, CUDA...), goi len toi 3.372 MB va deploy loi
-LAMBDA_SIZE_EXCEEDED (gioi han 500 MB). Co file trong thi goi chi
-con 1,58 MB.
+BƯỚC 2. LẤY CODE BOT
+Code nằm trong repo TMP-Studio, thư mục telegram-bot-vercel/ trên
+nhánh main, gồm:
+  api/webhook.py            hàm webhook (nhận tin, ký key, trả lời)
+  tmp_studio/               4 file ký key (__init__, _ed25519,
+                            keygen, license — chỉ dùng thư viện chuẩn)
+  requirements.txt          file TRỐNG, chỉ có dòng chú thích
+  Huong-dan-Vercel.txt      file hướng dẫn này (bản ngắn)
+File requirements.txt trống TUYỆT ĐỐI không được xóa: nếu không có
+nó, runtime Python của Vercel sẽ tìm lên requirements.txt ở gốc
+repo và cài toàn bộ thư viện AI nặng của TMP-Studio (faster-whisper,
+sherpa-onnx, CUDA...), gói lên tới 3.372 MB và deploy lỗi
+LAMBDA_SIZE_EXCEEDED (giới hạn 500 MB). Có file trống thì gói chỉ
+còn 1,58 MB.
 
-BUOC 3. TAO PROJECT TREN VERCEL VA DEPLOY
-- Vao vercel.com, dang nhap (co the dung dang nhap bang GitHub).
-- Add New Project -> Import Git Repository -> chon repo
-  thienhash-coder/TMP-Studio (nhanh main).
-- Dat Project Name: tmp-studio-key-bot
-- Dat Root Directory: telegram-bot-vercel (quan trong: code bot nam
-  trong thu muc con nay, khong phai goc repo).
-- Cac cai dat khac de mac dinh, bam Deploy.
-- Deploy xong ban co dia chi:
+BƯỚC 3. TẠO PROJECT TRÊN VERCEL VÀ DEPLOY
+- Vào vercel.com, đăng nhập (có thể dùng đăng nhập bằng GitHub).
+- Add New Project -> Import Git Repository -> chọn repo
+  thienhash-coder/TMP-Studio (nhánh main).
+- Đặt Project Name: tmp-studio-key-bot
+- Đặt Root Directory: telegram-bot-vercel (quan trọng: code bot nằm
+  trong thư mục con này, không phải gốc repo).
+- Các cài đặt khác để mặc định, bấm Deploy.
+- Deploy xong bạn có địa chỉ:
   https://tmp-studio-key-bot.vercel.app
-  Ham webhook nam o:
+  Hàm webhook nằm ở:
   https://tmp-studio-key-bot.vercel.app/api/webhook
-- Mo dia chi goc (/) ma thay 404 "This page doesn't exist" la
-  binh thuong: project nay chi co API webhook, khong co trang web.
+- Mở địa chỉ gốc (/) mà thấy 404 "This page doesn't exist" là
+  bình thường: project này chỉ có API webhook, không có trang web.
 
-BUOC 4. DAT BIEN MOI TRUONG TREN VERCEL
-Vao project -> Settings -> Environment Variables, them 5 bien sau
-(chon moi truong Production cho ca 5):
-  TELEGRAM_BOT_TOKEN        token cua bot @key_TMP_bot
-  LICENSE_PRIVATE_KEY       dong khoa rieng 43 ky tu trong file
+BƯỚC 4. ĐẶT BIẾN MÔI TRƯỜNG TRÊN VERCEL
+Vào project -> Settings -> Environment Variables, thêm 5 biến sau
+(chọn môi trường Production cho cả 5):
+  TELEGRAM_BOT_TOKEN        token của bot @key_TMP_bot
+  LICENSE_PRIVATE_KEY       dòng khóa riêng 43 ký tự trong file
                             %LOCALAPPDATA%\TMP-Studio\license_private.key
-                            (chi lay dong khoa, khong lay 2 dong
-                            chu thich bat dau bang #)
-  UPSTASH_REDIS_REST_URL    REST URL o buoc 1
-  UPSTASH_REDIS_REST_TOKEN  REST TOKEN o buoc 1
-  WEBHOOK_SECRET            chuoi bat ky ban tu dat, vd 20 ky tu
-                            chu va so, de Telegram chung minh tin
-                            gui den that la tu Telegram
+                            (chỉ lấy dòng khóa, không lấy 2 dòng
+                            chú thích bắt đầu bằng #)
+  UPSTASH_REDIS_REST_URL    REST URL ở bước 1
+  UPSTASH_REDIS_REST_TOKEN  REST TOKEN ở bước 1
+  WEBHOOK_SECRET            chuỗi bất kỳ bạn tự đặt, vd 20 ký tự
+                            chữ và số, để Telegram chứng minh tin
+                            gửi đến thật là từ Telegram
 
-  CHU Y QUAN TRONG: nhap gia tri TRAN, khong them dau nhay kep,
-  khong them khoang trang thua. Vi du dung la:
+  CHÚ Ý QUAN TRỌNG: nhập giá trị TRẦN, không thêm dấu nháy kép,
+  không thêm khoảng trắng thừa. Ví dụ đúng là:
     https://bright-guppy-140998.upstash.io
-  Sai la:
+  Sai là:
     "https://bright-guppy-140998.upstash.io"
-  (co dau nhay bao quanh). Nhap sai kieu nay bot se loi am tham
-  "unknown url type" va khong tra loi gi khi khach gui ma may.
-  Code bot hien tai da tu cat dau nhay thua, nhung nhap dung ngay
-  tu dau van tot hon.
+  (có dấu nháy bao quanh). Nhập sai kiểu này bot sẽ lỗi âm thầm
+  "unknown url type" và không trả lời gì khi khách gửi mã máy.
+  Code bot hiện tại đã tự cắt dấu nháy thừa, nhưng nhập đúng ngay
+  từ đầu vẫn tốt hơn.
 
-  Luu y ve bao mat: dua khoa rieng len Vercel nghia la khoa khong
-  con chi o may ban nua. Giu ban sao luu o nha/USB. Neu lo thi tao
-  cap khoa moi (key cu het hieu luc, phai cap lai cho khach).
-  Khong bao gio ghi token hay khoa vao code hay commit len git.
+  Lưu ý về bảo mật: đưa khóa riêng lên Vercel nghĩa là khóa không
+  còn chỉ ở máy bạn nữa. Giữ bản sao lưu ở nhà/USB. Nếu lộ thì tạo
+  cặp khóa mới (key cũ hết hiệu lực, phải cấp lại cho khách).
+  Không bao giờ ghi token hay khóa vào code hay commit lên git.
 
-BUOC 5. DEPLOY LAI DE NHAN BIEN MOI TRUONG
-- Sau khi them bien moi truong, phai bam Redeploy mot lan tren
-  ban deployment moi nhat, vi ban dang chay duoc build truoc khi
-  co bien nao. Khong redeploy thi bot khong co token/khoa de chay.
-- Moi lan sua code tren repo roi push len main, Vercel tu deploy
-  lai, khong can bam tay.
+BƯỚC 5. DEPLOY LẠI ĐỂ NHẬN BIẾN MÔI TRƯỜNG
+- Sau khi thêm biến môi trường, phải bấm Redeploy một lần trên
+  bản deployment mới nhất, vì bản đang chạy được build trước khi
+  có biến nào. Không redeploy thì bot không có token/khóa để chạy.
+- Mỗi lần sửa code trên repo rồi push lên main, Vercel tự deploy
+  lại, không cần bấm tay.
 
-BUOC 6. BAT WEBHOOK CHO BOT
-Mo dia chi sau tren trinh duyet (thay <TOKEN> bang token bot,
-<SECRET> bang chuoi WEBHOOK_SECRET ban vua dat):
+BƯỚC 6. BẬT WEBHOOK CHO BOT
+Mở địa chỉ sau trên trình duyệt (thay <TOKEN> bằng token bot,
+<SECRET> bằng chuỗi WEBHOOK_SECRET bạn vừa đặt):
   https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://tmp-studio-key-bot.vercel.app/api/webhook&secret_token=<SECRET>&drop_pending_updates=true
-Trang tra ve {"ok":true,"result":true,"description":"Webhook was set"}
-la xong.
-Kiem tra webhook dang bat khong:
+Trang trả về {"ok":true,"result":true,"description":"Webhook was set"}
+là xong.
+Kiểm tra webhook đang bật không:
   https://api.telegram.org/bot<TOKEN>/getWebhookInfo
-Xem truong "url" co dung dia chi Vercel khong, truong
-"last_error_message" noi loi gi neu co.
+Xem trường "url" có đúng địa chỉ Vercel không, trường
+"last_error_message" nói lỗi gì nếu có.
 
-BUOC 7. TAT BOT O NHA
-Tat het cac cua so Chay-Bot.cmd tren may Windows. Webhook va kieu
-hoi lien tuc (long-polling) khong chay cung nhau duoc: neu bot o
-nha con chay thi no bao loi 409.
+BƯỚC 7. TẮT BOT Ở NHÀ
+Tắt hết các cửa sổ Chay-Bot.cmd trên máy Windows. Webhook và kiểu
+hỏi liên tục (long-polling) không chạy cùng nhau được: nếu bot ở
+nhà còn chạy thì nó báo lỗi 409.
 
-BUOC 8. THU
-Nhan tin cho bot bang mot tai khoan Telegram khac: gui /start de
-xem bot tra loi loi chao, roi gui ma may 32 ky tu de xem bot gui
-key lai khong. Muon ve lai chay long-polling o nha thi go webhook:
+BƯỚC 8. THỬ
+Nhắn tin cho bot bằng một tài khoản Telegram khác: gửi /start để
+xem bot trả lời lời chào, rồi gửi mã máy 32 ký tự để xem bot gửi
+key lại không. Muốn về lại chạy long-polling ở nhà thì gỡ webhook:
   https://api.telegram.org/bot<TOKEN>/deleteWebhook?drop_pending_updates=true
-roi chay lai Chay-Bot.cmd.
+rồi chạy lại Chay-Bot.cmd.
 
-KHI GAP LOI
-- 401 khi setWebhook: token sai, lay lai token o @BotFather.
-- Bot tra loi /start nhung gui ma may thi im luon: mo Vercel ->
-  project -> Logs (Runtime Logs), xem dong loi quanh thoi diem
-  do. Loi thuong gap:
-  * "unknown url type" -> gia tri UPSTASH_REDIS_REST_URL bi
-    dinh dau nhay hoac sai dinh dang, sua lai nhu buoc 4.
-  * "Bot ky key loi" (bot gui tin nay cho khach) -> bien
-    LICENSE_PRIVATE_KEY sai dinh dang (phai dung 32 byte, dang
-    base64url 43 ky tu, chi lay dong khoa).
-  * 401 tu Upstash -> sai REST TOKEN.
-- Deploy loi LAMBDA_SIZE_EXCEEDED: thieu file requirements.txt
-  trong trong thu muc telegram-bot-vercel/, hoac Root Directory
-  dat sai (phai la telegram-bot-vercel).
-- Bot khong tra loi gi ca: kiem tra getWebhookInfo xem webhook
-  con bat khong, va xem ban deployment moi nhat co trang thai
-  Ready khong.
+KHI GẶP LỖI
+- 401 khi setWebhook: token sai, lấy lại token ở @BotFather.
+- Bot trả lời /start nhưng gửi mã máy thì im luôn: mở Vercel ->
+  project -> Logs (Runtime Logs), xem dòng lỗi quanh thời điểm
+  đó. Lỗi thường gặp:
+  * "unknown url type" -> giá trị UPSTASH_REDIS_REST_URL bị
+    dính dấu nháy hoặc sai định dạng, sửa lại như bước 4.
+  * "Bot ký key lỗi" (bot gửi tin này cho khách) -> biến
+    LICENSE_PRIVATE_KEY sai định dạng (phải đúng 32 byte, dạng
+    base64url 43 ký tự, chỉ lấy dòng khóa).
+  * 401 từ Upstash -> sai REST TOKEN.
+- Deploy lỗi LAMBDA_SIZE_EXCEEDED: thiếu file requirements.txt
+  trống trong thư mục telegram-bot-vercel/, hoặc Root Directory
+  đặt sai (phải là telegram-bot-vercel).
+- Bot không trả lời gì cả: kiểm tra getWebhookInfo xem webhook
+  còn bật không, và xem bản deployment mới nhất có trạng thái
+  Ready không.
 
-CONG NGHE THAY THE
-- Cloudflare Workers cung lam duoc webhook mien phi, nhung phai
-  viet lai phan ky key bang JavaScript (WebCrypto + goi khoa vao
-  dinh dang PKCS#8) va dung Workers KV luu so cap key. Ban Vercel
-  dung dung code Python ky key co san nen khong so sai dinh dang.
-- VPS chay long-polling 24/7 (Oracle Cloud Always Free, Google
-  Cloud e2-micro) thi don gian hon ve code nhung phai quan ly may
-  ao, va khoa rieng cung phai dua len VPS nhu len Vercel.
+CÔNG NGHỆ THAY THẾ
+- Cloudflare Workers cũng làm được webhook miễn phí, nhưng phải
+  viết lại phần ký key bằng JavaScript (WebCrypto + gói khóa vào
+  định dạng PKCS#8) và dùng Workers KV lưu sổ cấp key. Bản Vercel
+  dùng đúng code Python ký key có sẵn nên không sợ sai định dạng.
+- VPS chạy long-polling 24/7 (Oracle Cloud Always Free, Google
+  Cloud e2-micro) thì đơn giản hơn về code nhưng phải quản lý máy
+  ảo, và khóa riêng cũng phải đưa lên VPS như lên Vercel.
