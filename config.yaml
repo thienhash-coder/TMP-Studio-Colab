@@ -7,4 +7,5 @@ translate:
   base_url: https://generativelanguage.googleapis.com/v1beta/openai/
   api_key_env: GEMINI_API_KEY
 tts:
-  vieneu_voice: Thiện Minh
+  voice_mode: fixed
+  vieneu_voice: Ngọc Huyền

@@ -6,8 +6,8 @@ from __future__ import annotations
 
 DONATE = {
     "bank": "Vietcombank",
-    "account": "1079328888",
-    "holder": "NGUYEN KHAC DIEN",
+    "account": "0341006970765",
+    "holder": "NHU DINH HA",
     "qr": "/static/donate-qr.png",
     "note": "Quét mã bằng ứng dụng ngân hàng bất kỳ · VietQR · Napas 247",
 }

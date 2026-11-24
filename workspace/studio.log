@@ -953,3 +953,65 @@ ConnectionResetError: [WinError 10054] An existing connection was forcibly close
 [ui] Miễn phí. Thấy hữu ích thì mời tác giả ly cà phê: Vietcombank 1079328888 (NGUYEN KHAC DIEN)
 [tts] Nạp VieNeu-TTS ...
 [ui] Cửa sổ đã đóng, tắt iContent Studio
+[ui] TMP-Studio: http://127.0.0.1:8765   (Ctrl+C để thoát)
+[ui] Miễn phí. Thấy hữu ích thì mời tác giả ly cà phê: Vietcombank 1079328888 (NGUYEN KHAC DIEN)
+[tts] Nạp VieNeu-TTS ...
+[ui] TMP-Studio: http://127.0.0.1:8765   (Ctrl+C để thoát)
+[ui] Miễn phí. Thấy hữu ích thì mời tác giả ly cà phê: Vietcombank 1079328888 (NGUYEN KHAC DIEN)
+[tts] Nạp VieNeu-TTS ...
+[download] Dùng file có sẵn: E:\toool\TMP-Studio\workspace\_uploads\t1_1.mp4
+[job] local_t1_1_3ce0c8: t1_1 | 1920x1080 89.6s
+[audio] Tách âm thanh ...
+[separate] Chưa cài audio-separator -> bỏ qua tách nhạc nền (giữ tiếng gốc nhỏ)
+[hardsub] Dò phụ đề gốc bằng OCR trên 16 khung hình ...
+[hardsub] Thấy phụ đề gốc ở 6/16 khung: x=0.323 y=0.802 w=0.355 h=0.127
+[asr] Nhận dạng giọng nói ...
+[asr] Không chạy được cuda/float16: Requested float16 compute type, but the target device or backend do not support efficient float16 computation.
+[asr] Không chạy được cuda/int8_float16: Requested int8_float16 compute type, but the target device or backend do not support efficient int8_float16 computation.
+[asr] Model large-v3-turbo trên cuda (int8)
+[asr]    0.75s  不禁操美,两个崽子都归你。
+[asr]   11.30s  死了吗?这是……
+[asr]   19.44s  园主才三岁半,爹被抓走三个月,娘生下弟弟就没了,我们也要卖。
+[asr]   31.01s  些好弱,姐姐给你找。
+[asr]   35.76s  人在柴房,带走吧。
+[asr]   39.78s  空间还在。
+[asr]   54.76s  这小的模样真好,败个好价钱。
+[asr]   58.40s  别碰我弟弟。
+[asr]   59.52s  你奶收了粮,现在你们两个都是我的。
+[asr]   62.80s  我和弟弟都……
+[asr]   73.11s  这丫头
+[asr]   73.79s  好大的力气啊
+[asr]   75.63s  他们一天哪来的力气
+[asr]   78.46s  你们两个把人带走
+[asr]   82.11s  小丫头
+[asr]   83.61s  跟我走
+[asr]   85.01s  省得受罪
+[asr] Ngôn ngữ: zh (1.00), 125 từ
+[hardsub] Quét phụ đề gốc theo thời gian (OCR) ...
+[hardsub] 26 câu phụ đề gốc (99 lần OCR / 358 khung)
+[asr] Ghép với phụ đề gốc: 26 câu (24 có chữ OCR)
+[asr] 26 câu -> subs.zh.srt
+[analyze] Phân tích nội dung + xưng hô (openai) ...
+[translate] Gemini: dùng gemini-3.6-flash
+[analyze] phim ngắn, xuyên không, điền văn, kỳ ảo: Nữ chính xuyên không vào thân xác một đứa trẻ 3 tuổi rưỡi, bất ngờ phát hiện không gian bàn tay vàng vẫn còn. Trong hoàn
+[translate] Dịch câu 1-26 / 26 (openai)
+[translate] Gemini: dùng gemini-3.7-flash (trả lời 5.0s)
+[translate] Gemini gemini-3.6-flash không trả lời kịp, chuyển sang gemini-3.7-flash
+[translate] Gemini: dùng gemini-3.5-flash (trả lời 2.6s)
+[translate] Gemini gemini-3.7-flash đang quá tải, chuyển sang gemini-3.5-flash
+[tts] Lồng tiếng 26 câu bằng vieneu: Ngọc Huyền
+[tts]   đọc 26 câu mới
+[tts]   10/26
+[tts]   20/26
+[tts] dub.wav xong. Tăng tốc TB 1.03x, max 1.31x, trôi tối đa 0.01s
+[clean] Xóa sub gốc: 26 câu, dải 680x136 ...
+[clean] Đã xóa sub gốc trên 1399/2688 khung hình
+[render] Render 1920x1080, libx264, phụ đề classic, đã xóa sub gốc ...
+[qc] Đang kiểm định thành phẩm ...
+[qc] Điểm thành phẩm 92/100, 1 mục cần xem
+[done] output\local_t1_1_t1_1.mp4
+[ui] Cửa sổ đã đóng, tắt TMP-Studio
+[ui] TMP-Studio: http://127.0.0.1:8765   (Ctrl+C để thoát)
+[ui] Miễn phí. Thấy hữu ích thì mời tác giả ly cà phê: Vietcombank 1079328888 (NGUYEN KHAC DIEN)
+[tts] Nạp VieNeu-TTS ...
+[ui] Cửa sổ đã đóng, tắt TMP-Studio
