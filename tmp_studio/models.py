@@ -22,6 +22,7 @@ class Segment:
     ocr: str = ""                   # chữ phụ đề in sẵn trên màn hình lúc đó (OCR) — tham chiếu khi dịch
     speaker: str = ""               # người nói: S1, S2... (S1 nói nhiều nhất), xem speakers.py
     rec: str = ""                   # giọng thu tay cho câu này (file trong thư mục rec/ của job), thay cho TTS
+    src: str = "asr"                # nguồn chữ của câu: asr (nghe được) | ocr (bù từ sub trên màn hình)
 
     @property
     def dur(self) -> float:
