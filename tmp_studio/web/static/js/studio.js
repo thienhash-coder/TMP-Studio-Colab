@@ -14,7 +14,7 @@ import { runChecks } from './qa.js';
 import { Timeline } from './timeline.js';
 
 const EDIT_FIELDS = ['id', 'start', 'end', 'text', 'trans', 'voice', 'speaker'];
-const HISTORY_FIELDS = [...EDIT_FIELDS, 'gender', 'ocr'];
+const HISTORY_FIELDS = [...EDIT_FIELDS, 'gender', 'ocr', 'src'];
 
 export async function viewStudio(main, alive, id) {
   if (!id) {
@@ -326,12 +326,13 @@ export async function viewStudio(main, alive, id) {
     const retransBtn = el('button', { class: 'btn btn-xs btn-icon btn-ghost', title: 'Dịch lại câu này', 'aria-label': 'Dịch lại câu này', onclick: () => retranslateLine(r, retransBtn) }, icon('globe'));
     const recBtn = el('button', { class: 'btn btn-xs btn-icon btn-ghost', title: 'Thu giọng của bạn cho câu này', 'aria-label': 'Thu giọng của bạn', onclick: () => openRecorder(r) }, icon('mic'));
     const recChip = el('span', { class: 'ln-rec', title: 'Câu này dùng giọng bạn thu', text: 'Giọng thu', hidden: !s.rec });
+    const ocrChip = el('span', { class: 'ln-ocr', title: 'Câu này lấy từ phụ đề gốc trên màn hình vì ASR không nghe được — kiểm tra lại chữ và giờ giấc', text: 'OCR', hidden: s.src !== 'ocr' });
     const splitBtn = el('button', { class: 'btn btn-xs btn-icon btn-ghost', title: 'Tách câu tại vị trí con trỏ', 'aria-label': 'Tách câu', onclick: () => splitLine(r) }, icon('scissors'));
     const mergeBtn = el('button', { class: 'btn btn-xs btn-icon btn-ghost', title: 'Gộp với câu sau', 'aria-label': 'Gộp với câu sau', onclick: () => mergeLine(r) }, icon('merge'));
     const root = el('div', { class: 'ln', dataset: { id: String(s.id) }, onclick: (e) => { if (e.target === root) setActive(r.i, false); } },
       el('div', { class: 'ln-gutter' }, el('span', { class: 'ln-idx mono', text: String(i + 1) }), el('span', { class: 'ln-dirty', title: 'Chưa lưu' })),
       el('div', { class: 'ln-main' },
-        el('div', { class: 'ln-top' }, timeBtn, gEl, recChip, speed, el('span', { class: 'grow' }), playBtn),
+        el('div', { class: 'ln-top' }, timeBtn, gEl, recChip, ocrChip, speed, el('span', { class: 'grow' }), playBtn),
         zh, ta,
         el('div', { class: 'ln-foot' }, meter, syl, el('span', { class: 'grow' }), el('span', { class: 'ln-tools' }, voiceSel, speakBtn, retransBtn, recBtn, splitBtn, mergeBtn))));
     Object.assign(r, { root, ta, playBtn, speakBtn, recChip, updTime, updMeta, markDirty, grow: () => grow(ta) });

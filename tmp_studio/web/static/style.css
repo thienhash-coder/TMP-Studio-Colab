@@ -919,6 +919,8 @@ select.input-xs { padding-right: 22px; background-position: right 5px center; }
 /* ------------------------------------------------------------------ thu giọng từng câu */
 .ln-rec { font-size: 10.5px; font-weight: 600; color: var(--amber); padding: 1px 6px; border-radius: 4px; background: var(--amber-soft); white-space: nowrap; }
 .ln-rec[hidden] { display: none; }
+.ln-ocr { font-size: 10.5px; font-weight: 600; color: var(--info); padding: 1px 6px; border-radius: 4px; background: rgba(121, 180, 242, .13); white-space: nowrap; }
+.ln-ocr[hidden] { display: none; }
 .rec-body { display: flex; flex-direction: column; gap: 10px; }
 .rec-line { font-size: 15px; font-weight: 500; line-height: 1.45; }
 .rec-clock { font-size: 28px; text-align: center; }
