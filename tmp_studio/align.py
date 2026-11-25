@@ -32,6 +32,14 @@ def _event_of(mid: float, events: list[dict], tol: float = 0.25) -> int | None:
 
 FINAL_PARTICLES = set("吗吧呢啊呀啦嘛哦哈呗")
 
+# Khoảng lặng tối đa giữa hai chữ trong cùng một câu phụ đề. Whisper đôi khi đặt nhầm
+# một chữ nghe nhầm (vd. "这是" lúc 13.32s) chung nhóm với câu thật nói sau đó 10 giây
+# (vd. "啥东西?" lúc 23.36s) -> một câu hiện dài cả chục giây. Ngắt nhóm khi lặng >= 1 giây:
+# một lượt lời thật gần như không bao giờ ngừng quá 1 giây giữa các chữ, còn chữ nghe nhầm
+# hay câu khác xen vào thì cách nhau xa hơn nhiều. Lớn hơn pause_split (0,45s) để không
+# tách câu có khoảng ngừng diễn cảm ngắn.
+GAP_SPLIT = 1.0
+
 
 def _norm(s: str) -> str:
     return re.sub(r"\W", "", s)
@@ -117,23 +125,37 @@ def _free_span(st: float, en: float, spans: list[tuple[float, float]]) -> tuple[
     return best
 
 
-def _ocr_fallback(out: list[Segment], events: list[dict], acfg) -> int:
-    """Bù câu từ chữ trên màn hình cho những câu sub gốc mà ASR không nghe được chữ nào.
+def _split_gaps(ws: list[tuple], gap: float = GAP_SPLIT) -> list[list[tuple]]:
+    """Chia dãy từ thành từng cụm, ngắt khi hai chữ liên tiếp cách nhau >= gap giây."""
+    runs: list[list[tuple]] = []
+    cur: list[tuple] = []
+    for w in ws:
+        if cur and w[0] - cur[-1][1] >= gap:
+            runs.append(cur)
+            cur = []
+        cur.append(w)
+    if cur:
+        runs.append(cur)
+    return runs
 
-    Chỉ bù khi sự kiện sub không bị câu nào trong `out` phủ quá nửa thời lượng (tránh đọc trùng),
-    và chỉ lấy chữ trông như lời thoại. Giờ của câu bù là khoảng trống dài nhất trong giờ sub hiện
-    trên màn hình (trừ đi các câu đã có) để không chồng lên nhau; câu dài thì chia nhỏ theo tỉ lệ
-    số chữ. Câu bù được đánh dấu src="ocr" để xem lại trong Studio.
 
-    Giờ sub gốc có thể bị OCR gộp nhầm thành một sự kiện dài (dải sub trống nhưng mặt nạ chữ
-    không đổi nên chữ cũ bị giữ lại) — vd. câu 6 chữ mà sự kiện dài 10 giây. Vì vậy độ dài câu
-    bù bị giới hạn theo số chữ (tối đa 0,5 giây / chữ, ít nhất 1,2 giây) và neo vào cuối khoảng
-    trống, vì lúc sub biến mất thường sát với lúc nói xong nhất.
+def _ocr_fallback(out: list[Segment], events: list[dict], acfg, covered: set[int]) -> int:
+    """Bù câu từ chữ trên màn hình cho những câu sub gốc mà ASR không nghe được.
+
+    Chỉ bù khi sự kiện sub KHÔNG có trong `covered` — tức là chữ Whisper gán cho câu đó
+    không giống chữ trên màn hình (độ giống < 0,6): nghe sót hẳn, hoặc chỉ nghe được mảnh
+    vụn không liên quan (vd. "明" của lời kêu gọi like). Câu nào Whisper đã nghe được phần
+    lớn thì không bù, để khỏi đọc trùng câu đó hai lần (vd. nghe được "不给" thì không bù
+    thêm "呵不给", nghe được "啥东西?" thì không bù thêm "这这是啥东西").
+
+    Giờ của câu bù là khoảng trống dài nhất trong giờ sub hiện trên màn hình (trừ đi các
+    câu đã có) để không chồng lên nhau; câu dài thì chia nhỏ theo tỉ lệ số chữ. Câu bù
+    được đánh dấu src="ocr" để xem lại trong Studio.
     """
     max_chars = int(acfg.max_chars)
     spans = sorted((s.start, s.end) for s in out)
     added = 0
-    for e in events:
+    for i, e in enumerate(events):
         st, en = float(e["start"]), float(e["end"])
         screen = (e.get("text") or "").strip()
         if not _looks_like_dialogue(screen):
@@ -141,12 +163,8 @@ def _ocr_fallback(out: list[Segment], events: list[dict], acfg) -> int:
         dur = en - st
         if dur < 0.3:
             continue
-        covered = any(
-            min(b, en) - max(a, st) >= 0.3 and min(b, en) - max(a, st) >= 0.5 * dur
-            for a, b in spans
-        )
-        if covered:
-            continue
+        if i in covered:
+            continue                      # Whisper đã nghe được câu này -> không bù
         st, en = _free_span(st, en, spans)
         if en - st < 0.3:
             continue
@@ -185,6 +203,13 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
     for _ in range(2):
         _refine(groups, events)
     groups = [g for g in groups if g[1]]
+    # Sự kiện sub nào Whisper đã nghe được phần lớn: chữ Whisper gán cho câu đó giống
+    # chữ trên màn hình (>= 0,6) thì không bù, để khỏi đọc trùng câu đó hai lần.
+    heard: dict[int, str] = {}
+    for ev, ws in groups:
+        if ev is not None and ws:
+            heard[ev] = heard.get(ev, "") + "".join(w[2] for w in ws)
+    covered = {i for i, t in heard.items() if _sim(t, events[i]["text"]) >= 0.6}
     out: list[Segment] = []
     max_chars = int(acfg.max_chars)
     for ev, ws in groups:
@@ -192,18 +217,19 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
             out += resegment(ws, acfg)          # lời thoại không có phụ đề đi kèm
             continue
         screen = events[ev]["text"]
-        text = " ".join("".join(w[2] for w in ws).split()).strip(" ，,、")
-        if not any(ch.isalnum() for ch in text):
-            continue
-        if len(text) > max_chars * 1.6:       # phụ đề đứng yên quá lâu -> chia nhỏ, cùng giữ chữ trên màn hình
-            for s in resegment(ws, acfg):
-                s.ocr = screen
-                out.append(s)
-            continue
-        out.append(Segment(id=0, start=round(ws[0][0], 3), end=round(ws[-1][1], 3), text=text, ocr=screen))
+        for run in _split_gaps(ws):             # chữ cách nhau >= 1 giây không cùng một lượt lời
+            text = " ".join("".join(w[2] for w in run).split()).strip(" ，,、")
+            if not any(ch.isalnum() for ch in text):
+                continue
+            if len(text) > max_chars * 1.6:       # phụ đề đứng yên quá lâu -> chia nhỏ, cùng giữ chữ trên màn hình
+                for s in resegment(run, acfg):
+                    s.ocr = screen
+                    out.append(s)
+                continue
+            out.append(Segment(id=0, start=round(run[0][0], 3), end=round(run[-1][1], 3), text=text, ocr=screen))
     out.sort(key=lambda s: s.start)
     if getattr(acfg, "ocr_fallback", True):
-        n = _ocr_fallback(out, events, acfg)
+        n = _ocr_fallback(out, events, acfg, covered)
         if n:
             log("asr", f"Bù {n} câu từ phụ đề gốc (ASR không nghe được)")
             out.sort(key=lambda s: s.start)
