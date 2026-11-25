@@ -3,6 +3,10 @@
 Phụ đề in sẵn do người làm video tự gõ -> ranh giới câu chuẩn (thường mỗi câu = một lượt lời của một
 người) và chữ chính xác hơn ASR. Mỗi từ ASR được gán vào câu phụ đề đang hiện lúc từ đó được nói;
 các từ không có phụ đề đi kèm thì ngắt câu như bình thường.
+
+Câu sub gốc nào ASR không nghe được chữ nào (model điếc, tiếng nhỏ, nhạc át) thì bù bằng chính chữ
+OCR trên màn hình (src="ocr"), để câu chuyện không bị mất đoạn. Chỉ bù khi câu đó chưa bị câu ASR
+nào phủ quá nửa, và chỉ lấy chữ trông như lời thoại.
 """
 from __future__ import annotations
 
@@ -11,6 +15,7 @@ from difflib import SequenceMatcher
 
 from .asr import resegment
 from .models import Segment
+from .util import log
 
 
 def _event_of(mid: float, events: list[dict], tol: float = 0.25) -> int | None:
@@ -63,8 +68,101 @@ def _refine(groups: list[tuple[int | None, list[tuple]]], events: list[dict], re
         groups[gi], groups[gi + 1] = (ea, ws[:best_k]), (eb, ws[best_k:])
 
 
+def _looks_like_dialogue(text: str) -> bool:
+    """Chữ OCR có giống một câu thoại không: còn chữ sau khi bỏ dấu câu, chủ yếu là chữ Hán/chữ cái/số."""
+    t = _norm(text)
+    if not t:
+        return False
+    ok = sum(1 for ch in t if ch.isalnum())
+    return ok >= max(1, int(len(t) * 0.7))
+
+
+def _split_screen_text(text: str, max_chars: int) -> list[str]:
+    """Chia chữ trên màn hình thành từng đoạn <= max_chars (câu sub đứng yên quá lâu)."""
+    text = "".join(text.split())
+    if len(text) <= max_chars:
+        return [text] if text else []
+    out: list[str] = []
+    cur = ""
+    for ch in text:
+        cur += ch
+        if len(cur) >= max_chars:
+            out.append(cur)
+            cur = ""
+    if cur:
+        out.append(cur)
+    return out
+
+
+def _free_span(st: float, en: float, spans: list[tuple[float, float]]) -> tuple[float, float]:
+    """Khoảng trống dài nhất trong [st, en] sau khi trừ đi các câu đã có.
+
+    Một mảnh chữ ASR (vd. "明", "点点" của lời kêu gọi like) có thể rơi giữa giờ của câu thoại
+    thật -> câu bù chỉ lấy phần giờ còn trống dài nhất, không chồng lên câu nào.
+    """
+    bounds = {st, en}
+    for a, b in spans:
+        if b <= st or a >= en:
+            continue
+        bounds.add(max(st, a))
+        bounds.add(min(en, b))
+    pts = sorted(bounds)
+    best = (st, st)
+    for x, y in zip(pts, pts[1:]):
+        mid = (x + y) / 2
+        if any(a <= mid <= b for a, b in spans):
+            continue
+        if y - x > best[1] - best[0]:
+            best = (x, y)
+    return best
+
+
+def _ocr_fallback(out: list[Segment], events: list[dict], acfg) -> int:
+    """Bù câu từ chữ trên màn hình cho những câu sub gốc mà ASR không nghe được chữ nào.
+
+    Chỉ bù khi sự kiện sub không bị câu nào trong `out` phủ quá nửa thời lượng (tránh đọc trùng),
+    và chỉ lấy chữ trông như lời thoại. Giờ của câu bù là khoảng trống dài nhất trong giờ sub hiện
+    trên màn hình (trừ đi các câu đã có) để không chồng lên nhau; câu dài thì chia nhỏ theo tỉ lệ
+    số chữ. Câu bù được đánh dấu src="ocr" để xem lại trong Studio.
+    """
+    max_chars = int(acfg.max_chars)
+    spans = sorted((s.start, s.end) for s in out)
+    added = 0
+    for e in events:
+        st, en = float(e["start"]), float(e["end"])
+        screen = (e.get("text") or "").strip()
+        if not _looks_like_dialogue(screen):
+            continue
+        dur = en - st
+        if dur < 0.3:
+            continue
+        covered = any(
+            min(b, en) - max(a, st) >= 0.3 and min(b, en) - max(a, st) >= 0.5 * dur
+            for a, b in spans
+        )
+        if covered:
+            continue
+        st, en = _free_span(st, en, spans)
+        if en - st < 0.3:
+            continue
+        chunks = _split_screen_text(screen, max_chars)
+        total = sum(len(c) for c in chunks) or 1
+        at = st
+        for ch in chunks:
+            d = (en - st) * len(ch) / total
+            out.append(Segment(id=0, start=round(at, 3), end=round(at + d, 3),
+                               text=ch, ocr=screen, src="ocr"))
+            at += d
+            added += 1
+        spans.append((st, en))
+        spans.sort()
+    return added
+
+
 def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
-    """words: (start, end, text, brk); events: [{start, end, text}] (đã sắp theo thời gian)."""
+    """words: (start, end, text, brk); events: [{start, end, text}] (đã sắp theo thời gian).
+
+    Câu sub gốc không có chữ ASR nào thì bù bằng chữ OCR (khi acfg.ocr_fallback bật, mặc định bật)."""
     if not events:
         return resegment(words, acfg)
     events = sorted(events, key=lambda e: e["start"])
@@ -95,6 +193,11 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
             continue
         out.append(Segment(id=0, start=round(ws[0][0], 3), end=round(ws[-1][1], 3), text=text, ocr=screen))
     out.sort(key=lambda s: s.start)
+    if getattr(acfg, "ocr_fallback", True):
+        n = _ocr_fallback(out, events, acfg)
+        if n:
+            log("asr", f"Bù {n} câu từ phụ đề gốc (ASR không nghe được)")
+            out.sort(key=lambda s: s.start)
     for i, s in enumerate(out, 1):
         s.id = i
     return out

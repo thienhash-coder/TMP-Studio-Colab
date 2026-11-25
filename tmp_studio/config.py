@@ -31,6 +31,7 @@ DEFAULTS: dict[str, Any] = {
         "max_duration": 6.0,          # giây tối đa / câu
         "pause_split": 0.45,          # ngắt câu khi im lặng >= x giây
         "ocr_align": True,            # video có sub Trung in sẵn: ngắt câu theo sub gốc + dùng chữ OCR khi dịch
+        "ocr_fallback": True,         # câu sub gốc không có chữ ASR nào: lấy luôn chữ OCR làm câu (đánh dấu src="ocr")
     },
     "translate": {
         "provider": "claude",         # claude | openai | offline (Hy-MT trên máy qua Ollama) | google | none
