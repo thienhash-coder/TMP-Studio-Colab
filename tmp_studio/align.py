@@ -124,6 +124,11 @@ def _ocr_fallback(out: list[Segment], events: list[dict], acfg) -> int:
     và chỉ lấy chữ trông như lời thoại. Giờ của câu bù là khoảng trống dài nhất trong giờ sub hiện
     trên màn hình (trừ đi các câu đã có) để không chồng lên nhau; câu dài thì chia nhỏ theo tỉ lệ
     số chữ. Câu bù được đánh dấu src="ocr" để xem lại trong Studio.
+
+    Giờ sub gốc có thể bị OCR gộp nhầm thành một sự kiện dài (dải sub trống nhưng mặt nạ chữ
+    không đổi nên chữ cũ bị giữ lại) — vd. câu 6 chữ mà sự kiện dài 10 giây. Vì vậy độ dài câu
+    bù bị giới hạn theo số chữ (tối đa 0,5 giây / chữ, ít nhất 1,2 giây) và neo vào cuối khoảng
+    trống, vì lúc sub biến mất thường sát với lúc nói xong nhất.
     """
     max_chars = int(acfg.max_chars)
     spans = sorted((s.start, s.end) for s in out)
@@ -145,6 +150,10 @@ def _ocr_fallback(out: list[Segment], events: list[dict], acfg) -> int:
         st, en = _free_span(st, en, spans)
         if en - st < 0.3:
             continue
+        # Giới hạn độ dài theo số chữ, neo vào cuối khoảng trống (xem docstring).
+        cap = max(1.2, len("".join(screen.split())) * 0.5)
+        if en - st > cap:
+            st = en - cap
         chunks = _split_screen_text(screen, max_chars)
         total = sum(len(c) for c in chunks) or 1
         at = st
