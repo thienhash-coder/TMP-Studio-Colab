@@ -32,6 +32,12 @@ def _event_of(mid: float, events: list[dict], tol: float = 0.25) -> int | None:
 
 FINAL_PARTICLES = set("吗吧呢啊呀啦嘛哦哈呗")
 
+# Độ cải thiện độ giống tối thiểu để _refine dời một chữ sang câu kề bên. Trước đây chỉ cần
+# hơn 0 một chút là dời -> chữ "老," lúc 44.42s bị xếp nhầm vào câu trước ("原来是一只狗崽子。")
+# chỉ vì độ giống tăng 0,015, rồi câu đó bị tách thành "老" + "是老。" (lồng tiếng lặp hai lần).
+# Chữ "这是" lúc 13.32s chuyển sang câu sau với độ cải thiện 0,41 thì vẫn chuyển bình thường.
+REFINE_MARGIN = 0.05
+
 # Khoảng lặng tối đa giữa hai chữ trong cùng một câu phụ đề. Whisper đôi khi đặt nhầm
 # một chữ nghe nhầm (vd. "这是" lúc 13.32s) chung nhóm với câu thật nói sau đó 10 giây
 # (vd. "啥东西?" lúc 23.36s) -> một câu hiện dài cả chục giây. Ngắt nhóm khi lặng >= 1 giây:
@@ -71,7 +77,7 @@ def _refine(groups: list[tuple[int | None, list[tuple]]], events: list[dict], re
         best_k, best = len(a), score(len(a))
         for k in range(max(1, len(a) - reach), min(len(ws) - 1, len(a) + reach) + 1):
             sc = score(k)
-            if sc > best + 1e-6:
+            if sc > best + REFINE_MARGIN:    # chỉ dời khi khớp rõ hơn, không dời vì hơn một chút
                 best, best_k = sc, k
         groups[gi], groups[gi + 1] = (ea, ws[:best_k]), (eb, ws[best_k:])
 
@@ -211,13 +217,25 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
             heard[ev] = heard.get(ev, "") + "".join(w[2] for w in ws)
     covered = {i for i, t in heard.items() if _sim(t, events[i]["text"]) >= 0.6}
     out: list[Segment] = []
+    dropped = 0
     max_chars = int(acfg.max_chars)
     for ev, ws in groups:
         if ev is None:
             out += resegment(ws, acfg)          # lời thoại không có phụ đề đi kèm
             continue
         screen = events[ev]["text"]
+        st_ev, en_ev = float(events[ev]["start"]), float(events[ev]["end"])
         for run in _split_gaps(ws):             # chữ cách nhau >= 1 giây không cùng một lượt lời
+            # Mảnh chữ vụn bị _refine xếp nhầm sang câu khác (vd. "这是" lúc 13.32s của câu
+            # "这这是啥东西" lúc 23.36s): ngắn, ít chữ, và nằm xa ngoài giờ sub -> bỏ luôn,
+            # để khỏi lồng tiếng một chữ nghe nhầm trong lúc im lặng. Câu thật (vd. "不给"
+            # 1.36-1.70) nằm trong giờ sub của nó nên không bị bỏ.
+            mid = (run[0][0] + run[-1][1]) / 2
+            if (run[-1][1] - run[0][0] < 0.5
+                    and len(_norm("".join(w[2] for w in run))) <= 2
+                    and (mid < st_ev - 2.0 or mid > en_ev + 2.0)):
+                dropped += 1
+                continue
             text = " ".join("".join(w[2] for w in run).split()).strip(" ，,、")
             if not any(ch.isalnum() for ch in text):
                 continue
@@ -228,6 +246,8 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
                 continue
             out.append(Segment(id=0, start=round(run[0][0], 3), end=round(run[-1][1], 3), text=text, ocr=screen))
     out.sort(key=lambda s: s.start)
+    if dropped:
+        log("asr", f"Bỏ {dropped} mảnh chữ vụn nghe nhầm (xa giờ sub)")
     if getattr(acfg, "ocr_fallback", True):
         n = _ocr_fallback(out, events, acfg, covered)
         if n:
