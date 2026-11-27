@@ -185,15 +185,6 @@ class Studio:
                     from ..onboard import prefetch
                     prefetch(self.cfg())
                     out = None
-                elif it.get("kind") == "download":
-                    # Chỉ tải video, không dịch: dùng chung download.fetch với pipeline
-                    from ..download import fetch as dl_fetch
-                    job = dl_fetch(it["src"], self.cfg())
-                    meta = load_json(job / "meta.json") or {}
-                    with self.lock:
-                        it["job"] = job.name
-                        it["title"] = meta.get("title") or it["title"]
-                    out = job / "source.mp4"
                 else:
                     out = run_job(it["src"], self.cfg(), it["from_stage"], it["options"] or None, it.get("targets") or None, it.get("clips") or None,
                                   it.get("profiles") or None, it.get("clip_profile") or "", bool(it.get("editor_base")))
@@ -765,8 +756,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
         if not isinstance(opts, dict):
             raise HTTPException(400, "options phải là object")
         titles = body.get("titles") if isinstance(body.get("titles"), dict) else {}
-        kind = body.get("kind") if body.get("kind") in ("video", "download") else "video"
-        return {"qids": [st.enqueue(s, opts, body.get("from_stage"), title=str(titles.get(s) or ""), kind=kind) for s in srcs]}
+        return {"qids": [st.enqueue(s, opts, body.get("from_stage"), title=str(titles.get(s) or "")) for s in srcs]}
 
     @app.post("/api/queue/{qid}/cancel")
     def cancel(qid: str):
