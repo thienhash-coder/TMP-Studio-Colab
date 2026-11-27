@@ -51,7 +51,6 @@ MEDIA_RE = re.compile(r"^final_\w+\.mp4$")
 EDITOR_LIVE_SECONDS = 90      # trình duyệt chỉ cho cửa sổ nền chạy hẹn giờ một lần mỗi phút nên phải dư
 REC_NAME = re.compile(r"\d+_[0-9a-f]+\.wav")
 PRESETS_FILE = ROOT / "presets.json"
-SAVED_FILE = ROOT / "trends_saved.json"
 IMAGES_DIR = ROOT / "assets" / "images"
 MAX_IMAGE = 40 * 1024 * 1024
 UPLOAD_EXT = {
@@ -173,10 +172,7 @@ class Studio:
             reset_cancel()
             self.current = it
             try:
-                if it.get("kind") == "story":
-                    from .content_api import run_story_job
-                    out = run_story_job(self, it["payload"])
-                elif it.get("kind") == "merge":
+                if it.get("kind") == "merge":
                     from ..montage import MergeStore, run_merge
                     cfg = self.cfg()
                     rec = run_merge(it["payload"], Path(cfg.output_dir), MergeStore(self.work() / ".merges"))
@@ -519,88 +515,6 @@ def create_app(config_path: str | None = None) -> FastAPI:
     def offline_cancel():
         from .. import offline
         offline.SETUP.cancel.set()
-        return {"ok": True}
-
-    # ------------------------------------------------------------------ khám phá: thịnh hành, đề tài hot
-    def _trends():
-        from ..trends import TitleTranslator, Trends
-        with st.lock:
-            if "trends" not in st._cache:
-                d = st.work() / ".trends"
-                st._cache["titles"] = TitleTranslator(d / "tieu_de_vi.json")
-                st._cache["trends"] = Trends(d)
-            tr = st._cache["trends"]
-            tr.proxy = st.cfg().download.proxy or ""       # đổi proxy trong Cài đặt là có tác dụng ngay
-            return tr, st._cache["titles"]
-
-    def _mark_jobs(items: list[dict]) -> list[dict]:
-        """Video nào đã làm thì trang Khám phá hiện nút mở Studio thay vì làm lại."""
-        w = st.work()
-        out = []
-        for v in items:
-            d = dict(v)
-            jid = f"{v.get('platform')}_{safe_name(str(v.get('id')), 40)}"
-            if (w / jid / "final.mp4").exists():
-                d.update(state="done", job=jid)
-            elif (w / jid / "meta.json").exists():
-                d.update(state="started", job=jid)
-            out.append(d)
-        return out
-
-    @app.get("/api/trends/categories")
-    def trend_categories():
-        from ..trends import CATEGORIES
-        tr, _ = _trends()
-        return {"live": tr.categories(), "archive": [{"id": "arch:" + c, "name": n} for c, n, _ in CATEGORIES]}
-
-    @app.get("/api/trends/videos")
-    def trend_videos(cat: str = "picks", refresh: int = 0):
-        tr, _ = _trends()
-        r = tr.videos(cat, bool(refresh))
-        return {**r, "items": _mark_jobs(r["items"])}
-
-    @app.get("/api/trends/topics")
-    def trend_topics(refresh: int = 0):
-        from ..trends import TOPIC_SOURCES
-        tr, _ = _trends()
-        return {"sources": [{"id": i, "name": n, **tr.topics(i, bool(refresh))} for i, n in TOPIC_SOURCES]}
-
-    @app.post("/api/trends/translate")
-    def trend_translate(body: dict = Body(...)):
-        texts = [str(t) for t in body.get("texts") or [] if str(t).strip()][:30]
-        _, tt = _trends()
-        try:
-            found, how = tt.translate(texts, st.cfg().translate)
-        except Exception as e:      # chỉ là phần phụ: không dịch được thì vẫn đọc được tiếng Trung
-            log("ui", f"Không dịch được tiêu đề: {str(e)[:160]}")
-            found, how = tt.known(texts), "none"
-        return {"map": found, "how": how}
-
-    @app.get("/api/trends/search")
-    def trend_search(q: str):
-        from ..trends import has_cjk, search_links, to_chinese
-        q = q.strip()[:80]
-        if not q:
-            raise HTTPException(400, "Chưa nhập từ khóa")
-        tr, tt = _trends()
-        try:
-            zh = q if has_cjk(q) else to_chinese(q, st.cfg().translate)
-        except Exception as e:
-            log("ui", f"Không dịch được từ khóa: {str(e)[:160]}")
-            zh = ""
-        return {"items": _mark_jobs(tr.search(q, zh, tt.cache)), "zh": zh, "links": search_links(zh or q)}
-
-    @app.get("/api/trends/saved")
-    def trend_saved():
-        return {"items": _mark_jobs(load_json(SAVED_FILE) or [])}
-
-    @app.put("/api/trends/saved")
-    def trend_saved_put(body: dict = Body(...)):
-        items = body.get("items")
-        if not isinstance(items, list) or not all(isinstance(i, dict) and i.get("id") and i.get("url") for i in items):
-            raise HTTPException(400, "items phải là danh sách video")
-        keep = [{k: v for k, v in i.items() if k not in ("state", "job")} for i in items[:500]]
-        SAVED_FILE.write_text(json.dumps(keep, ensure_ascii=False, indent=1), encoding="utf-8")
         return {"ok": True}
 
     # ------------------------------------------------------------------ thư viện ảnh (logo, sticker, lớp phủ)

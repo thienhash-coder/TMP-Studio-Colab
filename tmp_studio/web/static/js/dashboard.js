@@ -1,4 +1,4 @@
-/* Trang chủ: chọn việc cần làm, xem việc đang chạy, mọi thứ vừa làm (video dịch, câu chuyện, quy trình, giọng đọc) và máy đã sẵn sàng chưa. */
+/* Trang chủ: chọn việc cần làm, xem việc đang chạy, mọi thứ vừa làm (video dịch) và máy đã sẵn sàng chưa. */
 import { S, api, busy, el, fmtAgo, icon, playUrl, pollSoon, toast } from './core.js';
 import { renewBanner } from './license.js';
 import { openMyVoices } from './myvoices.js';
@@ -6,17 +6,10 @@ import { maybeWhatsNew, onboarded, openOnboarding } from './onboard.js';
 
 const TASKS = [
   { icon: 'globe', title: 'Dịch và lồng tiếng video', desc: 'Dán link Douyin, Bilibili... ra video tiếng Việt có phụ đề, giọng đọc khớp từng câu.', tag: 'Dán link là xong', href: '#/new' },
-  { icon: 'spark', title: 'Truyện AI từ ý tưởng', desc: 'Một câu ý tưởng thành video kể chuyện: AI viết, vẽ, đọc, dựng, làm thumbnail.', tag: 'AI viết và vẽ', flow: 'ai_story' },
-  { icon: 'image', title: 'Video từ ảnh của tôi', desc: 'Ảnh và lời dẫn của bạn thành video có máy quay chuyển động, phụ đề, nhạc.', tag: 'Miễn phí', flow: 'my_images' },
-  { icon: 'film', title: 'Kể chuyện từng cảnh', desc: 'Tự tay sắp từng cảnh, nhân vật giữ đúng mặt, chuyển cảnh, mở đầu, kết thúc.', tag: 'Chỉnh chi tiết', href: '#/story' },
-  { icon: 'mic', title: 'Đọc văn bản', desc: 'Dán chữ ra file MP3 và phụ đề SRT. Có cả giọng của chính bạn.', tag: 'Miễn phí, trên máy', href: '#/voice' },
   { icon: 'square', title: 'Thumbnail', desc: 'Ảnh bìa cho video vừa làm: mẫu sẵn, chữ lớn, mũi tên, AI gợi ý chữ.', tag: 'Kéo thả', href: '#/thumb' },
   { icon: 'scissors', title: 'Dựng tự do như CapCut', desc: 'Cắt ghép, thêm chữ, chuyển cảnh, nhạc trên trục thời gian, ngay trên máy.', tag: 'Trình dựng', href: '#/editor' },
-  { icon: 'compass', title: 'Tìm video thịnh hành', desc: 'Video đang lên ở Trung Quốc, xem trước, chọn rồi dịch một lần nhiều video.', tag: 'Ý tưởng nội dung', href: '#/discover' },
 ];
-const KIND = { job: ['Video dịch', 'globe'], story: ['Kể chuyện', 'film'], flow: ['Quy trình', 'layers'], speech: ['Giọng đọc', 'mic'] };
-const FLOW_ICON = { idea: 'spark', script: 'file', images: 'image', ai_write: 'brain', split: 'scissors', char_refs: 'wand', draw: 'image', voice: 'mic', music: 'music',
-  render: 'film', thumbnail: 'square', editor: 'scissors', export: 'package' };
+const KIND = { job: ['Video dịch', 'globe'] };
 
 function greeting() {
   const h = new Date().getHours();
@@ -29,12 +22,8 @@ export async function viewHome(main, alive) {
   if (!alive()) return null;
   let filter = 'all';
 
-  const startFlow = (tpl, btn) => busy(btn, async () => {
-    const w = await api('POST', '/api/workflows', { template: tpl });
-    location.hash = `#/flow/${encodeURIComponent(w.id)}`;
-  });
   const tasks = el('div', { class: 'hm-tasks' }, TASKS.map((t) => {
-    const card = el(t.href ? 'a' : 'button', { class: 'hm-task', href: t.href || undefined, onclick: t.flow ? (e) => startFlow(t.flow, e.currentTarget) : undefined },
+    const card = el('a', { class: 'hm-task', href: t.href },
       el('span', { class: 'hm-task-ic' }, icon(t.icon)),
       el('span', { class: 'hm-task-t' }, el('b', { text: t.title }), el('span', { class: 'dim small', text: t.desc })),
       el('span', { class: 'hm-tag', text: t.tag }));
@@ -58,7 +47,7 @@ export async function viewHome(main, alive) {
   const grid = el('div', { class: 'hm-recent' });
   function paintRecent() {
     const c = home.counts || {};
-    chips.replaceChildren(...[['all', 'Tất cả'], ['job', 'Video dịch'], ['story', 'Kể chuyện'], ['flow', 'Quy trình'], ['speech', 'Giọng đọc']]
+    chips.replaceChildren(...[['all', 'Tất cả'], ['job', 'Video dịch']]
       .filter(([k]) => k === 'all' || c[k])
       .map(([k, l]) => el('button', { type: 'button', class: 'seg-btn' + (filter === k ? ' active' : ''), onclick: () => { filter = k; paintRecent(); } }, l + (k !== 'all' ? ` ${c[k]}` : ''))));
     const items = (home.items || []).filter((x) => filter === 'all' || x.kind === filter);
@@ -71,8 +60,7 @@ export async function viewHome(main, alive) {
       const play = x.audio ? el('button', { class: 'btn btn-xs btn-icon hm-play', title: 'Nghe', 'aria-label': 'Nghe', onclick: (e) => { e.preventDefault(); playUrl(x.audio, e.currentTarget); } }, icon('play')) : '';
       return el('a', { class: 'hm-item', href: x.href },
         el('div', { class: 'hm-thumb' + (x.thumb ? '' : ' empty') },
-          x.thumb ? el('img', { src: x.thumb, alt: '', loading: 'lazy' })
-            : x.types && x.types.length ? el('div', { class: 'hm-chain' }, x.types.slice(0, 9).map((t) => el('span', {}, icon(FLOW_ICON[t] || 'square')))) : icon(ki),
+          x.thumb ? el('img', { src: x.thumb, alt: '', loading: 'lazy' }) : icon(ki),
           play,
           el('span', { class: 'hm-kind' }, icon(ki), kl)),
         el('div', { class: 'hm-item-t' }, el('b', { text: x.title || kl }),

@@ -294,8 +294,8 @@ export async function viewThumbnail(main, alive, arg) {
   if (!kind0) {
     if (!sources.length) {
       main.classList.add('view-pad');
-      main.append(emptyState('Chưa có video nào để làm thumbnail', 'Làm một video ở Tạo video hoặc Kể chuyện, rồi quay lại đây. Thumbnail lưu cạnh video, cùng tên.',
-        el('div', { class: 'btn-row' }, el('a', { class: 'btn btn-primary', href: '#/story' }, icon('film'), 'Kể chuyện'), el('a', { class: 'btn', href: '#/new' }, icon('play'), 'Tạo video'))));
+      main.append(emptyState('Chưa có video nào để làm thumbnail', 'Làm một video ở Tạo video rồi quay lại đây. Thumbnail lưu cạnh video, cùng tên.',
+        el('div', { class: 'btn-row' }, el('a', { class: 'btn btn-primary', href: '#/new' }, icon('play'), 'Tạo video'))));
       return null;
     }
     location.replace(`#/thumb/${sources[0].kind}/${enc(sources[0].id)}`);
@@ -565,7 +565,7 @@ export async function viewThumbnail(main, alive, arg) {
 
   // ---------- bảng trái: video, ảnh nền, khung hình
   const srcSel = el('select', { class: 'input', 'aria-label': 'Video', onchange: () => { location.hash = `#/thumb/${srcSel.value}`; } },
-    sources.map((s) => el('option', { value: `${s.kind}/${s.id}`, selected: s.kind === kind0 && s.id === id0 }, `${s.kind === 'story' ? 'Kể chuyện' : 'Video'}: ${s.title}`)));
+    sources.map((s) => el('option', { value: `${s.kind}/${s.id}`, selected: s.kind === kind0 && s.id === id0 }, `Video: ${s.title}`)));
   const aspSeg = el('div', { class: 'seg th-asp' }, Object.keys(SIZES).map((a) => el('button', {
     type: 'button', class: 'seg-btn' + (a === doc.aspect ? ' active' : ''), 'data-v': a, title: ASPECT_LABEL[a],
     onclick: () => { doc.aspect = a; commit(true); [...aspSeg.children].forEach((b) => b.classList.toggle('active', b.dataset.v === a)); fit(); paintTemplates(); },
@@ -606,7 +606,7 @@ export async function viewThumbnail(main, alive, arg) {
   const left = el('aside', { class: 'th-left' },
     el('label', { class: 'field' }, el('span', { class: 'label', text: 'Video' }), srcSel),
     el('label', { class: 'field' }, el('span', { class: 'label', text: 'Khung ảnh' }), aspSeg),
-    el('div', { class: 'th-sec' }, el('span', { class: 'label', text: kind0 === 'story' ? 'Ảnh nền: ảnh từng cảnh' : 'Ảnh nền: khung hình đẹp nhất' }), bgGrid,
+    el('div', { class: 'th-sec' }, el('span', { class: 'label', text: 'Ảnh nền: khung hình đẹp nhất' }), bgGrid,
       el('div', { class: 'btn-row' }, el('button', { class: 'btn btn-xs', onclick: () => bgUp.click() }, icon('upload'), 'Ảnh từ máy'), bgUp)),
     frameRow || '');
 
