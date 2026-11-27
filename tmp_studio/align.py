@@ -6,7 +6,10 @@ các từ không có phụ đề đi kèm thì ngắt câu như bình thường.
 
 Câu sub gốc nào ASR không nghe được chữ nào (model điếc, tiếng nhỏ, nhạc át) thì bù bằng chính chữ
 OCR trên màn hình (src="ocr"), để câu chuyện không bị mất đoạn. Chỉ bù khi câu đó chưa bị câu ASR
-nào phủ quá nửa, và chỉ lấy chữ trông như lời thoại.
+nào phủ quá nửa, và chỉ lấy chữ trông như lời thoại. Khi bù, các mảnh ASR nghe nhầm thuộc về
+câu đó bị xóa để câu đúng thay thế hẳn (khỏi đọc trùng cả sai lẫn đúng); một câu bị tách
+thành nhiều mảnh bởi khoảng lặng dài mà ghép lại đúng bằng chữ màn hình thì gộp thành một
+câu (khỏi dịch/lồng cùng một câu hai lần).
 """
 from __future__ import annotations
 
@@ -145,7 +148,7 @@ def _split_gaps(ws: list[tuple], gap: float = GAP_SPLIT) -> list[list[tuple]]:
     return runs
 
 
-def _ocr_fallback(out: list[Segment], events: list[dict], acfg, covered: set[int]) -> int:
+def _ocr_fallback(out: list[Segment], events: list[dict], acfg, covered: set[int]) -> tuple[int, int]:
     """Bù câu từ chữ trên màn hình cho những câu sub gốc mà ASR không nghe được.
 
     Chỉ bù khi sự kiện sub KHÔNG có trong `covered` — tức là chữ Whisper gán cho câu đó
@@ -154,13 +157,24 @@ def _ocr_fallback(out: list[Segment], events: list[dict], acfg, covered: set[int
     lớn thì không bù, để khỏi đọc trùng câu đó hai lần (vd. nghe được "不给" thì không bù
     thêm "呵不给", nghe được "啥东西?" thì không bù thêm "这这是啥东西").
 
+    Khi bù, các mảnh ASR nghe nhầm thuộc về câu này (vd. "何妖头" của "禾丫头山匪不可信",
+    "我就收拾" của "我就说说") bị xóa trước, để câu đúng thay thế hẳn thay vì đọc cả sai
+    lẫn đúng, và để câu bù lấy được đủ giờ (mảnh sai che kín giờ câu thì câu bù không có
+    chỗ mà vào, vd. "收我收头不收匪" che mất "这个是我熟偷不熟匪"). Chỉ xóa mảnh có chữ
+    trên màn hình trùng với câu này và giờ nằm trong giờ câu (±1s); và chỉ xóa khi sau
+    khi xóa vẫn còn chỗ trống >= 0,3s để bù — nếu không thì giữ nguyên mảnh ASR (thà đọc
+    chữ sai còn hơn mất hẳn câu).
+
     Giờ của câu bù là khoảng trống dài nhất trong giờ sub hiện trên màn hình (trừ đi các
     câu đã có) để không chồng lên nhau; câu dài thì chia nhỏ theo tỉ lệ số chữ. Câu bù
     được đánh dấu src="ocr" để xem lại trong Studio.
+
+    Trả về (số câu bù thêm, số mảnh ASR nghe nhầm đã xóa).
     """
     max_chars = int(acfg.max_chars)
     spans = sorted((s.start, s.end) for s in out)
     added = 0
+    removed = 0
     for i, e in enumerate(events):
         st, en = float(e["start"]), float(e["end"])
         screen = (e.get("text") or "").strip()
@@ -171,6 +185,16 @@ def _ocr_fallback(out: list[Segment], events: list[dict], acfg, covered: set[int
             continue
         if i in covered:
             continue                      # Whisper đã nghe được câu này -> không bù
+        drop = {id(s) for s in out
+                if getattr(s, "src", "asr") == "asr" and s.ocr == screen
+                and st - 1.0 <= (s.start + s.end) / 2 <= en + 1.0}
+        if drop:
+            trial = [s for s in out if id(s) not in drop]
+            fst, fen = _free_span(st, en, sorted((s.start, s.end) for s in trial))
+            if fen - fst >= 0.3:
+                removed += len(drop)
+                out[:] = trial
+                spans = sorted((s.start, s.end) for s in out)
         st, en = _free_span(st, en, spans)
         if en - st < 0.3:
             continue
@@ -189,7 +213,7 @@ def _ocr_fallback(out: list[Segment], events: list[dict], acfg, covered: set[int
             added += 1
         spans.append((st, en))
         spans.sort()
-    return added
+    return added, removed
 
 
 def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
@@ -218,6 +242,7 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
     covered = {i for i, t in heard.items() if _sim(t, events[i]["text"]) >= 0.6}
     out: list[Segment] = []
     dropped = 0
+    merged = 0
     max_chars = int(acfg.max_chars)
     for ev, ws in groups:
         if ev is None:
@@ -225,7 +250,9 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
             continue
         screen = events[ev]["text"]
         st_ev, en_ev = float(events[ev]["start"]), float(events[ev]["end"])
-        for run in _split_gaps(ws):             # chữ cách nhau >= 1 giây không cùng một lượt lời
+        runs = _split_gaps(ws)                  # chữ cách nhau >= 1 giây không cùng một lượt lời
+        kept = []
+        for run in runs:
             # Mảnh chữ vụn bị _refine xếp nhầm sang câu khác (vd. "这是" lúc 13.32s của câu
             # "这这是啥东西" lúc 23.36s): ngắn, ít chữ, và nằm xa ngoài giờ sub -> bỏ luôn,
             # để khỏi lồng tiếng một chữ nghe nhầm trong lúc im lặng. Câu thật (vd. "不给"
@@ -236,6 +263,24 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
                     and (mid < st_ev - 2.0 or mid > en_ev + 2.0)):
                 dropped += 1
                 continue
+            kept.append(run)
+        # Một câu bị tách thành nhiều mảnh bởi khoảng lặng dài (người nói ngừng giữa
+        # chừng, vd. "干" ... "肉" của "干肉", "老" ... "虎" của "老虎"): mỗi mảnh lại
+        # được dịch thành cả câu đầy đủ nên lồng tiếng đọc trùng câu đó hai lần.
+        # -> gộp các mảnh lại thành một câu khi ghép lại đúng bằng chữ trên màn hình.
+        # Chỉ gộp khi mỗi mảnh đều ngắn (<= 2 chữ, không tự thành câu được) và cả câu
+        # không trải quá dài (<= max_duration): một cụm dài tự thành câu (vd. "绑了谁推车")
+        # hay một câu nói cách nhau cả chục giây (vd. "有" ... "东西" cách 8,8s) mà gộp
+        # lại thì vừa sai giờ vừa che mất câu kề bên.
+        if len(kept) >= 2:
+            joined = "".join("".join(w[2] for w in run) for run in kept)
+            span = kept[-1][-1][1] - kept[0][0][0]
+            if (_norm(joined) == _norm(screen) and len(_norm(joined)) <= max_chars * 1.6
+                    and all(len(_norm("".join(w[2] for w in run))) <= 2 for run in kept)
+                    and span <= float(getattr(acfg, "max_duration", 6.0))):
+                kept = [[w for run in kept for w in run]]
+                merged += 1
+        for run in kept:
             text = " ".join("".join(w[2] for w in run).split()).strip(" ，,、")
             if not any(ch.isalnum() for ch in text):
                 continue
@@ -248,8 +293,12 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
     out.sort(key=lambda s: s.start)
     if dropped:
         log("asr", f"Bỏ {dropped} mảnh chữ vụn nghe nhầm (xa giờ sub)")
+    if merged:
+        log("asr", f"Gộp {merged} câu bị tách thành nhiều mảnh (cùng một câu phụ đề)")
     if getattr(acfg, "ocr_fallback", True):
-        n = _ocr_fallback(out, events, acfg, covered)
+        n, n_removed = _ocr_fallback(out, events, acfg, covered)
+        if n_removed:
+            log("asr", f"Xóa {n_removed} mảnh nghe nhầm, thay bằng chữ trên màn hình")
         if n:
             log("asr", f"Bù {n} câu từ phụ đề gốc (ASR không nghe được)")
             out.sort(key=lambda s: s.start)
