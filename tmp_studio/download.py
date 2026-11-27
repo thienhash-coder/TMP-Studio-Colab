@@ -3,6 +3,9 @@
 Backend:
   1. yt-dlp  (Bilibili, Douyin*, XiaoHongShu, Weibo, Ixigua, Toutiao, iQiyi, Youku, AcFun, Huya, Douyu, Zhihu...)
      *Douyin: yt-dlp đòi cookie "tươi" -> cấu hình download.cookies_file hoặc cookies_from_browser.
+     Không có cookie thì app thử f2 (tự ký msToken/a_bogus, không cần đăng nhập); cài bằng
+     `pip install f2` trong .venv của app. Bilibili/Kuaishou/Weibo/Xigua và đa số Xiaohongshu
+     không cần cookie.
   2. Kuaishou/Kwai: yt-dlp không có extractor nên đọc thẳng URL video trong trang web
      (window.__APOLLO_STATE__), tải bằng urllib với Referer. Không cần đăng nhập với video công khai.
   3. Lệnh ngoài tùy chọn theo nền tảng (download.external), ví dụ lux / f2 / BBDown khi extractor
@@ -11,10 +14,12 @@ Backend:
 from __future__ import annotations
 
 import json
+import os
 import re
 import shlex
 import shutil
 import subprocess
+import sys
 import urllib.request
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -99,6 +104,8 @@ def fetch(src: str, cfg, force: bool = False) -> Path:
         return _from_external(url, plat, ext_cmd, work, cfg, force)
     if plat == "kuaishou":
         return _from_kuaishou(url, work, cfg, force)
+    if plat == "douyin":
+        return _from_douyin(url, work, cfg, force)
     return _from_ytdlp(url, plat, work, cfg, force)
 
 
@@ -346,6 +353,68 @@ def _from_kuaishou(url: str, work: Path, cfg, force: bool = False) -> Path:
     if not (job / "meta.json").exists():
         _write_meta(job, {"source": url, "platform": "kuaishou", "id": vid, "title": title, "description": ""})
     return job
+
+
+def _find_f2() -> str | None:
+    """Tìm lệnh f2: trên PATH, hoặc trong .venv cạnh python đang chạy (pip install f2)."""
+    for cand in (shutil.which("f2"), shutil.which("f2.exe")):
+        if cand:
+            return cand
+    exe = Path(sys.executable).parent / ("f2.exe" if os.name == "nt" else "f2")
+    return str(exe) if exe.exists() else None
+
+
+def _from_f2(url: str, plat: str, work: Path, cfg, force: bool = False) -> Path:
+    """Douyin không cần cookie: dùng f2 (tự ký msToken/a_bogus, tải bản không watermark)."""
+    f2 = _find_f2()
+    if not f2:
+        raise RuntimeError(
+            "Chưa cài f2 — công cụ tải Douyin không cần cookie. Cài bằng:\n"
+            "  .venv\\Scripts\\python.exe -m pip install f2\n"
+            "(chạy trong thư mục repo TMP-Studio), rồi thử lại."
+        )
+    m = re.search(r"/video/(\d{8,})", url)
+    vid = m.group(1) if m else short_hash(url)
+    job = work / f"{plat}_{safe_name(vid, 40)}"
+    job.mkdir(exist_ok=True)
+    if force:
+        _clear(job)
+    title = vid
+    if not (job / "source.mp4").exists():
+        raw = job / "raw"
+        raw.mkdir(exist_ok=True)
+        log("download", f"[{plat}/f2] {url[:80]} ...")
+        cmd = [f2, "dy", "-u", url, "-M", "one", "-p", str(raw), "-f", "false", "-e", "60"]
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        vids = sorted((f for f in raw.rglob("*") if f.suffix.lower() in VIDEO_EXT), key=lambda f: f.stat().st_size)
+        if not vids:
+            shutil.rmtree(raw, ignore_errors=True)
+            tail = (r.stdout[-800:] + "\n" + r.stderr[-800:]).strip()
+            raise RuntimeError(f"f2 không tải được video Douyin (có thể Douyin chặn IP này):\n{tail}")
+        if r.returncode != 0:
+            log("download", "[douyin/f2] f2 báo lỗi nhưng vẫn có file video, dùng tiếp.")
+        title = vids[-1].stem or vid
+        _to_mp4(vids[-1], job / "source.mp4")
+        shutil.rmtree(raw, ignore_errors=True)
+    if not (job / "meta.json").exists():
+        _write_meta(job, {"source": url, "platform": plat, "id": vid, "title": title, "description": ""})
+    return job
+
+
+def _from_douyin(url: str, work: Path, cfg, force: bool = False) -> Path:
+    """Douyin: có cookie -> yt-dlp trước (chất lượng cao nhất); không có -> f2 trước (không cần cookie)."""
+    d = cfg.download
+    has_cookies = bool(d.cookies_file or d.cookies_from_browser)
+    methods = (_from_ytdlp, _from_f2) if has_cookies else (_from_f2, _from_ytdlp)
+    errs: list[str] = []
+    for fn in methods:
+        try:
+            return fn(url, "douyin", work, cfg, force)
+        except Exception as e:
+            first = str(e).splitlines()[0][:200] if str(e) else type(e).__name__
+            errs.append(f"{fn.__name__}: {first}")
+            log("download", f"[douyin] {fn.__name__} lỗi, thử cách khác: {first}")
+    raise RuntimeError("Không tải được video Douyin bằng cách nào:\n" + "\n".join(errs))
 
 
 def _from_external(url: str, plat: str, cmd_tpl: str, work: Path, cfg, force: bool = False) -> Path:
