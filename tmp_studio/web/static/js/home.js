@@ -71,7 +71,7 @@ export function QueueCard(it0) {
       el('div', { class: 'q-foot' }, logBox, thanks, actions)));
   let lastKey = null, lastThumb = '', lastLog = null;
   const card = { root, item: it0, update };
-  if (it0.kind === 'merge' || it0.kind === 'prefetch') tape.root.hidden = true;
+  if (it0.kind === 'merge' || it0.kind === 'prefetch' || it0.kind === 'download') tape.root.hidden = true;
 
   function buildActions(it) {
     const out = [];
@@ -89,8 +89,17 @@ export function QueueCard(it0) {
     if (it.state === 'done' && it.kind === 'merge') out.push(el('a', { class: 'btn btn-sm btn-primary', href: '#/merge' }, icon('merge'), 'Xem bản ghép'));
     if (it.kind === 'story' && it.story) out.push(el('a', { class: 'btn btn-sm' + (it.state === 'done' ? ' btn-primary' : ''), href: '#/story/' + enc(it.story) }, icon('film'), 'Mở câu chuyện'));
     if (it.state === 'done' && it.job) {
-      out.push(el('a', { class: 'btn btn-sm btn-primary', href: '#/studio/' + enc(it.job) }, icon('sliders'), 'Mở Studio'));
-      out.push(el('button', { class: 'btn btn-sm', onclick: () => videoModal(`/api/jobs/${enc(it.job)}/media/final.mp4?t=${Date.now()}`, it.title) }, icon('play'), 'Xem'));
+      if (it.kind === 'download') {
+        const fname = ((it.title || 'video').replace(/[\\/:*?"<>|]/g, '').trim() || 'video').slice(0, 80) + '.mp4';
+        out.push(el('a', { class: 'btn btn-sm btn-primary', href: `/api/jobs/${enc(it.job)}/media/source.mp4`, download: fname }, icon('download'), 'Tải MP4 về máy'));
+        const trBtn = el('button', {
+          class: 'btn btn-sm', onclick: () => busy(trBtn, async () => { await runJob(it.job, null); toast('Đã thêm vào hàng đợi để dịch + lồng tiếng', 'success'); }),
+        }, icon('play'), 'Dịch + lồng tiếng');
+        out.push(trBtn);
+      } else {
+        out.push(el('a', { class: 'btn btn-sm btn-primary', href: '#/studio/' + enc(it.job) }, icon('sliders'), 'Mở Studio'));
+        out.push(el('button', { class: 'btn btn-sm', onclick: () => videoModal(`/api/jobs/${enc(it.job)}/media/final.mp4?t=${Date.now()}`, it.title) }, icon('play'), 'Xem'));
+      }
       out.push(el('button', { class: 'btn btn-sm btn-ghost', onclick: () => reveal(it.job) }, icon('folder'), 'Thư mục'));
     }
     if ((it.state === 'error' || it.state === 'cancelled') && it.job) {
