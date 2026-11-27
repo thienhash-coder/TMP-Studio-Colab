@@ -1,10 +1,12 @@
-"""Tải video theo link (Douyin, Bilibili, Xiaohongshu, Weibo, Kuaishou...) hoặc nhận file có sẵn.
+"""Tải video theo link (Douyin, Bilibili, Xiaohongshu, Weibo, Kuaishou, Xigua...) hoặc nhận file có sẵn.
 
 Backend:
   1. yt-dlp  (Bilibili, Douyin*, XiaoHongShu, Weibo, Ixigua, Toutiao, iQiyi, Youku, AcFun, Huya, Douyu, Zhihu...)
      *Douyin: yt-dlp đòi cookie "tươi" -> cấu hình download.cookies_file hoặc cookies_from_browser.
-  2. Lệnh ngoài tùy chọn theo nền tảng (download.external), ví dụ lux / f2 / BBDown cho nền tảng
-     yt-dlp chưa hỗ trợ (Kuaishou) hoặc khi extractor đang hỏng.
+  2. Kuaishou/Kwai: yt-dlp không có extractor nên đọc thẳng URL video trong trang web
+     (window.__APOLLO_STATE__), tải bằng urllib với Referer. Không cần đăng nhập với video công khai.
+  3. Lệnh ngoài tùy chọn theo nền tảng (download.external), ví dụ lux / f2 / BBDown khi extractor
+     đang hỏng hoặc khi muốn dùng công cụ khác.
 """
 from __future__ import annotations
 
@@ -28,13 +30,13 @@ VIDEO_EXT = {".mp4", ".mkv", ".mov", ".flv", ".webm", ".avi", ".m4v", ".ts"}
 PLATFORMS = {
     "douyin": ("douyin.com", "iesdouyin.com"),
     "bilibili": ("bilibili.com", "b23.tv"),
-    "kuaishou": ("kuaishou.com", "gifshow.com"),
+    "kuaishou": ("kuaishou.com", "gifshow.com", "kwai.com"),
     "xiaohongshu": ("xiaohongshu.com", "xhslink.com"),
     "weibo": ("weibo.com", "weibo.cn"),
     "xigua": ("ixigua.com",),
     "toutiao": ("toutiao.com",),
 }
-SHORT_HOSTS = ("v.douyin.com", "b23.tv", "v.kuaishou.com", "xhslink.com", "t.cn")
+SHORT_HOSTS = ("v.douyin.com", "b23.tv", "v.kuaishou.com", "k.kwai.com", "xhslink.com", "t.cn")
 
 
 def extract_url(text: str) -> str:
@@ -95,6 +97,8 @@ def fetch(src: str, cfg, force: bool = False) -> Path:
     ext_cmd = (cfg.download.external or {}).get(plat)
     if ext_cmd:
         return _from_external(url, plat, ext_cmd, work, cfg, force)
+    if plat == "kuaishou":
+        return _from_kuaishou(url, work, cfg, force)
     return _from_ytdlp(url, plat, work, cfg, force)
 
 
@@ -213,6 +217,134 @@ def _from_ytdlp(url: str, plat: str, work: Path, cfg, force: bool = False) -> Pa
             "title": info.get("title") or "", "description": (info.get("description") or "")[:1000],
             "uploader": info.get("uploader") or "",
         })
+    return job
+
+
+def _balanced_json(html: str, marker: str) -> str | None:
+    """Lấy chuỗi JSON object bắt đầu sau marker, quét ngoặc cân bằng (kể cả chuỗi lồng nhau)."""
+    i = html.find(marker)
+    if i < 0:
+        return None
+    j = html.find("{", i)
+    if j < 0:
+        return None
+    depth = 0
+    in_str = False
+    esc = False
+    for k in range(j, len(html)):
+        c = html[k]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return html[j:k + 1]
+    return None
+
+
+def _kuaishou_extract(html: str) -> tuple[str | None, str]:
+    """Tìm URL video trong trang Kuaishou/Kwai: window.__APOLLO_STATE__, dự phòng og:video:url."""
+    title = ""
+    m = re.search(r'<meta property="og:title" content="([^"]*)"', html)
+    if m:
+        title = m.group(1).strip()
+    mv: list[str] = []     # mainMvUrls: thuong la ban ro nhat
+    urls: list[str] = []   # photoUrl / playUrl / videoUrl, du phong og:video:url
+    raw = _balanced_json(html, "window.__APOLLO_STATE__")
+    if raw:
+        try:
+            state = json.loads(raw)
+        except Exception:
+            state = None
+        if isinstance(state, dict):
+            def walk(o) -> None:
+                if isinstance(o, dict):
+                    for k, v in o.items():
+                        if k == "mainMvUrls" and isinstance(v, list):
+                            for it in v:
+                                if isinstance(it, dict) and isinstance(it.get("url"), str):
+                                    mv.append(it["url"])
+                        elif k in ("photoUrl", "playUrl", "videoUrl") and isinstance(v, str) and v.startswith("http"):
+                            urls.append(v)
+                        else:
+                            walk(v)
+                elif isinstance(o, list):
+                    for it in o:
+                        walk(it)
+            walk(state)
+    if not mv and not urls:
+        m = re.search(r'<meta property="og:video(?::secure)?(?::url|_url)" content="([^"]+)"', html)
+        if m:
+            urls.append(m.group(1))
+    for u in mv + urls:
+        if u.startswith("http") and ".mp4" in u:
+            return u, title
+    for u in mv + urls:
+        if u.startswith("http"):
+            return u, title
+    return None, title
+
+
+def _dl_file(url: str, dst: Path, referer: str = "") -> None:
+    """Tải file bằng urllib (có Referer — Kuaishou bắt buộc), báo tiến độ qua progress()."""
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": referer or url})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        total = int(r.headers.get("Content-Length") or 0)
+        got = 0
+        with open(dst, "wb") as f:
+            while True:
+                check_cancel()
+                chunk = r.read(1024 * 256)
+                if not chunk:
+                    break
+                f.write(chunk)
+                got += len(chunk)
+                if total:
+                    progress("download", got / total)
+
+
+def _from_kuaishou(url: str, work: Path, cfg, force: bool = False) -> Path:
+    """Kuaishou/Kwai: yt-dlp không có extractor nên đọc thẳng URL video trong trang web."""
+    m = re.search(r"(?:short-video|video)/([0-9A-Za-z_-]{6,})", url)
+    vid = m.group(1) if m else short_hash(url)
+    job = work / f"kuaishou_{safe_name(vid, 40)}"
+    job.mkdir(exist_ok=True)
+    if force:
+        _clear(job)
+    title = ""
+    if not (job / "source.mp4").exists():
+        log("download", f"[kuaishou] {url[:90]} ...")
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://www.kuaishou.com/"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                html = r.read().decode("utf-8", "ignore")
+        except Exception as e:
+            raise RuntimeError(f"Không mở được trang Kuaishou: {e}") from e
+        vurl, title = _kuaishou_extract(html)
+        if not vurl:
+            raise RuntimeError(
+                "Không tìm thấy link video trong trang Kuaishou (video có thể đã xóa, riêng tư, "
+                "hoặc Kuaishou đổi giao diện). Thử lại với link mới copy từ nút Chia sẻ, hoặc cấu hình "
+                "lệnh ngoài lux trong download.external.kuaishou."
+            )
+        log("download", f"[kuaishou] {title[:60]} ...")
+        _dl_file(vurl, job / "dl.mp4", referer=url)
+        if (job / "dl.mp4").stat().st_size < 10_000:
+            (job / "dl.mp4").unlink(missing_ok=True)
+            raise RuntimeError("File tải về quá nhỏ, có thể Kuaishou đã chặn — thử lại sau hoặc dùng lệnh ngoài lux.")
+        _to_mp4(job / "dl.mp4", job / "source.mp4")
+        (job / "dl.mp4").unlink(missing_ok=True)
+    if not (job / "meta.json").exists():
+        _write_meta(job, {"source": url, "platform": "kuaishou", "id": vid, "title": title, "description": ""})
     return job
 
 
