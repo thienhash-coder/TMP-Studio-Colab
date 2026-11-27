@@ -15,7 +15,6 @@ Mỗi bước lưu kết quả vào `workspace/<job>/`, nên chạy lại sẽ b
 
 ## Điểm nổi bật
 
-- **Khám phá video và đề tài hot bên Trung Quốc:** hơn 500 video Bilibili đang thịnh hành, chia chuyên mục, chấm điểm "đáng làm" (lượt xem mỗi giờ, tương tác, độ dài, mức hợp lồng tiếng). Từ khóa hot của Douyin, Weibo, Baidu, Toutiao, Zhihu, Bilibili. Tiêu đề được dịch sang tiếng Việt. Gõ từ khóa tiếng Việt để tìm, chọn nhiều video rồi bấm một nút là làm.
 - **Dựng ngay trong Studio, không phá file gốc:** cắt đoạn bằng cách kéo trên sóng âm, tự cắt khoảng lặng, xuất một đoạn thành clip riêng, chữ và ảnh trên video kéo thả trực tiếp, 10 bộ màu và nạp được file LUT `.cube`, mờ dần, mở đầu và kết thúc. Timeline có vạch chuyển cảnh, kéo chọn tự hít vào đầu câu và điểm chuyển cảnh. Tất cả chỉ mã hóa một lần nên không giảm chất lượng.
 - **Khung hình đi theo nhân vật:** đổi video ngang sang 9:16 mà không mất người nói. Dò khuôn mặt và điểm chuyển cảnh rồi đi khung như người quay phim: đứng yên khi nhân vật còn ở giữa, chỉ lia khi nhân vật rời đi hẳn. Thấy ngay phần giữ lại trên video khi xem trước, kéo khung để tự đặt cho từng cảnh. Chạy trên máy, không cần mạng và GPU.
 - **Gợi ý đoạn hay để cắt clip:** tìm các đoạn đáng làm clip ngắn dựa trên độ to của giọng, mật độ lời, nhịp chuyển cảnh và câu mở đầu, luôn cắt đúng ranh giới câu, và nói rõ vì sao chọn đoạn đó. Đây là tính toán trên số đo, không phải AI hiểu nội dung, nên vẫn cần nghe lại.
@@ -24,9 +23,6 @@ Mỗi bước lưu kết quả vào `workspace/<job>/`, nên chạy lại sẽ b
 - **Làm sạch giọng tự thu:** lọc tiếng ù, giảm ồn, hạ nền ở khoảng nghỉ, cân âm lượng, giữ đúng nhịp với hình.
 - **Như một phần mềm riêng:** cửa sổ riêng có biểu tượng, không thanh địa chỉ, không cửa sổ dòng lệnh; đóng cửa sổ là tự tắt, còn video đang xử lý thì làm xong mới tắt.
 - **Ghép video:** nhiều video và ảnh thành một, khác khung hình vẫn ghép được, có chuyển cảnh, cắt đầu cuối từng đoạn.
-- **Video kể chuyện từ ảnh:** dán kịch bản hoặc nhờ AI viết từ một ý tưởng, mỗi cảnh một ảnh (ảnh tự có, ảnh trong thư viện, hoặc Gemini vẽ), lời dẫn và phụ đề tự khớp, máy quay zoom và lia nhẹ, chuyển cảnh, nhạc nền tự nhỏ đi khi có lời. Có sẵn một loạt ảnh thì chọn cùng lúc, mỗi ảnh thành một cảnh.
-- **Nhân vật nhất quán:** mỗi nhân vật lưu 1 đến 4 ảnh mẫu (tải lên hoặc AI vẽ từ mô tả), AI vẽ mọi cảnh giữ đúng mặt, tóc, quần áo. Nguồn vẽ: Google Gemini, OpenAI (ChatGPT), Meta Muse Image, Cloudflare (có hạn mức miễn phí), hoặc chép lời nhắn sang ChatGPT, Copilot trên web rồi dán ảnh về.
-- **Đọc văn bản:** dán chữ, chọn giọng (VieNeu chạy trên máy hoặc Edge), ra file MP3 kèm phụ đề SRT khớp từng câu.
 - **Trình dựng tự do kiểu CapCut:** nhiều track hình và tiếng, keyframe, chuyển cảnh, hiệu ứng, chỉnh màu, chữ chuyển động, giao diện tiếng Việt. Từ Studio bấm một nút là mở video đã xóa sub và lồng tiếng, phụ đề nằm trên track riêng sửa được; dựng xong gửi về TMP-Studio để kiểm định và đóng gói đăng. Dựa trên [FreeCut](https://github.com/walterlow/freecut) (giấy phép MIT).
 - **Sửa ảnh:** trình sửa ảnh đầy đủ (lớp, chữ, hiệu ứng, cắt, tẩy) nhúng sẵn, giao diện tiếng Việt, mở thẳng khung hình đã xóa sub, lưu làm ảnh bìa hoặc sticker. Dựa trên [miniPaint](https://github.com/viliusle/miniPaint) (giấy phép MIT).
 - **Lồng tiếng từng câu:** thu giọng của bạn bằng micro hoặc tải file âm thanh cho đúng câu đó, đọc thử bản đang sửa, dịch lại một câu.
@@ -84,13 +80,15 @@ Muốn xem nhật ký trên dòng lệnh, hoặc dùng trình duyệt thường:
 
 | Trang | Làm gì |
 |---|---|
-| **Tạo video** | Dán link, đoạn chia sẻ, hoặc kéo thả file video. Chọn công thức (có thể lưu công thức riêng) rồi bấm Bắt đầu. Hàng đợi hiện từng bước, % tiến độ, nhật ký, nút Hủy. Có chuông báo khi xong |
-| **Khám phá** | Video thịnh hành, đề tài hot, tìm theo từ khóa, xem trước ngay trong trang, lưu để làm sau, chọn nhiều video rồi làm một lượt |
-| **Thư viện** | Mọi thứ đã làm (video dịch, câu chuyện, quy trình, video ghép, giọng đọc), dung lượng từng món, xóa nhiều món một lần, dọn file tạm an toàn |
-| **Ghép video** | Sắp thứ tự, cắt đầu cuối từng đoạn, chọn khung hình và chuyển cảnh. Bản ghép có thể đưa tiếp vào quy trình dịch và lồng tiếng |
-| **Sửa ảnh** | Trình sửa ảnh nhiều lớp. Mở từ tệp, từ khung hình video (đã xóa sub), từ ảnh bìa; lưu làm ảnh bìa, vào thư viện ảnh hoặc tải về |
+| **Trang chủ** | Ba việc thường làm, video đang chạy, video vừa làm, máy đã sẵn sàng chưa |
+| **Dịch video** | Dán link, đoạn chia sẻ, hoặc kéo thả file video. Chọn công thức (có thể lưu công thức riêng) rồi bấm Bắt đầu. Hàng đợi hiện từng bước, % tiến độ, nhật ký, nút Hủy. Có chuông báo khi xong |
+| **Thư viện** | Video đã dịch và video đã ghép, dung lượng từng món, xóa nhiều món một lần, dọn file tạm an toàn |
 | **Studio** | Trái: danh sách câu. Giữa: trình phát (Xem trước / Thành phẩm / So sánh). Phải: thuộc tính (Phụ đề, Giọng, Hình ảnh, Âm thanh, Đăng bài, Kiểm tra). Dưới: timeline. Đổi tùy chọn là tự lưu cho video đó; bấm **Cập nhật video** để làm lại đúng phần đã đổi |
-| **Cài đặt** | Kết nối AI dịch, tình trạng máy, tùy chọn mặc định cho video mới |
+| **Trình dựng** | Dựng tự do nhiều track như CapCut, mở từ Studio hoặc từ thanh bên |
+| **Ghép video** | Sắp thứ tự, cắt đầu cuối từng đoạn, chọn khung hình và chuyển cảnh. Bản ghép có thể đưa tiếp vào dịch và lồng tiếng |
+| **Thumbnail** | Thiết kế ảnh bìa cho video vừa làm: mẫu sẵn, chữ lớn, AI gợi ý chữ |
+| **Sửa ảnh** | Trình sửa ảnh nhiều lớp. Mở từ tệp, từ khung hình video (đã xóa sub), từ ảnh bìa; lưu làm ảnh bìa, vào thư viện ảnh hoặc tải về |
+| **Cài đặt** | Kết nối AI dịch, khóa tạo ảnh AI, tình trạng máy, tùy chọn mặc định cho video mới |
 | **Giới thiệu** | Thông tin ứng dụng, mời tác giả cà phê |
 
 Trong Studio, tab **Dựng** gom các công cụ dựng. Kéo trên sóng âm ở timeline để chọn đoạn, bấm **Cắt đoạn** hoặc phím `Delete`; phím `I` và `O` đặt điểm đầu, điểm cuối tại kim phát; bấm đúp đoạn đã cắt để khôi phục. Di chuột vào một câu để thấy các nút đọc thử, dịch lại, thu giọng.
@@ -105,10 +103,10 @@ Cài đặt ở trang này được lưu vào `config.yaml` (bản cũ lưu ở 
 
 Mở TMP-Studio là vào **Trang chủ**:
 
-- **Bạn muốn làm gì:** 8 việc thường làm (dịch và lồng tiếng video, truyện AI từ ý tưởng, video từ ảnh của tôi, kể chuyện từng cảnh, đọc văn bản, thumbnail, dựng tự do, tìm video thịnh hành). Bấm là vào thẳng, hai việc làm video từ ý tưởng, từ ảnh mở sẵn quy trình mẫu.
-- **Đang chạy:** video đang dịch, đang dựng, quy trình đang chạy, kèm tiến độ.
-- **Gần đây:** mọi thứ vừa làm ở một chỗ (video dịch, câu chuyện, quy trình, giọng đọc), lọc theo loại, bấm là mở lại.
-- **Máy đã sẵn sàng chưa:** FFmpeg, card đồ họa, mô hình AI trên máy, AI dịch và viết kịch bản, AI vẽ ảnh, giọng của tôi, trình dựng, ổ đĩa còn trống. Mục nào thiếu có nút sửa ngay. Trạng thái key vẽ ảnh lấy từ lần vẽ thật gần nhất: key Gemini gói miễn phí có key nhưng không vẽ được ảnh nào, TMP-Studio nói rõ điều đó thay vì báo "sẵn sàng".
+- **Bạn muốn làm gì:** 3 việc thường làm (dịch và lồng tiếng video, thumbnail, dựng tự do như CapCut). Bấm là vào thẳng.
+- **Đang chạy:** video đang dịch, đang dựng, kèm tiến độ.
+- **Gần đây:** video vừa làm ở một chỗ (video dịch, video ghép), lọc theo loại, bấm là mở lại.
+- **Máy đã sẵn sàng chưa:** FFmpeg, card đồ họa, mô hình AI trên máy, AI dịch, AI vẽ ảnh, giọng của tôi, trình dựng, ổ đĩa còn trống. Mục nào thiếu có nút sửa ngay. Trạng thái key vẽ ảnh lấy từ lần vẽ thật gần nhất: key Gemini gói miễn phí có key nhưng không vẽ được ảnh nào, TMP-Studio nói rõ điều đó thay vì báo "sẵn sàng".
 
 Video xong hay lỗi trong lúc bạn đang ở cửa sổ khác thì Windows hiện thông báo ở góc màn hình, bấm vào là mở đúng video (lần bấm đầu tiên trong TMP-Studio sẽ hỏi cho phép thông báo).
 
@@ -120,13 +118,13 @@ Người mới mở TMP-Studio (chưa có video, câu chuyện nào) thì hướ
 
 1. **Kết nối AI miễn phí:** nút mở trang lấy key Gemini, chỉ cách bấm, một ô dán key. TMP-Studio dịch thử một câu bằng chính key đó; đúng thì mới lưu và từ đó dịch bằng Gemini (trừ khi đang dùng Claude, DeepSeek có key), sai thì không lưu gì và nói lý do.
 2. **Chuẩn bị máy:** **Tải trước** mô hình AI còn thiếu (nhận giọng, giọng đọc VieNeu, nhận diện người nói) qua hàng đợi chung, có tiến độ, hủy được, để video đầu tiên chạy ngay. Thu **Giọng của tôi**. Cho biết có card NVIDIA không.
-3. **Làm video đầu tiên:** ba việc kèm cách làm một dòng: dịch video từ link, truyện AI từ ý tưởng, đọc văn bản.
+3. **Làm video đầu tiên:** một việc duy nhất — dịch và lồng tiếng một video: dán link vào ô, bấm Bắt đầu.
 
 Nút **Tải trước** cũng có ở mục Mô hình AI trên máy của Trang chủ.
 
 ## Thư viện
 
-Mọi thứ đã làm ở một chỗ: video dịch, câu chuyện, quy trình, video ghép, giọng đọc. Lọc theo loại, tìm không cần gõ dấu, xếp theo mới nhất, cũ nhất, nặng nhất, tên. Mỗi mục ghi dung lượng (thư mục làm việc cộng video đã xuất) và có menu mở, xem, làm thumbnail, mở thư mục, xóa.
+Mọi thứ đã làm ở một chỗ: video dịch, video ghép. Lọc theo loại, tìm không cần gõ dấu, xếp theo mới nhất, cũ nhất, nặng nhất, tên. Mỗi mục ghi dung lượng (thư mục làm việc cộng video đã xuất) và có menu mở, xem, làm thumbnail, mở thư mục, xóa.
 
 - **Chọn nhiều** rồi xóa một lần. Mặc định giữ video, phụ đề, ảnh bìa đã xuất trong thư mục output; muốn giải phóng hết thì đánh dấu **Xóa luôn video đã xuất**. Mục đang chạy không xóa được.
 - **Dung lượng:** thanh màu cho biết ổ đĩa đang dùng cho video dịch, kể chuyện, quy trình, video đã xuất, mô hình AI.
@@ -159,22 +157,11 @@ Bản phát hành cần kích hoạt; key miễn phí, do tác giả ký bằng 
 
 ra `dist\TMP-Studio-<phiên bản>.zip` (khoảng 95 MB) và file `.sha256`. Gói gồm mã nguồn, giao diện, Trình dựng đã build, bộ cài, `HUONG DAN.txt` cho người dùng, và `constraints.txt` (đúng phiên bản thư viện của máy đóng gói). Không bao giờ có `keys.json`, `config.yaml`, thư mục làm việc, output, giọng đã thu. Trước khi nén, lệnh dò lại toàn bộ: file nào chứa đúng một key đang có trên máy, hay mã của TMP-Studio có chuỗi giống API key, là dừng. File `.cmd`, `.ps1` luôn được ghi xuống dòng kiểu Windows. Nhớ tăng `__version__` trong `tmp_studio/__init__.py` và thêm dòng vào `CHANGES` trong `tmp_studio/about.py` (người dùng thấy ở **Có gì mới**).
 
-## Quy trình kéo thả
-
-**Quy trình** (thanh bên trái): ghép các khối thành dây chuyền làm video, bấm **Chạy** một lần là ra video kèm thumbnail và thư mục đăng bài.
-
-- **Mẫu có sẵn:** Truyện AI từ ý tưởng, Video từ ảnh của tôi (miễn phí, không cần AI), Kịch bản có sẵn để AI vẽ, hoặc Trống để tự ghép.
-- **Các khối:** Ý tưởng, Kịch bản có sẵn, Ảnh của tôi; AI viết kịch bản, Chia cảnh; Ảnh mẫu nhân vật, Vẽ ảnh từng cảnh; Giọng đọc (có Giọng của tôi), Nhạc nền; Dựng video; Thumbnail, Mở Trình dựng, Xuất bộ đăng bài.
-- **Thao tác:** kéo khối từ bảng trái vào (bấm vào khối thì nó tự nối tiếp khối đang chọn). Nối dây bằng cách kéo từ chấm bên phải khối này sang chấm cùng màu bên trái khối kia; mỗi màu là một loại dữ liệu (chữ, ảnh, câu chuyện, video, thumbnail), sai loại thì không nối được. Bấm khối để chỉnh thiết lập, phím Delete để xóa khối hoặc dây. Kéo nền để di chuyển, lăn chuột để phóng to.
-- **Khi chạy:** từng khối sáng lên, xong thì hiện kết quả ngay trên khối (ảnh cảnh, video, thumbnail, nút mở thư mục xuất). Câu chuyện tạo ra nằm trong Kể chuyện để sửa tay. Chạy lại không tốn thêm: AI không viết lại khi đầu vào không đổi, cảnh đã có ảnh không vẽ lại, video không dựng lại khi câu chuyện không đổi.
-- **Khối có dấu $** gọi AI vẽ ảnh trả phí. Trước khi chạy, TMP-Studio hỏi lại kèm số ảnh ước tính và giá.
-- **Xuất bộ đăng bài:** thư mục `output\dang_bai\<tên>` gồm video, `thumbnail.jpg` và `mo_ta.txt`.
-
 ## Thumbnail
 
-**Thumbnail** (thanh bên trái, thay cho trang Sửa ảnh): thiết kế ảnh thumbnail cho video vừa làm, của Kể chuyện hoặc của Studio.
+**Thumbnail** (thanh bên trái): thiết kế ảnh thumbnail cho video vừa làm trong Studio.
 
-- **Nền:** ảnh từng cảnh của câu chuyện, hoặc 8 khung hình đẹp nhất của video (nét, đủ sáng, có người, đã xóa sub gốc), hoặc kéo thanh để lấy khung bất kỳ, hoặc ảnh từ máy. Kéo trên ảnh để dời, lăn chuột để phóng to; chỉnh sáng, tương phản, màu, làm mờ, tối viền, tối phía dưới.
+- **Nền:** 8 khung hình đẹp nhất của video (nét, đủ sáng, có người, đã xóa sub gốc), hoặc kéo thanh để lấy khung bất kỳ, hoặc ảnh từ máy. Kéo trên ảnh để dời, lăn chuột để phóng to; chỉnh sáng, tương phản, màu, làm mờ, tối viền, tối phía dưới.
 - **6 mẫu** xem trước ngay trên ảnh của video: Vàng nổi bật, Hai màu, Nhãn đỏ, Hộp đen, Tối giản, Gây chú ý. Bấm là áp, sửa tiếp được.
 - **Lớp:** chữ (phông Be Vietnam Pro đủ dấu và phông của máy, viền, bóng, chuyển màu, hộp nền, xoay), mũi tên, vòng tròn, khung, emoji, logo. Kéo để dời, ô vuông ở góc để phóng to, chấm tròn phía trên để xoay. Ctrl+Z hoàn tác, Ctrl+D nhân đôi, Ctrl+S lưu.
 - **AI gợi ý chữ:** AI đọc lời trong video, gợi ý 6 câu ngắn gây tò mò kèm nhãn phụ, bấm là dùng.
@@ -183,43 +170,15 @@ ra `dist\TMP-Studio-<phiên bản>.zip` (khoảng 95 MB) và file `.sha256`. Gó
 
 Trang Sửa ảnh cũ (miniPaint) vẫn dùng để thiết kế lớp ảnh phủ trong video, mở từ Studio.
 
-## Kể chuyện và Đọc văn bản
+## Giọng của tôi
 
-**Kể chuyện** (thanh bên trái): bấm **Câu chuyện mới**, chọn một trong ba cách:
-
-1. **AI viết từ ý tưởng:** viết một câu ý tưởng, chọn độ dài. AI viết lời dẫn tiếng Việt, chia cảnh, mô tả hình từng cảnh và lập danh sách nhân vật. Dùng AI đang kết nối trong Cài đặt (Claude, DeepSeek...), không có thì dùng Gemini nếu đã có key (gói miễn phí của Gemini viết kịch bản được). TMP-Studio tự chọn model Gemini Flash mới nhất đang trả lời nhanh, vì Google cho model cũ nghỉ hưu và model mới ra có lúc quá tải.
-2. **Tôi có kịch bản:** dán kịch bản. Mỗi đoạn văn ít nhất một cảnh, đoạn dài chia theo câu. Có AI thì tick để AI chia cảnh và gợi ý hình, giữ nguyên lời.
-3. **Từ ảnh của tôi:** chọn nhiều ảnh cùng lúc, mỗi ảnh thành một cảnh theo đúng thứ tự, thêm lời dẫn sau nếu muốn. Cảnh không có lời dài 3 giây.
-
-Trong câu chuyện:
-- **Nhân vật:** thêm tên, mô tả ngoại hình, rồi tải ảnh mẫu hoặc bấm **AI vẽ ảnh mẫu**. Bật nhân vật trong từng cảnh, Gemini sẽ vẽ cảnh đó giữ đúng nhân vật (gửi kèm tối đa 4 ảnh mẫu mỗi lần).
-- **Ảnh từng cảnh:** **AI vẽ**, **Tải ảnh**, hoặc chọn từ Thư viện ảnh. Vẽ lại vẫn giữ các bản cũ, bấm vào ảnh để chọn lại bản trước. **Vẽ N ảnh còn thiếu** vẽ một lượt các cảnh chưa có ảnh.
-- **Từng cảnh:** chọn chuyển động máy quay, kiểu chuyển cảnh vào cảnh đó (để trống là theo kiểu chung) và thời lượng. Cảnh có lời: thời lượng là tối thiểu, lời dài hơn thì cảnh tự dài theo, lời không bao giờ bị cắt. Cảnh im lặng: đúng thời lượng đặt, để trống là 3 giây.
-- **Chuyển cảnh, mở đầu, kết thúc** (bảng bên phải): kiểu chuyển cảnh chung (mờ chồng, trượt, quét, mở tròn, cắt thẳng...) và độ dài chuyển. Bật **Cảnh mở đầu** để có tiêu đề lớn trên ảnh cảnh đầu làm mờ (trống thì lấy tên câu chuyện, thêm dòng phụ như "Tập 1"), bật **Cảnh kết thúc** để có lời kêu gọi và tên kênh trên ảnh cảnh cuối.
-- **Dựng video:** đọc lời dẫn, ghép ảnh với chuyển động máy quay, chuyển cảnh, phụ đề, nhạc nền (tự nhỏ đi khi có lời). File ra trong thư mục `output`, tên bắt đầu bằng `kechuyen_`, kèm `.srt`.
-- **Trình dựng:** mở câu chuyện trong trình dựng tự do để tự sắp xếp như CapCut. Mỗi cảnh là một clip riêng ở V1, lời dẫn của cảnh đó ở A1 (kéo đổi chỗ cảnh thì lời đi theo), phụ đề từng cảnh ở V2, chữ mở đầu và kết thúc là lớp chữ sửa được ở V3, nhạc nền ở A2 tự nhỏ đi khi có lời. Các cảnh nối thẳng, chuyển cảnh thêm trong trình dựng. Lần đầu TMP-Studio đọc lời và dựng từng cảnh (vài giây mỗi cảnh); sửa câu chuyện rồi mở lại thì cảnh nào không đổi được dùng lại. Xuất xong bấm **Gửi về TMP-Studio**: file `kechuyen_..._dung.mp4` nằm trong `output` và hiện ở mục **Kết quả** của câu chuyện.
-
-Nguồn vẽ ảnh, chọn ở đầu trang câu chuyện (key nhập trong Cài đặt, mục **Tạo ảnh AI**; giá theo trang của từng hãng, 11/2026):
-
-| Nguồn | Giá | Giữ nhân vật bằng ảnh mẫu |
-|---|---|---|
-| Google Gemini (Nano Banana 2.1) | khoảng 0,034 USD/ảnh, không có gói miễn phí | tối đa 4 ảnh, giữ tốt nhất |
-| OpenAI (ảnh của ChatGPT qua API) | theo bảng giá OpenAI, API tính tiền riêng với gói ChatGPT | có |
-| Meta Muse Image | 0,01 USD/ảnh | có |
-| Cloudflare Workers AI, FLUX.1 schnell | miễn phí trong hạn mức hằng ngày | không, chỉ giữ bằng mô tả |
-| ChatGPT, Copilot bản miễn phí trên web | miễn phí | tự đính kèm ảnh mẫu khi dán lời nhắn |
-
-ChatGPT và Copilot bản miễn phí không có API, TMP-Studio không tự động hóa trang web của họ (trái điều khoản, và hỏng mỗi khi họ đổi giao diện). Ở từng cảnh bấm **Chép lời nhắn** (đã kèm mô tả nhân vật), dán sang đó để vẽ, chép ảnh vẽ xong rồi bấm **Dán ảnh** (hoặc bấm vào cảnh và nhấn Ctrl+V). Trước khi vẽ hàng loạt, TMP-Studio hỏi lại kèm giá; một cảnh đang vẽ thì không bấm vẽ lần nữa được, để không bị tính tiền hai lần. Ảnh do Gemini vẽ có watermark ẩn SynthID của Google.
-
-**Đọc văn bản** (thanh bên trái): dán chữ (tối đa 30.000 ký tự một lần), chọn bộ giọng, giọng, tốc độ, bấm **Tạo giọng đọc**. File MP3 và phụ đề SRT nằm trong `output\giong_doc`. VieNeu chạy trên máy, đọc bao nhiêu cũng được; Edge cần mạng và đôi khi bị Microsoft giới hạn nếu đọc quá nhiều.
-
-**Giọng của tôi:** bấm nút micro cạnh ô chọn giọng (Đọc văn bản, Kể chuyện, phần Giọng đọc của Studio). Bấm **Thu âm** rồi đọc to đoạn gợi ý 10 đến 20 giây ở chỗ yên tĩnh, hoặc **Tải file ghi âm** (mp3, m4a, wav, cả video). TMP-Studio tự lấy 8 giây có tiếng nói rõ nhất, cắt ở chỗ lặng, chỉnh âm lượng, rồi báo nếu mẫu ngắn, ồn hoặc rè. Giọng đó hiện trong nhóm **Giọng của tôi** ở mọi ô chọn giọng VieNeu: đọc văn bản, lời dẫn kể chuyện, lồng tiếng video đều dùng được, chạy hẳn trên máy. Mẫu nằm trong `assets\voices` (không đưa lên git). Chỉ dùng giọng của chính mình, hoặc của người đã đồng ý.
+Thu giọng của bạn để VieNeu lồng tiếng video bằng chính giọng đó: bấm nút micro cạnh ô chọn giọng trong Studio, nút **Thu giọng** ở Trang chủ, hoặc trong bước chuẩn bị máy của hướng dẫn lần đầu. Bấm **Thu âm** rồi đọc to đoạn gợi ý 10 đến 20 giây ở chỗ yên tĩnh, hoặc **Tải file ghi âm** (mp3, m4a, wav, cả video). TMP-Studio tự lấy 8 giây có tiếng nói rõ nhất, cắt ở chỗ lặng, chỉnh âm lượng, rồi báo nếu mẫu ngắn, ồn hoặc rè. Giọng đó hiện trong nhóm **Giọng của tôi** ở mọi ô chọn giọng VieNeu. Mẫu nằm trong `assets\voices` (không đưa lên git). Chỉ dùng giọng của chính mình, hoặc của người đã đồng ý.
 
 Đo trên máy này: VieNeu đọc một đoạn hai câu tiếng Việt bằng giọng nhại trong 7 đến 14 giây (lần đầu với mỗi mẫu lâu hơn). Độ giống với mẫu đo bằng mô hình nhận diện người nói (1 là giống hệt): khoảng 0,85 với mẫu giọng nữ tiếng Việt, khoảng 0,7 với mẫu người thật nói tiếng Trung có nhạc nền; các giọng có sẵn của VieNeu chỉ được 0,02 đến 0,58 so với cùng mẫu. Nhận dạng lời lại bằng Whisper đúng khoảng 85% số từ, ngang các giọng có sẵn.
 
 ## Trình dựng tự do
 
-Mở từ mục **Trình dựng** trên thanh bên, nút **Trình dựng** ở Studio để dựng tiếp một video đã làm, hoặc nút **Trình dựng** trong một câu chuyện của Kể chuyện (xem phần trên). Trình dựng chạy ở cửa sổ riêng, ngay trên máy, không tải video lên đâu.
+Mở từ mục **Trình dựng** trên thanh bên, hoặc nút **Trình dựng** ở Studio để dựng tiếp một video đã làm. Trình dựng chạy ở cửa sổ riêng, ngay trên máy, không tải video lên đâu.
 
 1. **Lần đầu** trình dựng hỏi một thư mục để lưu dự án: tạo một thư mục mới (ví dụ `D:\TMP-Studio Editor`) rồi bấm Cho phép. Trình duyệt không cho chọn thư mục hệ thống hay `AppData`. Dự án và tư liệu nằm trong thư mục đó dưới dạng file thường. Đóng hẳn rồi mở lại, trình dựng có thể hỏi lại quyền: bấm **Kết nối lại**.
 2. **Video mở ra** đã xóa sub, đã cắt, đổi khung và lồng tiếng theo đúng những gì đã chỉnh trong Studio, vì TMP-Studio dựng một bản không ghi phụ đề (`editor_base.mp4`). Phụ đề tiếng Việt nằm trên một track riêng, đúng cỡ chữ và vị trí đã chọn. Phần hình và tiếng này đã được ghép sẵn, nên muốn sửa giọng lồng từng câu thì sửa bên Studio rồi mở lại và chọn tạo dự án mới.
@@ -227,7 +186,7 @@ Mở từ mục **Trình dựng** trên thanh bên, nút **Trình dựng** ở S
 
 Cần Edge hoặc Chrome đời mới và card đồ họa dùng được WebGPU; trang Trình dựng tự kiểm tra và báo trước nếu máy không đủ. Các tính năng AI có sẵn trong trình dựng (chép lời, giọng đọc, tạo nhạc) tải model riêng từ Hugging Face khi bấm dùng, không ảnh hưởng tới phần dựng. Phông chữ lấy từ Google Fonts khi có mạng, không có mạng thì dùng phông của máy.
 
-Sửa trình dựng hoặc lên bản FreeCut mới: xem `third_party/freecut/build.py` (cần git và Node 22 trở lên). Người dùng TMP-Studio không cần gì trong số này, bản đã build nằm sẵn ở `tmp_studio/web/editor`.
+Bản đã build của trình dựng nằm sẵn ở `tmp_studio/web/editor`, không cần build lại khi dùng.
 
 ## Dòng lệnh
 
@@ -391,12 +350,10 @@ Dịch offline và nhận diện người nói:
 | Đổi giọng một người → Cập nhật video | chỉ đọc lại 8 câu của người đó, 25 câu dùng lại, 15 giây |
 | Đoán nam/nữ trên 14 giọng tiếng Trung biết trước | đúng 13/14 (giọng sai là giọng nam kiểu trẻ con, 286 Hz) |
 
-Khám phá, dựng và ghép:
+Dựng và ghép:
 
 | Phép thử | Kết quả |
 |---|---|
-| Lấy danh sách thịnh hành | 650 video, tuổi trung vị 1,5 ngày, khoảng 9 giây (giãn cách để không gọi dồn dập) |
-| Bấm Làm video trên một phim ngắn thịnh hành 2:18 | chạy trọn 222 giây, không lỗi |
 | 17 kiểu dựng trên video mẫu (cắt giữa, cắt đầu, cắt đuôi, đổi tốc độ, đổi khung, 6 bộ màu, lớp phủ, mở đầu ảnh + kết thúc video) | độ dài lệch dưới 0,05 giây, hình sau điểm cắt đúng thời điểm gốc, ảnh dán đúng khoảng thời gian |
 | Ghép 4 đoạn khác độ phân giải, tốc độ khung, có và không có tiếng, có ảnh | đúng thời lượng, đúng màu từng đoạn, 6 kiểu chuyển cảnh đều chạy |
 | Xuất đoạn 10 giây thành clip | đúng 10,0 giây, kèm phụ đề riêng |
@@ -435,16 +392,6 @@ Cài như khách, trên máy này (đã có sẵn Python và ffmpeg):
 | Một video thật 70 giây bằng đúng bản cài đó, dịch offline, khung 9:16 theo nhân vật | chạy trọn 192 giây, 53/53 câu có dịch và có giọng, điểm kiểm định 100/100 |
 | Đóng cửa sổ bằng nút X | trình duyệt thoát sau 5 giây, phần mềm tự tắt sau 192 giây |
 
-Kể chuyện và Đọc văn bản (Gemini thay bằng máy chủ giả trả ảnh đúng dạng tài liệu, vì máy này chưa có key Gemini):
-
-| Bước | Kết quả |
-|---|---|
-| Đọc văn bản 4 đoạn bằng VieNeu | 19 giây cho 15 giây lời, phụ đề khớp từng đoạn |
-| Dựng câu chuyện 4 cảnh từ ảnh thật, giọng VieNeu | video 1080x1920 22 giây, mất 26 giây |
-| Độ mượt chuyển động máy quay | chênh lệch chuyển động giữa hai khung liền nhau tối đa 0,19 điểm ảnh ở cỡ 270x480 (dưới 1 điểm ảnh ở 1080p), mắt không thấy giật |
-| Tạo câu chuyện trên giao diện: ảnh mẫu nhân vật, vẽ các cảnh còn thiếu, thêm nhiều ảnh, dựng | chạy trọn, mỗi lần vẽ gửi kèm đúng ảnh mẫu của nhân vật có trong cảnh, gõ chữ trong lúc AI vẽ không mất con trỏ |
-| Gemini báo chưa bật thanh toán, key sai, từ chối vẽ, quá tải | báo lỗi tiếng Việt rõ ràng; lỗi của key không thử lại, quá tải thì chờ rồi thử lại |
-
 Trình dựng tự do, cùng video thử 139 giây, Edge 156:
 
 | Bước | Kết quả |
@@ -462,13 +409,7 @@ Trình dựng tự do, cùng video thử 139 giây, Edge 156:
 
 Về giới hạn của nền tảng: các nguồn tra cứu (11/2026) lệch nhau và nền tảng không công bố số chính thức cho bài đăng thường, nên vùng dễ bị nút che chỉ là ước lượng ở mức an toàn nhất, và chỉ cảnh báo độ dài với Shorts và Reels (3 phút). Nên xem lại trong ứng dụng trước khi đăng.
 
-Giới hạn cần biết về Khám phá:
-- API tìm kiếm và chi tiết video của Bilibili từ chối truy cập (HTTP 412), tool không tìm cách lách. Vì vậy tìm kiếm là tìm trong kho khoảng 2.000 video đã tải, kèm nút mở trang tìm kiếm của từng nền tảng.
-- Bảng xếp hạng theo chuyên mục của Bilibili đã dừng cập nhật từ khoảng 3/2025. Tool vẫn dùng làm mục **Kinh điển** và ghi rõ; chuyên mục "đang hot" được chia từ danh sách thịnh hành sống.
-- Douyin, Weibo, Baidu, Toutiao, Zhihu chỉ có từ khóa hot, không có danh sách video. Bấm từ khóa để mở nền tảng, chép link video rồi dán vào tool. Tải video Douyin vẫn cần cookie.
-
 Chưa kiểm tra được:
-- tạo ảnh bằng Gemini, OpenAI, Meta Muse, Cloudflare thật (máy này chưa có key nào): mới thử với máy chủ giả đúng dạng tài liệu của từng hãng. Lần đầu dùng key thật nên thử vài ảnh trước khi vẽ cả câu chuyện; AI viết kịch bản cũng cần key nên chưa chạy thật
 - trình dựng trên máy yếu hoặc card đồ họa không có WebGPU (trang Trình dựng báo trước, nhưng chưa có máy như vậy để thử), và các tính năng AI có sẵn trong trình dựng (chép lời, giọng đọc, tạo nhạc)
 - thu giọng bằng micro thật (mới thử micro giả lập của trình duyệt). Làm sạch giọng mới đo bằng số, chưa nghe bằng tai
 - khung theo nhân vật trên phim ngắn nhiều người thay nhau nói: chọn mặt theo độ lớn và độ gần, chưa biết ai đang nói
@@ -495,7 +436,6 @@ tmp_studio/
   asr.py        faster-whisper (giữ model trong RAM/VRAM), thời gian từng từ, ngắt câu
   align.py      ghép từ ASR với câu sub gốc, dời ranh giới theo độ khớp chữ
   translate.py  phân tích ngữ cảnh + dịch: Claude (structured JSON) / OpenAI-compatible / offline / Google; rút gọn
-  trends.py     khám phá: video thịnh hành, đề tài hot, chấm điểm, tìm kiếm, dịch tiêu đề, cache
   editing.py    dựng không phá gốc: đoạn cắt, ánh xạ thời gian, lớp phủ, bộ màu, gợi ý khoảng lặng, làm sạch giọng
   vision.py     dò chuyển cảnh, dò mặt (YuNet), đường đi của khung cắt khi đổi tỉ lệ khung hình
   highlights.py gợi ý đoạn hay từ độ to, mật độ lời, nhịp cảnh, câu mở đầu; tìm chỗ nhạc nền thật sự vào
@@ -503,16 +443,14 @@ tmp_studio/
   hanviet.py    đổi tên riêng còn để pinyin sang Hán-Việt, đối chiếu với câu gốc
   profiles.py   hồ sơ xuất theo nền tảng, vùng dễ bị nút che
   bundle.py     gói đăng bài
-  speech.py     đọc văn bản: chia đoạn, đọc từng đoạn, ghép, phụ đề khớp từng đoạn
   myvoice.py    giọng của tôi: mẫu giọng tự thu, chọn 8 giây rõ nhất, VieNeu đọc bằng giọng đó
-  workflow.py   quy trình kéo thả: các khối, kiểm tra dây, chạy lần lượt, dùng lại phần đã làm, hỏi phí trước khi vẽ ảnh
   thumbs.py     thumbnail: nguồn video, ảnh nền đề cử, lưu cạnh video, AI gợi ý chữ, thumbnail tự động
   library.py    thư viện: dung lượng từng món, file đã xuất của từng món, dọn file tạm tạo lại được
   onboard.py    bắt đầu lần đầu: kết nối Gemini một ô dán key, tải trước mô hình AI qua hàng đợi
   release.py    đóng gói bản phát hành: zip sạch dữ liệu riêng, dò key, khóa phiên bản thư viện, nhúng khoá công khai bản quyền
-  license.py    bản quyền: mã máy, kiểm key Ed25519 do iKey_bot cấp, hạn dùng, khoá app khi chưa kích hoạt (_ed25519.py: Ed25519 thuần Python)
+  license.py    bản quyền: mã máy, kiểm key Ed25519 do key_TMP_bot cấp, hạn dùng, khoá app khi chưa kích hoạt (_ed25519.py: Ed25519 thuần Python)
   imagegen.py   tạo ảnh (Gemini, OpenAI, Meta Muse, Cloudflare), ảnh mẫu nhân vật, lỗi dễ hiểu
-  story.py      video kể chuyện: lưu câu chuyện, chia cảnh, AI viết kịch bản, vẽ ảnh, lời dẫn, chuyển cảnh, mở đầu, kết thúc, dựng có chuyển động máy quay, gói từng cảnh cho trình dựng
+  story.py      lưu trữ câu chuyện để Trình dựng mở lại; vẽ ảnh từng cảnh (imagegen)
   editor.py     trình dựng tự do: phục vụ FreeCut ở editor.localhost, bản không phụ đề, nhận video gửi về
   appwin.py     cửa sổ riêng, chạy không cần dòng lệnh, tự tắt, biểu tượng màn hình nền
   montage.py    ghép nhiều video và ảnh, chuyển cảnh
@@ -524,20 +462,18 @@ tmp_studio/
   render.py     ffmpeg: ghép dải đã xóa sub / làm mờ, lật, zoom, màu, đổi khung, burn ASS, watermark, logo, ducking, nhạc, loudnorm
   models.py     Segment, SRT, ASS (classic / box / tiktok / karaoke / pop)
   pipeline.py   điều phối + cache + options.json + nhận file sửa tay
-  web/          TMP-Studio: server.py (FastAPI, hàng đợi), content_api.py (Kể chuyện, Đọc văn bản) + static/ (giao diện: js/ theo module, không framework, chạy offline) + editor/ (FreeCut đã build)
-  data/         model dò mặt YuNet (232 KB), bảng Hán-Việt, giấy phép
+  web/          TMP-Studio: server.py (FastAPI, hàng đợi), content_api.py (Trang chủ, Thư viện, Giọng của tôi, Thumbnail, Ghép video) + static/ (giao diện: js/ theo module, không framework, chạy offline) + editor/ (FreeCut đã build)
+  data/         model dò mặt YuNet (232 KB) và bảng Hán-Việt — không có trong repo, app tự tìm ở đây nếu có; thiếu vẫn chạy, chỉ tắt dò mặt và đổi tên kém hơn
   cli.py        lệnh ui / run / download / voices / doctor / shortcut / release / license
-third_party/freecut/  build.py + tmp_studio.patch: dựng lại trình dựng từ mã gốc FreeCut
-tests/          test_basic.py, test_studio.py, test_features.py  (chạy: .venv\Scripts\python tests\test_features.py)
 ```
 
 ## Phần mềm bên thứ ba đi kèm
 
 - [miniPaint](https://github.com/viliusle/miniPaint) v4.14.3 của ViliusL, giấy phép MIT: trình sửa ảnh, nằm ở `tmp_studio/web/static/vendor/minipaint/` kèm giấy phép. Dùng nguyên bản dựng sẵn của tác giả, TMP-Studio chỉ thêm lớp giao diện tiếng Việt và màu sắc ở bên ngoài.
-- [FreeCut](https://github.com/walterlow/freecut) của walterlow, giấy phép MIT: trình dựng tự do, bản đã build nằm ở `tmp_studio/web/editor/`. Các chỗ TMP-Studio sửa (tiếng Việt, cầu nối, bỏ trang giới thiệu) ghi đủ trong `third_party/freecut/tmp_studio.patch`. Giấy phép của FreeCut và các thư viện nằm trong bản build ở `tmp_studio/web/editor/THIRD_PARTY_NOTICES.txt`, không có thư viện GPL hay AGPL, bước build tự dừng nếu gặp.
-- [YuNet](https://huggingface.co/opencv/face_detection_yunet) của Shiqi Yu (qua OpenCV), giấy phép MIT: model dò khuôn mặt, nằm ở `tmp_studio/data/` kèm giấy phép.
+- [FreeCut](https://github.com/walterlow/freecut) của walterlow, giấy phép MIT: trình dựng tự do, bản đã build nằm ở `tmp_studio/web/editor/`. Giấy phép của FreeCut và các thư viện nằm trong bản build ở `tmp_studio/web/editor/THIRD_PARTY_NOTICES.txt`, không có thư viện GPL hay AGPL.
+- [YuNet](https://huggingface.co/opencv/face_detection_yunet) của Shiqi Yu (qua OpenCV), giấy phép MIT: model dò khuôn mặt, app tự tìm ở `tmp_studio/data/` nếu có (không có trong repo); thiếu thì tắt dò mặt, các tính năng khác vẫn chạy.
 - Be Vietnam Pro, JetBrains Mono: phông chữ giấy phép SIL OFL.
-- [Unihan](https://www.unicode.org/charts/unihan.html) của Unicode, giấy phép Unicode License V3: pinyin trong `tmp_studio/data/hanviet.tsv`, kèm giấy phép. Âm Hán-Việt trong file đó do TMP-Studio tự viết.
+- [Unihan](https://www.unicode.org/charts/unihan.html) của Unicode, giấy phép Unicode License V3: pinyin trong bảng Hán-Việt (`tmp_studio/data/hanviet.tsv`, không có trong repo). Âm Hán-Việt trong file đó do TMP-Studio tự viết.
 
 ### Vì sao không nhúng OpenMontage
 
