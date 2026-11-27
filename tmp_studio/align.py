@@ -232,30 +232,72 @@ def _merge_screen_fragments(out: list[Segment], acfg) -> int:
     (vd. "都" + "绑了谁推车") không gộp được vì câu bù OCR đã chen vào giữa hai mảnh;
     hai mảnh cách nhau cả chục giây (vd. "有" ... "东西" cách 8,8s) cũng vậy, và còn
     bị chặn bởi giới hạn độ dài.
+
+    Mảnh đầu câu có thể nằm NGOÀI giờ phụ đề hiện trên màn hình (vd. "别" nói lúc
+    0,0-0,7s nhưng phụ đề "别动孩子" chỉ hiện từ 1,65s): mảnh đó không gắn được với
+    sự kiện nào nên ocr rỗng, và bước gộp cũ bỏ qua nó vì đòi các mảnh cùng ocr.
+    Bước này cho phép mảnh ocr rỗng tham gia vào dãy gộp, miễn là toàn dãy ghép lại
+    đúng bằng chữ màn hình — chữ màn hình chính là bằng chứng mảnh đó thuộc câu này,
+    còn một chữ lạc chen vào thì ghép lại sẽ thừa chữ nên không gộp nhầm.
     """
     max_dur = float(getattr(acfg, "max_duration", 6.0))
     merged = 0
     i = 0
     while i < len(out):
         s = out[i]
-        if getattr(s, "src", "asr") != "asr" or not s.ocr:
+        if getattr(s, "src", "asr") != "asr":
             i += 1
             continue
-        j = i + 1
+        # Chữ màn hình chung X của dãy: lấy từ câu đầu tiên có ocr khác rỗng
+        # (câu đầu dãy có thể ocr rỗng vì nói trước khi phụ đề hiện).
+        x = s.ocr or None
+        if x is None:
+            k = i + 1
+            while k < len(out):
+                t = out[k]
+                if getattr(t, "src", "asr") != "asr":
+                    break
+                if t.ocr:
+                    x = t.ocr
+                    break
+                k += 1
+            if x is None:
+                i += 1
+                continue
+        # Dãy tối đa: các câu asr liên tiếp có ocr == X hoặc ocr == "".
+        j = i
         while j < len(out):
             t = out[j]
-            if getattr(t, "src", "asr") != "asr" or t.ocr != s.ocr:
+            if getattr(t, "src", "asr") != "asr":
+                break
+            if t.ocr and t.ocr != x:
                 break
             j += 1
-        if j - i >= 2:
-            joined = "".join(x.text for x in out[i:j])
-            span = out[j - 1].end - out[i].start
-            if _norm(joined) == _norm(s.ocr) and span <= max_dur:
-                out[i].text = joined
-                out[i].end = out[j - 1].end
-                del out[i + 1:j]
-                merged += 1
-        i += 1
+        # Trong dãy [i, j), tìm dãy con liên tiếp >= 2 câu ghép lại đúng bằng X
+        # (thử từ trái sang, dãy dài trước): chỉ dãy con đó mới gộp, phần thừa
+        # (vd. chữ lạc "啊" ở cuối) để nguyên.
+        run = out[i:j]
+        done = False
+        for a in range(len(run)):
+            for b in range(len(run), a + 1, -1):
+                if b - a < 2:
+                    continue
+                sub = run[a:b]
+                joined = "".join(y.text for y in sub)
+                span = sub[-1].end - sub[0].start
+                if _norm(joined) == _norm(x) and span <= max_dur:
+                    out[i + a].text = joined
+                    out[i + a].end = sub[-1].end
+                    out[i + a].ocr = x
+                    del out[i + a + 1:i + b]
+                    merged += 1
+                    done = True
+                    break
+            if done:
+                break
+        # Gộp xong thì xét lại từ chỗ cũ (danh sách đã ngắn đi); không gộp được
+        # thì bỏ qua cả dãy. Mỗi vòng hoặc giảm số câu hoặc tiến i lên nên dừng.
+        i = i if done else j
     return merged
 
 
