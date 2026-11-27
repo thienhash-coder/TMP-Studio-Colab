@@ -8,8 +8,8 @@ Câu sub gốc nào ASR không nghe được chữ nào (model điếc, tiếng 
 OCR trên màn hình (src="ocr"), để câu chuyện không bị mất đoạn. Chỉ bù khi câu đó chưa bị câu ASR
 nào phủ quá nửa, và chỉ lấy chữ trông như lời thoại. Khi bù, các mảnh ASR nghe nhầm thuộc về
 câu đó bị xóa để câu đúng thay thế hẳn (khỏi đọc trùng cả sai lẫn đúng); một câu bị tách
-thành nhiều mảnh bởi khoảng lặng dài mà ghép lại đúng bằng chữ màn hình thì gộp thành một
-câu (khỏi dịch/lồng cùng một câu hai lần).
+thành nhiều mảnh bởi khoảng lặng dài thì gộp lại thành một câu sau khi đã bù OCR (chỉ gộp
+khi các mảnh ghép lại đúng bằng chữ màn hình và không chen câu nào khác ở giữa).
 """
 from __future__ import annotations
 
@@ -216,6 +216,49 @@ def _ocr_fallback(out: list[Segment], events: list[dict], acfg, covered: set[int
     return added, removed
 
 
+def _merge_screen_fragments(out: list[Segment], acfg) -> int:
+    """Gộp các mảnh ASR tách ra từ cùng một câu phụ đề thành một câu (bước sau bù OCR).
+
+    Một câu trên màn hình bị tách thành nhiều mảnh vì người nói ngừng lâu giữa chừng
+    (vd. "别" ... "动孩子。" của "别动孩子", "干" ... "肉" của "干肉", "老" ... "虎"
+    của "老虎"): mỗi mảnh lại được dịch riêng nên câu bị xé làm đôi, mảnh đầu chỉ còn
+    một chữ ("Đừng").
+
+    Các mảnh ngắn (<= 2 chữ) đã được gộp ngay trong vòng lặp nhóm (trước khi bù OCR);
+    bước này gộp nốt các mảnh dài hơn còn sót. Chạy SAU khi đã bù OCR, và chỉ gộp các
+    mảnh LIỀN NHAU trong danh sách đã sắp xếp (không có câu nào khác chen giữa) mà ghép
+    lại đúng bằng chữ trên màn hình, với cả câu không trải quá dài (<= max_duration).
+    Nhờ chạy sau bù OCR mà hai trường hợp xấu tự loại nhau: một cụm dài tự thành câu
+    (vd. "都" + "绑了谁推车") không gộp được vì câu bù OCR đã chen vào giữa hai mảnh;
+    hai mảnh cách nhau cả chục giây (vd. "有" ... "东西" cách 8,8s) cũng vậy, và còn
+    bị chặn bởi giới hạn độ dài.
+    """
+    max_dur = float(getattr(acfg, "max_duration", 6.0))
+    merged = 0
+    i = 0
+    while i < len(out):
+        s = out[i]
+        if getattr(s, "src", "asr") != "asr" or not s.ocr:
+            i += 1
+            continue
+        j = i + 1
+        while j < len(out):
+            t = out[j]
+            if getattr(t, "src", "asr") != "asr" or t.ocr != s.ocr:
+                break
+            j += 1
+        if j - i >= 2:
+            joined = "".join(x.text for x in out[i:j])
+            span = out[j - 1].end - out[i].start
+            if _norm(joined) == _norm(s.ocr) and span <= max_dur:
+                out[i].text = joined
+                out[i].end = out[j - 1].end
+                del out[i + 1:j]
+                merged += 1
+        i += 1
+    return merged
+
+
 def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
     """words: (start, end, text, brk); events: [{start, end, text}] (đã sắp theo thời gian).
 
@@ -268,10 +311,10 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
         # chừng, vd. "干" ... "肉" của "干肉", "老" ... "虎" của "老虎"): mỗi mảnh lại
         # được dịch thành cả câu đầy đủ nên lồng tiếng đọc trùng câu đó hai lần.
         # -> gộp các mảnh lại thành một câu khi ghép lại đúng bằng chữ trên màn hình.
-        # Chỉ gộp khi mỗi mảnh đều ngắn (<= 2 chữ, không tự thành câu được) và cả câu
-        # không trải quá dài (<= max_duration): một cụm dài tự thành câu (vd. "绑了谁推车")
-        # hay một câu nói cách nhau cả chục giây (vd. "有" ... "东西" cách 8,8s) mà gộp
-        # lại thì vừa sai giờ vừa che mất câu kề bên.
+        # Gộp ngay tại đây (trước khi bù OCR) khi mỗi mảnh đều ngắn (<= 2 chữ) và cả
+        # câu không trải quá dài (<= max_duration): mảnh ngắn mà để riêng thì dịch hay
+        # bị mở rộng thành cả câu, nên ưu tiên gộp hơn là để chỗ cho câu bù chen vào.
+        # (Các mảnh dài hơn được gộp ở bước sau, sau khi đã bù OCR.)
         if len(kept) >= 2:
             joined = "".join("".join(w[2] for w in run) for run in kept)
             span = kept[-1][-1][1] - kept[0][0][0]
@@ -293,8 +336,6 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
     out.sort(key=lambda s: s.start)
     if dropped:
         log("asr", f"Bỏ {dropped} mảnh chữ vụn nghe nhầm (xa giờ sub)")
-    if merged:
-        log("asr", f"Gộp {merged} câu bị tách thành nhiều mảnh (cùng một câu phụ đề)")
     if getattr(acfg, "ocr_fallback", True):
         n, n_removed = _ocr_fallback(out, events, acfg, covered)
         if n_removed:
@@ -302,6 +343,10 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
         if n:
             log("asr", f"Bù {n} câu từ phụ đề gốc (ASR không nghe được)")
             out.sort(key=lambda s: s.start)
+    merged += _merge_screen_fragments(out, acfg)
+    if merged:
+        log("asr", f"Gộp {merged} câu bị tách thành nhiều mảnh (cùng một câu phụ đề)")
+        out.sort(key=lambda s: s.start)
     for i, s in enumerate(out, 1):
         s.id = i
     return out
