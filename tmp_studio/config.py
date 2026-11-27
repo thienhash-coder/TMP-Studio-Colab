@@ -12,7 +12,7 @@ DEFAULTS: dict[str, Any] = {
     "output_dir": "output",
     "ffmpeg": "",
     "download": {
-        "cookies_file": "",           # cookies.txt (Netscape) xuất từ trình duyệt — Douyin bắt buộc
+        "cookies_file": "",           # cookies.txt (Netscape) xuất từ trình duyệt — Douyin: không có thì app thử f2 (pip install f2), có cookie thì yt-dlp cho chất lượng cao nhất
         "cookies_from_browser": "",   # firefox | chrome | edge | ... (yt-dlp tự đọc cookie)
         "proxy": "",
         "max_height": 1080,
