@@ -11,9 +11,14 @@ export async function viewDownload(main, alive) {
 // ------------------------------------------------ ô nhập
 const ta = el('textarea', {
 class: 'drop-input', rows: 4, spellcheck: 'false', 'aria-label': 'Link video',
-placeholder: 'Dán link, mỗi dòng một video\nhttps://www.bilibili.com/video/BV1xx411c7XX\n7.43 复制打开抖音，看看 https://v.douyin.com/…\n… https://v.kuaishou.com/…',
+placeholder: 'Dán link, mỗi dòng một video\nhttps://www.bilibili.com/video/BV1xx411c7XX\nhttps://v.douyin.com/xxxx/\nhttps://v.kuaishou.com/xxxx',
 oninput: () => updSources(),
-onkeydown: (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); start();}},
+onkeydown: (e) => {
+if (e.key !== 'Enter' || e.shiftKey) return;
+if (e.ctrlKey || e.metaKey) { e.preventDefault(); start(); return; }
+// dán 1 link rồi nhấn Enter thì tải luôn, khỏi cần bấm nút
+if (sources().length === 1 && ta.value.trim().split(/\r?\n/).length === 1) { e.preventDefault(); start(); }
+},
 });
 const detected = el('div', { class: 'detected'});
 const startBtn = el('button', { class: 'btn btn-primary btn-lg', onclick: () => start()}, icon('download'), 'Tải video');
@@ -118,8 +123,29 @@ updSources();
 renderQueue(S.queue);
 loadDone();
 let doneCount = S.queue.filter((i) => i.state === 'done').length;
+const seenStates = new Map();
 const onQ = (items) => {
 renderQueue(items);
+// tải xong / tải lỗi đều báo toast rõ ràng, kể cả khi đang nhìn thẳng vào trang
+for (const it of items) {
+if (it.kind !== 'download') continue;
+const prev = seenStates.get(it.qid);
+if ((it.state === 'done' || it.state === 'error') && (prev === 'queued' || prev === 'running')) {
+if (it.state === 'done' && it.job) {
+toast(`Đã tải xong: ${it.title || it.job}`, 'success', { actions: [{ label: 'Tải MP4 về máy', primary: true, onClick: () => {
+const a = document.createElement('a');
+a.href = `/api/jobs/${enc(it.job)}/media/source.mp4`;
+a.download = dlName(it.title);
+document.body.appendChild(a);
+a.click();
+a.remove();
+} }] });
+} else {
+toast(`Tải lỗi: ${String(it.error || it.message || 'Lỗi không rõ').split('\n')[0].slice(0, 160)}`, 'error');
+}
+}
+seenStates.set(it.qid, it.state);
+}
 const n = items.filter((i) => i.state === 'done').length;
 if (n!== doneCount) { doneCount = n; loadDone();}
 };
