@@ -35,3 +35,9 @@ index.json
 
 # File gỡ cài đặt cũ của bản phát hành trước
 unins000.*
+
+# Cấu hình và khóa API trên máy tác giả — mỗi máy một bản, không commit.
+# (config.yaml và keys.json còn trong repo từ trước, cần `git rm --cached` ở local để gỡ theo dõi.)
+config.yaml
+keys.json
+*.bak
