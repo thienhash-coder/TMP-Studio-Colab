@@ -612,7 +612,7 @@ export async function pollQueue() {
     if (!queueInit) continue;
     if (i.state === 'done') chime();
     if (i.kind === 'prefetch') desktopNotify(i.state === 'done' ? 'Đã tải xong mô hình AI' : 'Tải mô hình AI bị lỗi', i.state === 'done' ? 'Máy đã sẵn sàng làm video' : (i.message || ''), '#/home');
-    else desktopNotify(i.state === 'done' ? 'Video đã xong' : 'Video bị lỗi', i.title || '', i.story ? `#/story/${enc(i.story)}` : i.job ? `#/studio/${enc(i.job)}` : '#/library');
+    else desktopNotify(i.state === 'done' ? 'Video đã xong' : 'Video bị lỗi', i.title || '', i.job ? `#/studio/${enc(i.job)}` : '#/library');
   }
   queueInit = true;
   const delay = pollAgain ? 120 : n ? 1000 : 5000;

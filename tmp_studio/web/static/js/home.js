@@ -87,7 +87,6 @@ export function QueueCard(it0) {
       out.push(b);
     }
     if (it.state === 'done' && it.kind === 'merge') out.push(el('a', { class: 'btn btn-sm btn-primary', href: '#/merge' }, icon('merge'), 'Xem bản ghép'));
-    if (it.kind === 'story' && it.story) out.push(el('a', { class: 'btn btn-sm' + (it.state === 'done' ? ' btn-primary' : ''), href: '#/story/' + enc(it.story) }, icon('film'), 'Mở câu chuyện'));
     if (it.state === 'done' && it.job) {
       out.push(el('a', { class: 'btn btn-sm btn-primary', href: '#/studio/' + enc(it.job) }, icon('sliders'), 'Mở Studio'));
       out.push(el('button', { class: 'btn btn-sm', onclick: () => videoModal(`/api/jobs/${enc(it.job)}/media/final.mp4?t=${Date.now()}`, it.title) }, icon('play'), 'Xem'));

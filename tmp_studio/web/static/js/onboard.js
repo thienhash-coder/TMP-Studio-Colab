@@ -154,11 +154,6 @@ export function openOnboarding({ step = 0 } = {}) {
 
   // ---------------------------------------------------------------- bước 3: video đầu tiên
   function stepFirst() {
-    const startFlow = (tpl, btn) => busy(btn, async () => {
-      const w = await api('POST', '/api/workflows', { template: tpl });
-      m.close();
-      location.hash = `#/flow/${encodeURIComponent(w.id)}`;
-    });
     const pick = (ic, title, desc, how, run) => {
       const b = el('button', { type: 'button', class: 'ob-pick', onclick: (e) => run(e.currentTarget) },
         el('span', { class: 'hm-task-ic' }, icon(ic)),
@@ -171,9 +166,7 @@ export function openOnboarding({ step = 0 } = {}) {
       el('h2', { text: 'Làm video đầu tiên' }),
       el('p', { class: 'muted', text: 'Chọn một việc, TMP-Studio dẫn tiếp từng bước. Mọi thứ bạn làm đều nằm trong Thư viện.' }),
       el('div', { class: 'ob-picks' },
-        pick('globe', 'Dịch và lồng tiếng một video', 'Video Douyin, Bilibili, Kuaishou ra tiếng Việt có phụ đề, giọng đọc khớp từng câu.', 'Cách làm: dán link vào ô, bấm Bắt đầu.', nav('#/new')),
-        pick('spark', 'Truyện AI từ một câu ý tưởng', 'AI viết kịch bản, vẽ ảnh, đọc lời, dựng video và làm thumbnail.', 'Cách làm: gõ ý tưởng vào khối đầu tiên, bấm Chạy.', (b) => startFlow('ai_story', b)),
-        pick('mic', 'Đọc văn bản thành giọng nói', 'Dán chữ, ra file MP3 và phụ đề SRT. Không cần mạng.', 'Cách làm: dán chữ, chọn giọng, bấm Đọc.', nav('#/voice'))),
+        pick('globe', 'Dịch và lồng tiếng một video', 'Video Douyin, Bilibili, Kuaishou ra tiếng Việt có phụ đề, giọng đọc khớp từng câu.', 'Cách làm: dán link vào ô, bấm Bắt đầu.', nav('#/new'))),
       el('div', { class: 'ob-tips' },
         el('span', {}, el('span', { class: 'kbd', text: 'Ctrl K' }), ' tìm nhanh mọi lệnh và video'),
         el('span', {}, icon('home'), ' Trang chủ cho biết máy đã sẵn sàng chưa'),

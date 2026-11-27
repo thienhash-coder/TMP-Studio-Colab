@@ -201,12 +201,12 @@ export async function viewSettings(main, alive) {
   }
   const chime = el('input', { type: 'checkbox', checked: localStorage.getItem('ic.chime') !== '0', onchange: () => localStorage.setItem('ic.chime', chime.checked ? '1' : '0') });
 
-  // ------------------------------------------------ tạo ảnh AI (Kể chuyện): mỗi nguồn một key, chỉ gửi tới đúng nguồn đó
+  // ------------------------------------------------ tạo ảnh AI: mỗi nguồn một key, chỉ gửi tới đúng nguồn đó
   const KEY_LABEL = { CLOUDFLARE_API_TOKEN: 'API token (quyền Workers AI)', CLOUDFLARE_ACCOUNT_ID: 'Account ID' };
   const imgBox = el('div', { class: 'img-provs' });
   async function paintImageProviders() {
     let provs = [];
-    try { provs = (await api('GET', '/api/story/options')).image_providers || []; } catch (_) { /* máy chủ cũ */ }
+    try { provs = (await api('GET', '/api/home')).image_providers || []; } catch (_) { /* máy chủ cũ */ }
     imgBox.replaceChildren(...provs.map((p) => {
       const rows = p.keys.map((k) => {
         const st = keyState[k] || {};
@@ -236,7 +236,7 @@ export async function viewSettings(main, alive) {
         el('p', { class: 'dim small' }, `${p.price}. ${p.refs ? `Giữ nhân vật bằng tối đa ${p.refs} ảnh mẫu.` : 'Không nhận ảnh mẫu, chỉ giữ nhân vật bằng mô tả.'} Lấy key tại `,
           el('a', { href: 'https://' + p.get, target: '_blank', rel: 'noreferrer', text: p.get }), '.'),
         ...rows);
-    }), el('p', { class: 'dim small img-prov-note', text: 'ChatGPT và Copilot bản miễn phí trên web không có API. Ở từng cảnh trong Kể chuyện, bấm Chép lời nhắn, dán sang đó để vẽ, chép ảnh rồi bấm Dán ảnh. Key chỉ lưu trên máy này (keys.json).' }));
+    }), el('p', { class: 'dim small img-prov-note', text: 'ChatGPT và Copilot bản miễn phí trên web không có API — muốn vẽ bằng đó thì chép lời nhắn sang, vẽ rồi dán ảnh về. Key chỉ lưu trên máy này (keys.json).' }));
   }
   paintImageProviders();
 

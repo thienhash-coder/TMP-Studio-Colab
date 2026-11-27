@@ -5,23 +5,19 @@ import {
 } from './core.js';
 import { showLicenseGate } from './license.js';
 import { openCoffee, viewAbout } from './coffee.js';
-import { viewDiscover } from './discover.js';
 import { viewNew } from './home.js';
 import { viewImageLab } from './imagelab.js';
 import { viewThumbnail } from './thumbnail.js';
-import { viewWorkflow } from './workflow.js';
 import { viewHome } from './dashboard.js';
 import { viewEditor } from './editor.js';
-import { viewStory } from './story.js';
-import { viewVoiceover } from './voiceover.js';
 import { viewLibrary } from './library.js';
 import { openOnboarding } from './onboard.js';
 import { viewMerge } from './merge.js';
 import { viewSettings } from './settings.js';
 import { openShortcuts, viewStudio } from './studio.js';
 
-const VIEWS = { home: viewHome, new: viewNew, discover: viewDiscover, library: viewLibrary, image: viewImageLab, thumb: viewThumbnail, flow: viewWorkflow, editor: viewEditor, story: viewStory, voice: viewVoiceover, merge: viewMerge, studio: viewStudio, settings: viewSettings, about: viewAbout };
-const TITLES = { home: 'Trang chủ', new: 'Dịch video', discover: 'Khám phá', library: 'Thư viện', image: 'Sửa ảnh', thumb: 'Thumbnail', flow: 'Quy trình', editor: 'Trình dựng', story: 'Kể chuyện', voice: 'Đọc văn bản', merge: 'Ghép video', studio: 'Studio', settings: 'Cài đặt', about: 'Giới thiệu' };
+const VIEWS = { home: viewHome, new: viewNew, library: viewLibrary, image: viewImageLab, thumb: viewThumbnail, editor: viewEditor, merge: viewMerge, studio: viewStudio, settings: viewSettings, about: viewAbout };
+const TITLES = { home: 'Trang chủ', new: 'Dịch video', library: 'Thư viện', image: 'Sửa ảnh', thumb: 'Thumbnail', editor: 'Trình dựng', merge: 'Ghép video', studio: 'Studio', settings: 'Cài đặt', about: 'Giới thiệu' };
 let routeTok = 0, cleanup = null, currentHash = '', ignoreHash = false;
 
 function parseHash() {
@@ -98,7 +94,6 @@ async function openPalette() {
   const base = [
     { label: 'Trang chủ', icon: 'home', run: go('#/home') },
     { label: 'Dịch và lồng tiếng video mới', icon: 'play', run: go('#/new') },
-    { label: 'Khám phá video thịnh hành', icon: 'compass', run: go('#/discover') },
     { label: 'Thư viện', icon: 'grid', run: go('#/library') },
     { label: 'Dọn dung lượng ổ đĩa', icon: 'wand', run: go('#/library') },
     { label: 'Hướng dẫn bắt đầu (3 bước)', icon: 'book', run: () => openOnboarding() },
@@ -114,9 +109,6 @@ async function openPalette() {
     { label: 'Thumbnail cho video vừa làm', icon: 'image', run: go('#/thumb') },
     { label: 'Ghép nhiều video', icon: 'merge', run: go('#/merge') },
     { label: 'Trình dựng tự do', icon: 'scissors', run: go('#/editor') },
-    { label: 'Quy trình kéo thả: ý tưởng thành video', icon: 'layers', run: go('#/flow') },
-    { label: 'Video kể chuyện từ ảnh', icon: 'film', run: go('#/story') },
-    { label: 'Đọc văn bản thành giọng nói', icon: 'mic', run: go('#/voice') },
     { label: 'Cài đặt', icon: 'sliders', run: go('#/settings') },
     { label: 'Kết nối AI dịch', icon: 'key', run: go('#/settings') },
     { label: 'Bản quyền: gia hạn, nhập key mới', icon: 'shield', run: go('#/settings') },

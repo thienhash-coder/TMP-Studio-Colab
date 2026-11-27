@@ -1,4 +1,4 @@
-/* Trang Thư viện: mọi thứ đã làm (video dịch, câu chuyện, quy trình, video ghép, giọng đọc), dung lượng từng món, xóa nhiều món một lần,
+/* Trang Thư viện: mọi thứ đã làm (video dịch, video ghép), dung lượng từng món, xóa nhiều món một lần,
    và dọn file tạm an toàn (chỉ thứ tự tạo lại được). */
 import {
   S, api, busy, el, emptyState, enc, errorState, fmtAgo, fmtDur, fmtSize, icon, openModal, modalHead, playUrl, popMenu, queueListeners,
@@ -6,11 +6,9 @@ import {
 } from './core.js';
 
 const KINDS = [
-  ['all', 'Tất cả'], ['job', 'Video dịch'], ['story', 'Kể chuyện'], ['flow', 'Quy trình'], ['merge', 'Video ghép'], ['speech', 'Giọng đọc'],
+  ['all', 'Tất cả'], ['job', 'Video dịch'], ['merge', 'Video ghép'],
 ];
-const KIND = { job: ['Video dịch', 'globe'], story: ['Kể chuyện', 'film'], flow: ['Quy trình', 'layers'], merge: ['Video ghép', 'merge'], speech: ['Giọng đọc', 'mic'] };
-const FLOW_ICON = { idea: 'spark', script: 'file', images: 'image', ai_write: 'brain', split: 'scissors', char_refs: 'wand', draw: 'image', voice: 'mic', music: 'music',
-  render: 'film', thumbnail: 'square', editor: 'scissors', export: 'package' };
+const KIND = { job: ['Video dịch', 'globe'], merge: ['Video ghép', 'merge'] };
 const PART_COLOR = { jobs: 'var(--amber)', stories: '#c58cff', flows: '#4fd1c5', output: 'var(--ok)', other: 'var(--tx3)', models: 'var(--info)' };
 const SORTS = [['new', 'Mới nhất'], ['old', 'Cũ nhất'], ['size', 'Nặng nhất'], ['name', 'Tên A-Z']];
 const strip = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
@@ -20,6 +18,7 @@ export async function viewLibrary(main, alive) {
   main.classList.add('view-pad');
   let items = null, counts = {}, store = null;
   let kind = sessionStorage.getItem('ic.lib.kind') || 'all';
+  if (!KINDS.some(([k]) => k === kind)) { kind = 'all'; sessionStorage.setItem('ic.lib.kind', 'all'); }
   let sort = sessionStorage.getItem('ic.lib.sort') || 'new';
   let selecting = false;
   const picked = new Set();
@@ -84,7 +83,7 @@ export async function viewLibrary(main, alive) {
     const m = openModal([
       modalHead('wand', 'Dọn dung lượng', () => m),
       el('div', { class: 'modal-body lb-clean' },
-        el('p', { class: 'muted small', text: 'Chỉ xóa những thứ TMP-Studio tự tạo lại được. Video gốc, video đã xuất, phụ đề, bản dịch, câu chuyện, ảnh đều giữ nguyên.' }),
+        el('p', { class: 'muted small', text: 'Chỉ xóa những thứ TMP-Studio tự tạo lại được. Video gốc, video đã xuất, phụ đề, bản dịch, ảnh đều giữ nguyên.' }),
         groups.map((g) => el('label', { class: 'lb-group' },
           el('input', { type: 'checkbox', checked: true, onchange: (e) => { if (e.target.checked) chosen.add(g.id); else chosen.delete(g.id); upd(); } }),
           el('span', { class: 'lb-group-t' }, el('b', { text: g.label }), el('span', { class: 'small dim', text: g.detail })),
@@ -136,7 +135,7 @@ export async function viewLibrary(main, alive) {
     pickBtn.replaceChildren(icon(selecting ? 'x' : 'check'), selecting ? 'Xong' : 'Chọn nhiều');
     paintSel();
     if (!items.length) {
-      grid.replaceChildren(emptyState('Thư viện còn trống', 'Mọi video, câu chuyện, giọng đọc bạn làm sẽ nằm ở đây.',
+      grid.replaceChildren(emptyState('Thư viện còn trống', 'Mọi video bạn làm sẽ nằm ở đây.',
         el('a', { class: 'btn btn-primary', href: '#/home' }, icon('home'), 'Chọn việc để bắt đầu'), 'boxed'));
       grid.classList.add('lb-empty');
       return;
@@ -168,14 +167,10 @@ export async function viewLibrary(main, alive) {
   function menuFor(x) {
     const out = [];
     if (x.kind === 'job') out.push({ icon: 'sliders', label: 'Mở Studio', onClick: () => { location.hash = x.href; } });
-    if (x.kind === 'story') out.push({ icon: 'film', label: 'Mở câu chuyện', onClick: () => { location.hash = x.href; } });
-    if (x.kind === 'flow') out.push({ icon: 'layers', label: 'Mở quy trình', onClick: () => { location.hash = x.href; } });
     if (x.video) out.push({ icon: 'play', label: 'Xem video', onClick: () => videoModal(`${x.video}${x.video.includes('?') ? '&' : '?'}t=${Date.now()}`, x.title) });
     if (x.audio) out.push({ icon: 'play', label: 'Nghe', onClick: () => playUrl(x.audio) });
     if (x.thumb_href) out.push({ icon: 'square', label: 'Làm thumbnail', onClick: () => { location.hash = x.thumb_href; } });
     if (x.kind === 'job') out.push({ icon: 'folder', label: 'Mở thư mục', onClick: () => reveal(x.id) });
-    if (x.kind === 'story') out.push({ icon: 'folder', label: 'Mở thư mục', onClick: () => api('POST', `/api/stories/${enc(x.id)}/reveal`).catch((e) => toast(e.message, 'error')) });
-    if (x.kind === 'speech') out.push({ icon: 'folder', label: 'Mở thư mục giọng đọc', onClick: () => api('POST', '/api/speech/reveal').catch((e) => toast(e.message, 'error')) });
     if (x.kind === 'merge') out.push({ icon: 'merge', label: 'Trang Ghép video', onClick: () => { location.hash = '#/merge'; } });
     out.push(x.busy ? null : { icon: 'trash', label: 'Xóa', danger: true, onClick: () => askDelete([x]) });
     return out;
@@ -186,8 +181,7 @@ export async function viewLibrary(main, alive) {
     const k = keyOf(x);
     const on = picked.has(k);
     const media = x.thumb ? el('img', { src: x.thumb, alt: '', loading: 'lazy', onerror: (e) => e.target.remove() })
-      : x.types && x.types.length ? el('div', { class: 'hm-chain' }, x.types.slice(0, 9).map((t) => el('span', {}, icon(FLOW_ICON[t] || 'square'))))
-        : el('span', { class: 'lb-ph' }, icon(ki));
+      : el('span', { class: 'lb-ph' }, icon(ki));
     const play = x.video || x.audio ? el('button', {
       class: 'btn btn-xs btn-icon lb-play', title: x.video ? 'Xem video' : 'Nghe', 'aria-label': x.video ? 'Xem video' : 'Nghe',
       onclick: (e) => { e.stopPropagation(); if (x.video) videoModal(`${x.video}${x.video.includes('?') ? '&' : '?'}t=${Date.now()}`, x.title); else playUrl(x.audio, e.currentTarget); },
