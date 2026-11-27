@@ -7,7 +7,6 @@ import { showLicenseGate } from './license.js';
 import { openCoffee, viewAbout } from './coffee.js';
 import { viewDiscover } from './discover.js';
 import { viewNew } from './home.js';
-import { viewDownload } from './download.js';
 import { viewImageLab } from './imagelab.js';
 import { viewThumbnail } from './thumbnail.js';
 import { viewWorkflow } from './workflow.js';
@@ -21,8 +20,8 @@ import { viewMerge } from './merge.js';
 import { viewSettings } from './settings.js';
 import { openShortcuts, viewStudio } from './studio.js';
 
-const VIEWS = { home: viewHome, new: viewNew, download: viewDownload, discover: viewDiscover, library: viewLibrary, image: viewImageLab, thumb: viewThumbnail, flow: viewWorkflow, editor: viewEditor, story: viewStory, voice: viewVoiceover, merge: viewMerge, studio: viewStudio, settings: viewSettings, about: viewAbout };
-const TITLES = { home: 'Trang chủ', new: 'Dịch video', download: 'Tải video', discover: 'Khám phá', library: 'Thư viện', image: 'Sửa ảnh', thumb: 'Thumbnail', flow: 'Quy trình', editor: 'Trình dựng', story: 'Kể chuyện', voice: 'Đọc văn bản', merge: 'Ghép video', studio: 'Studio', settings: 'Cài đặt', about: 'Giới thiệu' };
+const VIEWS = { home: viewHome, new: viewNew, discover: viewDiscover, library: viewLibrary, image: viewImageLab, thumb: viewThumbnail, flow: viewWorkflow, editor: viewEditor, story: viewStory, voice: viewVoiceover, merge: viewMerge, studio: viewStudio, settings: viewSettings, about: viewAbout };
+const TITLES = { home: 'Trang chủ', new: 'Dịch video', discover: 'Khám phá', library: 'Thư viện', image: 'Sửa ảnh', thumb: 'Thumbnail', flow: 'Quy trình', editor: 'Trình dựng', story: 'Kể chuyện', voice: 'Đọc văn bản', merge: 'Ghép video', studio: 'Studio', settings: 'Cài đặt', about: 'Giới thiệu' };
 let routeTok = 0, cleanup = null, currentHash = '', ignoreHash = false;
 
 function parseHash() {
@@ -99,7 +98,6 @@ async function openPalette() {
   const base = [
     { label: 'Trang chủ', icon: 'home', run: go('#/home') },
     { label: 'Dịch và lồng tiếng video mới', icon: 'play', run: go('#/new') },
-    { label: 'Tải video về máy', icon: 'download', run: go('#/download') },
     { label: 'Khám phá video thịnh hành', icon: 'compass', run: go('#/discover') },
     { label: 'Thư viện', icon: 'grid', run: go('#/library') },
     { label: 'Dọn dung lượng ổ đĩa', icon: 'wand', run: go('#/library') },
