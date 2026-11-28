@@ -21,6 +21,8 @@ DEFAULTS: dict[str, Any] = {
         "external": {},
     },
     "asr": {
+        "backend": "colab",           # colab (nhận dạng trên GPU Google Colab) | local (faster-whisper trên máy)
+        "colab_gpu": "T4",            # T4 | L4 | A100 — chỉ dùng khi backend là colab
         "model": "large-v3-turbo",    # large-v3-turbo (1,6 GB, nhanh) | large-v3 (3 GB, kỹ hơn chút) | medium | small
         "device": "auto",             # auto | cuda | cpu
         "compute_type": "auto",       # auto | float16 | int8_float16 | int8
