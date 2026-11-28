@@ -1,4 +1,8 @@
-# TMP-Studio
+# TMP Studio Colab
+
+> Bản Colab của TMP-Studio: chức năng giống hệt bản gốc, chỉ khác **bước nhận dạng giọng nói chạy trên GPU Google Colab** (mặc định T4, model large-v3-turbo) thay cho GPU trên máy. Dịch, lồng tiếng, Studio, OCR, ghép video vẫn chạy local như cũ.
+>
+> Cài đặt phần Colab một lần bằng `tmp_studio/colab/Cai-dat-Colab.cmd` (cần WSL2 + tài khoản Google, xem `tmp_studio/colab/Huong-dan-Colab.md`). Trong cấu hình, `asr.backend: colab` (mặc định) hoặc `local` để dùng faster-whisper trên máy, `asr.colab_gpu: T4 | L4 | A100`.
 
 Dán link Douyin / Bilibili / Xiaohongshu / Weibo... → tool tự **tải video → nhận dạng tiếng Trung (ghép với sub gốc in trên video) → dịch sang tiếng Việt có ngữ cảnh → lồng tiếng giọng nam/nữ khớp timeline → xóa hẳn sub gốc, burn phụ đề kiểu TikTok → xuất video nhiều khung + ảnh bìa + tiêu đề/caption/hashtag**. Có giao diện web để sửa từng câu, nghe thử và xuất lại.
 
