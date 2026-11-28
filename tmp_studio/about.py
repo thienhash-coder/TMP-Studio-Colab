@@ -1,4 +1,4 @@
-"""Thông tin tác giả + mời cà phê. TMP-Studio miễn phí; ủng hộ là hoàn toàn tự nguyện.
+"""Thông tin tác giả + mời cà phê. TMP Studio Colab miễn phí; ủng hộ là hoàn toàn tự nguyện.
 
 Tài khoản và mã VietQR (web/static/donate-qr.png) lấy nguyên từ iNew của cùng tác giả.
 """
@@ -13,11 +13,11 @@ DONATE = {
 }
 
 MESSAGE = [
-    "TMP-Studio được làm ra với tinh thần chia sẻ, mong góp một phần nhỏ giúp những người làm nội dung "
+    "TMP Studio Colab được làm ra với tinh thần chia sẻ, mong góp một phần nhỏ giúp những người làm nội dung "
     "bớt vất vả hơn mỗi ngày.",
-    "Nếu TMP-Studio đã giúp ích cho công việc của bạn, bạn có thể mời tác giả một ly cà phê. Sự ủng hộ của bạn, "
-    "dù nhiều hay ít, là nguồn động viên quý giá để TMP-Studio tiếp tục được duy trì và hoàn thiện hơn.",
-    "Xin chân thành cảm ơn bạn đã đồng hành cùng TMP-Studio!",
+    "Nếu TMP Studio Colab đã giúp ích cho công việc của bạn, bạn có thể mời tác giả một ly cà phê. Sự ủng hộ của bạn, "
+    "dù nhiều hay ít, là nguồn động viên quý giá để TMP Studio Colab tiếp tục được duy trì và hoàn thiện hơn.",
+    "Xin chân thành cảm ơn bạn đã đồng hành cùng TMP Studio Colab!",
 ]
 
 VOLUNTARY = "Việc ủng hộ hoàn toàn tự nguyện, không ảnh hưởng đến quyền sử dụng phần mềm."

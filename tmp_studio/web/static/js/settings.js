@@ -145,7 +145,7 @@ export async function viewSettings(main, alive) {
           el('div', { class: 'off-line' }, el('span', { class: 'prov-ok' }, icon('check'), 'Đã sẵn sàng trên máy này'), el('span', { class: 'grow' }), testBtn),
           s.done && s.message ? el('p', { class: 'small ok-text', text: s.message }) : null,
           el('p', { class: 'dim small', text: limits }),
-          el('p', { class: 'dim small', text: 'Khi chưa có API key, TMP-Studio tự dùng cách này thay vì Google.' }));
+          el('p', { class: 'dim small', text: 'Khi chưa có API key, TMP Studio Colab tự dùng cách này thay vì Google.' }));
         if (s.done) loadStatus();
         return;
       }
@@ -187,7 +187,7 @@ export async function viewSettings(main, alive) {
   }, icon('save'), 'Lưu cài đặt');
   const resetBtn = el('button', {
     class: 'btn btn-ghost', onclick: async () => {
-      const ok = await confirmDialog('Khôi phục mặc định?', 'Mọi cài đặt trên form sẽ về giá trị mặc định của TMP-Studio (chưa lưu cho tới khi bấm Lưu cài đặt).', { okText: 'Khôi phục' });
+      const ok = await confirmDialog('Khôi phục mặc định?', 'Mọi cài đặt trên form sẽ về giá trị mặc định của TMP Studio Colab (chưa lưu cho tới khi bấm Lưu cài đặt).', { okText: 'Khôi phục' });
       if (ok) { form.reset(); updDirty(); paintProviders(); }
     },
   }, icon('undo'), 'Về mặc định');
@@ -241,7 +241,7 @@ export async function viewSettings(main, alive) {
   paintImageProviders();
 
   main.append(
-    el('div', { class: 'page-head' }, el('div', { class: 'page-head-text' }, el('div', { class: 'eyebrow', text: 'Cài đặt' }), el('h1', { text: 'Thiết lập TMP-Studio' }),
+    el('div', { class: 'page-head' }, el('div', { class: 'page-head-text' }, el('div', { class: 'eyebrow', text: 'Cài đặt' }), el('h1', { text: 'Thiết lập TMP Studio Colab' }),
       el('p', { text: 'Áp dụng cho mọi video mới. Từng video vẫn có thể chỉnh riêng trong Studio.' }))),
     el('section', { class: 'panel ai-panel' },
       el('div', { class: 'panel-head' }, icon('key'), el('h3', { text: 'Kết nối AI dịch' }), status && status.translator && status.translator.chosen_ready ? el('span', { class: 'pill ok', text: 'Đã kết nối' }) : status && status.translator && status.translator.ready ? el('span', { class: 'pill ok', text: 'Đang dùng dịch offline' }) : el('span', { class: 'pill warn', text: 'Chưa kết nối' })),

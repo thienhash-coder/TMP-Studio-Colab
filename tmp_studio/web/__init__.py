@@ -1,1 +1,1 @@
-"""TMP-Studio (web UI)."""
+"""TMP Studio Colab (web UI)."""

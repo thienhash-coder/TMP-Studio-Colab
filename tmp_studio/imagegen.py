@@ -245,7 +245,7 @@ def _gemini_friendly(code: int, body: str):
     if code == 429:
         return "Google đang giới hạn số ảnh mỗi phút. Đợi một lát rồi vẽ tiếp.", _retry_delay(err, 8.0)
     if code == 404:
-        return "Google không còn model tạo ảnh này. Cập nhật TMP-Studio hoặc đổi model trong config (story.image_model).", None
+        return "Google không còn model tạo ảnh này. Cập nhật TMP Studio Colab hoặc đổi model trong config (story.image_model).", None
     if code >= 500:
         return "Máy chủ Google đang lỗi tạm thời. Thử lại sau ít phút.", 6.0
     return f"Google từ chối yêu cầu tạo ảnh: {msg[:200]}", None
@@ -293,7 +293,7 @@ def _gemini(prompt: str, refs: list[Path], aspect: str, size: str, model: str, t
     body = {"model": model or MODEL,
             "input": [{"type": "text", "text": prompt}] + [{"type": "image", "mime_type": "image/jpeg", "data": base64.b64encode(_jpeg(r)).decode("ascii")} for r in refs],
             "response_format": {"type": "image", "aspect_ratio": aspect if aspect in ASPECTS else "1:1", "image_size": size}}
-    url = os.environ.get("TMP_STUDIO_GEMINI_API") or GEMINI_API      # máy chủ giả trong test
+    url = os.environ.get("TMP_STUDIO_COLAB_GEMINI_API") or GEMINI_API      # máy chủ giả trong test
     headers = {"x-goog-api-key": _key("GEMINI_API_KEY"), "Content-Type": "application/json", "Api-Revision": API_REVISION}
     payload = _call(lambda: _post(url, json.dumps(body).encode("utf-8"), headers, timeout), _gemini_friendly)
     got = _find_image(payload)
@@ -324,7 +324,7 @@ def _openai_like_friendly(name: str):
 
 
 def _multipart(fields: dict, files: list[tuple[str, str, bytes, str]]) -> tuple[bytes, str]:
-    boundary = "TMP-Studio" + uuid.uuid4().hex
+    boundary = "TMP Studio Colab" + uuid.uuid4().hex
     out = io.BytesIO()
     for k, v in fields.items():
         out.write(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode("utf-8"))
@@ -338,7 +338,7 @@ def _multipart(fields: dict, files: list[tuple[str, str, bytes, str]]) -> tuple[
 
 def _openai_like(provider: str, prompt: str, refs: list[Path], aspect: str, model: str, timeout: float) -> bytes:
     p = PROVIDERS[provider]
-    base = os.environ.get(f"TMP_STUDIO_{provider.upper()}_API") or p["base"]      # máy chủ giả trong test
+    base = os.environ.get(f"TMP_STUDIO_COLAB_{provider.upper()}_API") or p["base"]      # máy chủ giả trong test
     key = _key(p["keys"][0])
     size = SIZES[provider].get(aspect, "1024x1024")
     fields = {"model": model or p["model"], "prompt": prompt, "size": size, "n": "1"}
@@ -364,7 +364,7 @@ def _openai_like(provider: str, prompt: str, refs: list[Path], aspect: str, mode
 def _cloudflare(prompt: str, timeout: float) -> bytes:
     p = PROVIDERS["cloudflare"]
     acc = _key("CLOUDFLARE_ACCOUNT_ID")
-    base = os.environ.get("TMP_STUDIO_CLOUDFLARE_API") or f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/"
+    base = os.environ.get("TMP_STUDIO_COLAB_CLOUDFLARE_API") or f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/"
     url = base + p["model"]
 
     def friendly(code: int, body: str):

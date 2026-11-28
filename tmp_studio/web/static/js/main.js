@@ -52,7 +52,7 @@ async function route() {
   main.removeAttribute('style');
   main.replaceChildren();
   main.scrollTop = 0;
-  document.title = TITLES[name] + ' · TMP-Studio';
+  document.title = TITLES[name] + ' · TMP Studio Colab';
   try {
     main.classList.remove('enter');
     const c = await VIEWS[name](main, alive, arg);

@@ -1,4 +1,4 @@
-"""Mở TMP-Studio như một phần mềm riêng: cửa sổ không có thanh địa chỉ và tab, biểu tượng riêng trên thanh tác vụ, đóng cửa
+"""Mở TMP Studio Colab như một phần mềm riêng: cửa sổ không có thanh địa chỉ và tab, biểu tượng riêng trên thanh tác vụ, đóng cửa
 sổ là phần mềm tự tắt (nếu không còn video đang xử lý). Dùng Edge hoặc Chrome có sẵn trên máy ở chế độ ứng dụng, nên không
 phải đóng gói thêm cả một trình duyệt.
 """
@@ -32,7 +32,7 @@ def windowless_setup() -> bool:
     if f.exists() and f.stat().st_size > 5_000_000:
         try:
             f.replace(d / "studio.log.old")
-        except OSError:      # đang có một TMP-Studio khác giữ file: để lần sau xoay vòng, không được làm hỏng việc mở cửa sổ
+        except OSError:      # đang có một TMP Studio Colab khác giữ file: để lần sau xoay vòng, không được làm hỏng việc mở cửa sổ
             pass
     sys.stdout = sys.stderr = open(f, "a", encoding="utf-8", buffering=1)      # noqa: SIM115 — mở suốt đời chương trình
     if os.name == "nt":
@@ -50,7 +50,7 @@ def show_error(msg: str) -> None:
     """Không có dòng lệnh thì lỗi lúc khởi động phải hiện thành hộp thoại, nếu không người dùng chẳng thấy gì."""
     if os.name == "nt":
         import ctypes
-        ctypes.windll.user32.MessageBoxW(0, msg[:900], "TMP-Studio", 0x10)
+        ctypes.windll.user32.MessageBoxW(0, msg[:900], "TMP Studio Colab", 0x10)
 
 
 def browser_path() -> str | None:
@@ -69,7 +69,7 @@ def open_window(url: str, maximized: bool = False) -> bool:
     if not exe:
         webbrowser.open(url)
         return False
-    data = Path(os.environ.get("LOCALAPPDATA") or ROOT) / "TMP-Studio" / "window"
+    data = Path(os.environ.get("LOCALAPPDATA") or ROOT) / "TMP Studio Colab" / "window"
     subprocess.Popen([exe, f"--app={url}", f"--user-data-dir={data}", "--start-maximized" if maximized else "--window-size=1440,900",
                       "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--force-dark-mode"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return True
@@ -82,7 +82,7 @@ def splash_url(url: str) -> str:
 
 
 def already_running(host: str, port: int) -> bool:
-    """Đã có TMP-Studio chạy ở cổng này chưa. Bấm mở lần hai thì chỉ mở thêm cửa sổ, không chạy thêm máy chủ."""
+    """Đã có TMP Studio Colab chạy ở cổng này chưa. Bấm mở lần hai thì chỉ mở thêm cửa sổ, không chạy thêm máy chủ."""
     # không đi qua proxy hệ thống (hay gặp khi bật VPN): đó là máy này, đi qua proxy sẽ tưởng là không có ai
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
@@ -106,11 +106,11 @@ def port_taken(host: str, port: int) -> bool:
             return True
 
 
-WINDOW_MARK = "TMP-Studio\\window"
+WINDOW_MARK = "TMP Studio Colab\\window"
 
 
 def window_open() -> bool:
-    """Cửa sổ TMP-Studio còn mở không. Trình duyệt có thể cho trang ngủ khi cửa sổ thu nhỏ lâu: khi đó trang không hỏi thăm nữa
+    """Cửa sổ TMP Studio Colab còn mở không. Trình duyệt có thể cho trang ngủ khi cửa sổ thu nhỏ lâu: khi đó trang không hỏi thăm nữa
     nhưng cửa sổ vẫn còn và có thể còn câu chưa lưu, không được tắt phần mềm."""
     script = ("$n=@(Get-CimInstance Win32_Process -Filter \"Name='msedge.exe' OR Name='chrome.exe'\" | "
               f"Where-Object {{ $_.CommandLine -like '*{WINDOW_MARK}*' }}).Count;$n")
@@ -140,7 +140,7 @@ def stop_when_idle(app, server, grace: float = IDLE_GRACE, tick: float = 10.0, h
                 if has_window():
                     app.state.last_seen = now
                     continue
-                log("ui", "Cửa sổ đã đóng, tắt TMP-Studio")
+                log("ui", "Cửa sổ đã đóng, tắt TMP Studio Colab")
                 server.should_exit = True
 
     threading.Thread(target=run, daemon=True, name="ui-idle-stop").start()
@@ -198,10 +198,10 @@ def desktop_dir() -> Path:
 
 
 def create_shortcut(folder: Path | None = None) -> Path:
-    """Tạo biểu tượng TMP-Studio, mặc định trên màn hình nền."""
+    """Tạo biểu tượng TMP Studio Colab, mặc định trên màn hình nền."""
     py = ROOT / ".venv" / "Scripts" / "pythonw.exe"
     if not py.exists():
         py = Path(sys.executable)
-    out = Path(folder or desktop_dir()) / "TMP-Studio.lnk"
-    _write_lnk(out, py, "-m tmp_studio ui --app", ROOT, ROOT / "tmp_studio" / "web" / "static" / "icon.ico", "TMP-Studio")
+    out = Path(folder or desktop_dir()) / "TMP-Studio-Colab.lnk"
+    _write_lnk(out, py, "-m tmp_studio ui --app", ROOT, ROOT / "tmp_studio" / "web" / "static" / "icon.ico", "TMP Studio Colab")
     return out

@@ -1,6 +1,6 @@
-"""TMP-Studio — web UI chạy local (FastAPI).
+"""TMP Studio Colab — web UI chạy local (FastAPI).
 
-  python -m tmp_studio ui            -> http://127.0.0.1:8765
+  python -m tmp_studio ui            -> http://127.0.0.1:8766
 
 Một luồng nền xử lý hàng đợi tuần tự (GPU chỉ có một); model Whisper/VieNeu được giữ trong bộ nhớ giữa
 các video. Log/tiến độ của pipeline đi qua util.add_listener.
@@ -79,7 +79,7 @@ def is_local_origin(origin: str) -> bool:
 
 
 class _NoCacheStatic(StaticFiles):
-    """Trình duyệt luôn hỏi lại file giao diện -> cập nhật TMP-Studio là thấy ngay, không cần xóa cache."""
+    """Trình duyệt luôn hỏi lại file giao diện -> cập nhật TMP Studio Colab là thấy ngay, không cần xóa cache."""
 
     async def get_response(self, path, scope):
         r = await super().get_response(path, scope)
@@ -261,12 +261,12 @@ class Studio:
 def create_app(config_path: str | None = None) -> FastAPI:
     load_keys()
     st = Studio(config_path)
-    app = FastAPI(title="TMP-Studio", version=__version__)
+    app = FastAPI(title="TMP Studio Colab", version=__version__)
     app.state.studio = st
 
     @app.middleware("http")
     async def same_origin_only(request: Request, call_next):
-        """Trang web lạ đang mở trong trình duyệt không được ra lệnh cho TMP-Studio chạy trên máy (xóa video, ghi file...)."""
+        """Trang web lạ đang mở trong trình duyệt không được ra lệnh cho TMP Studio Colab chạy trên máy (xóa video, ghi file...)."""
         if getattr(app.state, "check_host", False):
             # trang lạ trỏ tên miền của nó về 127.0.0.1 thì Origin vẫn trùng Host: phải kiểm tra chính Host
             host = (request.headers.get("host") or "").rsplit(":", 1)[0].strip("[]")
@@ -368,7 +368,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
         bak = p.with_suffix(".yaml.bak")
         if p.exists() and not bak.exists():
             shutil.copy2(p, bak)          # giữ bản gốc (có chú thích) lần đầu ghi đè
-        p.write_text("# Ghi bởi TMP-Studio. Bản trước: config.yaml.bak\n"
+        p.write_text("# Ghi bởi TMP Studio Colab. Bản trước: config.yaml.bak\n"
                      + yaml.safe_dump(user, allow_unicode=True, sort_keys=False), encoding="utf-8")
         return {"ok": True}
 
@@ -449,7 +449,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
         bak = p.with_suffix(".yaml.bak")
         if p.exists() and not bak.exists():
             shutil.copy2(p, bak)
-        p.write_text("# Ghi bởi TMP-Studio. Bản trước: config.yaml.bak\n"
+        p.write_text("# Ghi bởi TMP Studio Colab. Bản trước: config.yaml.bak\n"
                      + yaml.safe_dump(user, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
     @app.post("/api/onboard/gemini")
@@ -623,7 +623,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
     def tts_preview(body: dict = Body(...)):
         engine = body.get("engine") or "vieneu"
         voice = (body.get("voice") or "").strip()
-        text = (body.get("text") or "Xin chào, đây là giọng đọc thử của TMP-Studio.").strip()[:300]
+        text = (body.get("text") or "Xin chào, đây là giọng đọc thử của TMP Studio Colab.").strip()[:300]
         d = st.work() / "_preview"
         d.mkdir(parents=True, exist_ok=True)
         if engine == "edge":
@@ -1298,7 +1298,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
 
     @app.post("/api/editor/heartbeat")
     def editor_heartbeat(body: dict = Body(default={})):
-        """Cửa sổ trình dựng còn mở. Gọi /api/ là đủ để TMP-Studio không tự tắt (xem middleware), job chỉ để chặn mở trùng."""
+        """Cửa sổ trình dựng còn mở. Gọi /api/ là đủ để TMP Studio Colab không tự tắt (xem middleware), job chỉ để chặn mở trùng."""
         jid = str(body.get("job") or "")
         if jid:
             if body.get("closing"):
@@ -1358,13 +1358,13 @@ def create_app(config_path: str | None = None) -> FastAPI:
             raise HTTPException(400, "Chỉ nhận video MP4, WebM, MOV hoặc MKV")
         p = st.job_dir(job) if job and not story else None
         if p is not None and not (p / "meta.json").exists():
-            raise HTTPException(404, "Không thấy video gốc của dự án này trong TMP-Studio")
+            raise HTTPException(404, "Không thấy video gốc của dự án này trong TMP Studio Colab")
         sstore = story_store() if story else None
         if sstore is not None:
             try:
                 s0 = sstore.get(story)
             except KeyError:
-                raise HTTPException(404, "Không thấy câu chuyện của dự án này trong TMP-Studio") from None
+                raise HTTPException(404, "Không thấy câu chuyện của dự án này trong TMP Studio Colab") from None
             name = f"kechuyen_{safe_name(s0.get('title') or story, 60).strip(' .')}_{story[1:6]}_dung{ext}"
         out_dir = Path(st.cfg().output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
