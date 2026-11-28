@@ -24,6 +24,11 @@ VOLUNTARY = "Việc ủng hộ hoàn toàn tự nguyện, không ảnh hưởng 
 
 # hiện một lần sau khi cập nhật (Trang chủ, js/onboard.js): mới nhất trước, viết cho người dùng, không phải cho lập trình viên
 CHANGES = [
+    {"version": "0.5.0", "date": "11/2026", "items": [
+        "Bản Colab: bước nhận dạng giọng nói chạy trên GPU Google Colab (mặc định T4) thay cho GPU trên máy — máy yếu vẫn dùng được large-v3.",
+        "Dịch, lồng tiếng, Studio, OCR, ghép video vẫn chạy local như bản gốc; muốn dùng nhận dạng local thì đổi asr.backend thành local trong cấu hình.",
+        "Cài đặt phần Colab một lần bằng tmp_studio/colab/Cai-dat-Colab.cmd (cần WSL2 + tài khoản Google).",
+    ]},
     {"version": "0.4.0", "date": "11/2026", "items": [
         "Đổi tên iContent thành TMP-Studio: tên phần mềm, lệnh chạy và thư mục dữ liệu đều dùng tên mới.",
         "Biểu tượng mới: nền đen, chữ vàng, hợp với giao diện của TMP-Studio.",
