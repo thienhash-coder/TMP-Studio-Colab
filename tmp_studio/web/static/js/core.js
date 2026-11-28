@@ -1,4 +1,4 @@
-/* TMP-Studio — nền tảng dùng chung: DOM, định dạng, API, toast, modal, âm thanh, dữ liệu.
+/* TMP Studio Colab — nền tảng dùng chung: DOM, định dạng, API, toast, modal, âm thanh, dữ liệu.
  * Vanilla JS, không framework, không CDN: chạy offline hoàn toàn. */
 
 // ===================================================================== hằng số
@@ -28,7 +28,7 @@ export const PLATFORMS = {
   toutiao: ['Toutiao', '#f85959'], youtube: ['YouTube', '#ff0033'], tiktok: ['TikTok', '#25f4ee'],
   local: ['File máy', '#8f877a'], web: ['Web', '#a78bfa'],
 };
-const PREVIEW_TEXT = 'Xin chào, đây là giọng đọc thử của TMP-Studio.';
+const PREVIEW_TEXT = 'Xin chào, đây là giọng đọc thử của TMP Studio Colab.';
 export const ATOMIC = new Set(['glossary', 'external', 'pronounce']);
 
 const ICONS = {
@@ -279,7 +279,7 @@ export async function api(method, path, body, opts = {}) {
   const init = { method, headers: {} };
   if (body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
   let res;
-  try { res = await fetch(path, init); } catch (e) { throw new Error('Không kết nối được TMP-Studio. Cửa sổ chạy Studio còn mở không?'); }
+  try { res = await fetch(path, init); } catch (e) { throw new Error('Không kết nối được TMP Studio Colab. Cửa sổ chạy Studio còn mở không?'); }
   if (!res.ok) {
     let msg = `Lỗi ${res.status} ${res.statusText}`;
     try {
@@ -573,7 +573,7 @@ export async function loadStatus() {
   const dot = $('#sys-dot'), link = $('#sys-link');
   const s = S.status;
   if (!dot) return;
-  if (!s) { dot.className = 'sys-dot bad'; link.title = 'Mất kết nối với TMP-Studio'; return; }
+  if (!s) { dot.className = 'sys-dot bad'; link.title = 'Mất kết nối với TMP Studio Colab'; return; }
   const ready = s.translator && s.translator.ready;
   const lvl = !s.ffmpeg ? 'bad' : !ready ? 'warn' : 'ok';
   dot.className = 'sys-dot ' + lvl;
@@ -619,7 +619,7 @@ export async function pollQueue() {
   pollAgain = false;
   pollTimer = setTimeout(pollQueue, delay);
 }
-/** Thông báo của Windows (góc màn hình) khi người dùng không nhìn cửa sổ TMP-Studio. Bấm vào thì mở đúng chỗ. */
+/** Thông báo của Windows (góc màn hình) khi người dùng không nhìn cửa sổ TMP Studio Colab. Bấm vào thì mở đúng chỗ. */
 export function desktopNotify(title, body, href) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   if (document.visibilityState === 'visible' && document.hasFocus()) return;

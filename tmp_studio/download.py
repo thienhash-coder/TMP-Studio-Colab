@@ -371,7 +371,7 @@ def _from_f2(url: str, plat: str, work: Path, cfg, force: bool = False) -> Path:
         raise RuntimeError(
             "Chưa cài f2 — công cụ tải Douyin không cần cookie. Cài bằng:\n"
             "  .venv\\Scripts\\python.exe -m pip install f2\n"
-            "(chạy trong thư mục repo TMP-Studio), rồi thử lại."
+            "(chạy trong thư mục repo TMP Studio Colab), rồi thử lại."
         )
     m = re.search(r"/video/(\d{8,})", url)
     vid = m.group(1) if m else short_hash(url)

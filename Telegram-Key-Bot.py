@@ -1,17 +1,17 @@
-# Bot Telegram tự động cấp key TMP-Studio.
+# Bot Telegram tự động cấp key TMP Studio Colab.
 #
 # Cách dùng (chi tiết trong tin nhắn hướng dẫn):
 #   1. Lấy token của bot @key_TMP_bot từ @BotFather (/mybots -> API Token),
-#      lưu vào file %LOCALAPPDATA%\TMP-Studio\telegram_bot_token.txt (một dòng).
-#   2. Chép file này và Chay-Bot.cmd vào thư mục gốc của repo TMP-Studio
+#      lưu vào file %LOCALAPPDATA%\TMP-Studio-Colab\telegram_bot_token.txt (một dòng).
+#   2. Chép file này và Chay-Bot.cmd vào thư mục gốc của repo TMP Studio Colab
 #      (chỗ có tmp_studio\, setup.ps1), rồi bấm đúp Chay-Bot.cmd.
 #   3. Bot chạy trên CHÍNH máy này (nơi giữ license_private.key), ký key bằng
-#      lệnh `tmp-studio.cmd keygen sign` có sẵn trong repo.
+#      lệnh `tmp-studio-colab-cli.cmd keygen sign` có sẵn trong repo.
 #
 # Chỉ dùng thư viện chuẩn của Python, không cần cài thêm gì.
 # Bot chỉ trả lời tin nhắn riêng (private chat), giới hạn 2 máy cho mỗi
 # tài khoản Telegram, xin lại key cho cùng một mã máy thì gửi lại key cũ.
-# Sổ cấp key lưu ở %LOCALAPPDATA%\TMP-Studio\bot_issued.json.
+# Sổ cấp key lưu ở %LOCALAPPDATA%\TMP-Studio-Colab\bot_issued.json.
 
 import html
 import json
@@ -58,7 +58,7 @@ ROOT = repo_root()
 
 def data_dir() -> Path:
     local = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
-    return Path(local) / "TMP-Studio"
+    return Path(local) / "TMP-Studio-Colab"
 
 
 DATA = data_dir()
@@ -82,7 +82,7 @@ TOKEN_RE = re.compile(r"^\d+:[A-Za-z0-9_-]{30,}$")
 
 
 def load_token() -> str:
-    token = os.environ.get("TMP_STUDIO_BOT_TOKEN", "").strip()
+    token = os.environ.get("TMP_STUDIO_COLAB_BOT_TOKEN", "").strip()
     if token:
         return token
     if TOKEN_FILE.is_file():
@@ -145,8 +145,8 @@ def send(token: str, chat_id: int, text: str) -> None:
 
 
 WELCOME = (
-    "Chào bạn, đây là bot cấp key TMP-Studio.\n\n"
-    "Để lấy key, bạn gửi mã máy của mình vào đây: mở TMP-Studio, màn hình "
+    "Chào bạn, đây là bot cấp key TMP Studio Colab.\n\n"
+    "Để lấy key, bạn gửi mã máy của mình vào đây: mở TMP Studio Colab, màn hình "
     "kích hoạt hiện <b>MÃ MÁY</b> (32 ký tự), bấm <b>Nhận key qua Telegram</b> "
     "là bot tự nhận mã máy, hoặc bạn tự gửi 32 ký tự đó vào khung chat này.\n\n"
     "Key có hạn 365 ngày, dùng cho đúng một máy đó. Mỗi tài khoản Telegram "
@@ -158,7 +158,7 @@ def key_message(key: str, *, again: bool = False) -> str:
     head = "Key của máy này đã cấp trước đây, gửi lại cho bạn:" if again else "Key của bạn đây:"
     return (
         f"{head}\n\n<code>{html.escape(key)}</code>\n\n"
-        "Cách dùng: mở TMP-Studio, dán key vào ô kích hoạt rồi bấm Kích hoạt. "
+        "Cách dùng: mở TMP Studio Colab, dán key vào ô kích hoạt rồi bấm Kích hoạt. "
         "Key có hạn 365 ngày, chỉ dùng được trên đúng máy đã xin key."
     )
 
@@ -179,7 +179,7 @@ def handle_issue(token: str, chat_id: int, user: dict, fingerprint: str) -> None
     if not FP_RE.match(fp):
         send(token, chat_id,
              "Mã máy không đúng dạng: phải là 32 ký tự gồm chữ số và chữ a-f. "
-             "Bạn mở TMP-Studio xem lại mã máy trên màn hình kích hoạt rồi gửi lại nhé.")
+             "Bạn mở TMP Studio Colab xem lại mã máy trên màn hình kích hoạt rồi gửi lại nhé.")
         return
     records = load_records()
     fps = records.setdefault("fps", {})

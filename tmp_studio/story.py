@@ -167,7 +167,7 @@ def _duration(v) -> float | None:
 
 
 def _music_path(v) -> str:
-    """Chỉ nhận nhạc nằm trong thư mục nhạc đã tải lên qua TMP-Studio: đường dẫn bất kỳ trên máy thì không đưa cho ffmpeg đọc."""
+    """Chỉ nhận nhạc nằm trong thư mục nhạc đã tải lên qua TMP Studio Colab: đường dẫn bất kỳ trên máy thì không đưa cho ffmpeg đọc."""
     path = _clean_text(v, 500)
     if not path:
         return ""
@@ -329,14 +329,14 @@ def _writer(cfg):
                                                "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/"}}).translate
         return OpenAICompatTranslator(g)
     raise RuntimeError("Cần kết nối AI để viết kịch bản (Cài đặt, mục Kết nối AI: Claude, Gemini, DeepSeek...). "
-                       "Hoặc tự dán kịch bản, TMP-Studio sẽ chia cảnh không cần AI.")
+                       "Hoặc tự dán kịch bản, TMP Studio Colab sẽ chia cảnh không cần AI.")
 
 
 def write_script(cfg, topic: str = "", script: str = "", seconds: int = 60, style: str = "") -> dict:
     """topic: AI viết mới từ ý tưởng. script: AI chia kịch bản có sẵn thành cảnh, giữ nguyên lời, chỉ thêm mô tả hình và nhân vật."""
     script = script.strip()
     if len(script) > 12000:
-        raise ValueError(f"Kịch bản dài {len(script):,} ký tự, AI chỉ chia được tối đa 12.000 ký tự một lần. Bỏ chọn nhờ AI để TMP-Studio tự chia "
+        raise ValueError(f"Kịch bản dài {len(script):,} ký tự, AI chỉ chia được tối đa 12.000 ký tự một lần. Bỏ chọn nhờ AI để TMP Studio Colab tự chia "
                          "cảnh, hoặc chia kịch bản thành nhiều câu chuyện.".replace(",", "."))
     w = _writer(cfg)
     n = max(3, min(60, round(len(script) / 170))) if script else max(3, min(40, round(seconds / 9)))

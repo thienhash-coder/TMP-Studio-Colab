@@ -1,5 +1,5 @@
 @echo off
-rem Mo TMP-Studio nhu mot phan mem rieng. Muon xem nhat ky tren dong lenh: tmp-studio.cmd ui
+rem Mo TMP Studio Colab nhu mot phan mem rieng. Muon xem nhat ky tren dong lenh: tmp-studio-colab-cli.cmd ui
 cd /d "%~dp0"
 set PYTHONIOENCODING=utf-8
 if exist ".venv\Scripts\pythonw.exe" (

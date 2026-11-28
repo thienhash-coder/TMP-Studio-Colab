@@ -1,8 +1,8 @@
-"""TMP-Studio CLI.
+"""TMP Studio Colab CLI.
 
-  python -m tmp_studio ui                                       mở TMP-Studio (web, http://127.0.0.1:8765)
+  python -m tmp_studio ui                                       mở TMP Studio Colab (web, http://127.0.0.1:8766)
   python -m tmp_studio ui --app                                 mở như phần mềm riêng, đóng cửa sổ là tự tắt
-  python -m tmp_studio shortcut                                 tạo biểu tượng TMP-Studio trên màn hình nền
+  python -m tmp_studio shortcut                                 tạo biểu tượng TMP Studio Colab trên màn hình nền
   python -m tmp_studio run <link|file|thư-mục-job> [...]      chạy toàn bộ pipeline
   python -m tmp_studio run -f links.txt                         nhiều link (mỗi dòng 1 link)
   python -m tmp_studio download <link> [...]                    chỉ tải
@@ -101,7 +101,7 @@ def cmd_doctor(_a) -> int:
         ok &= bool(good) or name.startswith("(tùy chọn)")
         print(f"  {'OK ' if good else '-- '} {name:34s} {info}")
 
-    print("TMP-Studio doctor")
+    print("TMP Studio Colab doctor")
     try:
         from .util import find_ffmpeg
         ff, _ = find_ffmpeg()
@@ -165,7 +165,7 @@ def _need_license() -> bool:
     if not lic.locked():
         return False
     st = lic.public_state()
-    log("bản quyền", f"{st['message']}\n  Mã máy: {st['machine']}\n  Nhận key: {st['telegram']}\n  Rồi chạy: tmp-studio.cmd license <key>")
+    log("bản quyền", f"{st['message']}\n  Mã máy: {st['machine']}\n  Nhận key: {st['telegram']}\n  Rồi chạy: tmp-studio-colab-cli.cmd license <key>")
     return True
 
 
@@ -228,11 +228,11 @@ def cmd_ui(a) -> int:
             appwin.open_window(url)
             return 0
         if appwin.port_taken(a.host, a.port):
-            raise RuntimeError(f"Cổng {a.port} đang bị một chương trình khác dùng nên TMP-Studio chưa mở được. Hãy đóng chương trình đó rồi mở lại.")
+            raise RuntimeError(f"Cổng {a.port} đang bị một chương trình khác dùng nên TMP Studio Colab chưa mở được. Hãy đóng chương trình đó rồi mở lại.")
         appwin.open_window(appwin.splash_url(url))      # mở ngay, không bắt người dùng nhìn màn hình trống chờ nạp thư viện
     from .about import cli_line
     from .web.server import create_app
-    log("ui", f"TMP-Studio: {url}   (Ctrl+C để thoát)")
+    log("ui", f"TMP Studio Colab: {url}   (Ctrl+C để thoát)")
     log("ui", cli_line())
     app = create_app(a.config)
     app.state.check_host = a.host in ("127.0.0.1", "localhost", "::1")
@@ -320,15 +320,15 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--lang", default="vi")
     v.set_defaults(fn=cmd_voices)
 
-    u = sub.add_parser("ui", help="mở TMP-Studio (giao diện web)")
+    u = sub.add_parser("ui", help="mở TMP Studio Colab (giao diện web)")
     u.add_argument("-c", "--config", default=_default_config())
     u.add_argument("--host", default="127.0.0.1")
-    u.add_argument("--port", type=int, default=8765)
+    u.add_argument("--port", type=int, default=8766)
     u.add_argument("--no-browser", action="store_true")
     u.add_argument("--app", action="store_true", help="mở như phần mềm riêng, đóng cửa sổ là tự tắt")
     u.set_defaults(fn=cmd_ui)
 
-    sc = sub.add_parser("shortcut", help="tạo biểu tượng TMP-Studio trên màn hình nền")
+    sc = sub.add_parser("shortcut", help="tạo biểu tượng TMP Studio Colab trên màn hình nền")
     sc.set_defaults(fn=cmd_shortcut)
 
     dr = sub.add_parser("doctor", help="kiểm tra môi trường")
@@ -338,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
     rl.add_argument("--no-exe", action="store_true", help="chỉ làm file zip, không làm file cài .exe (không cần Inno Setup)")
     rl.add_argument("--no-python", action="store_true", help="không kèm Python vào gói (máy người dùng tự có hoặc tự cài qua winget)")
     rl.add_argument("--out", help="thư mục ghi file zip (mặc định: dist)")
-    rl.add_argument("--pubkey", help="khoá công khai TMP-Studio của bot cấp key (mặc định: tmp_studio/license_pubkey.txt)")
+    rl.add_argument("--pubkey", help="khoá công khai TMP Studio Colab của bot cấp key (mặc định: tmp_studio/license_pubkey.txt)")
     rl.add_argument("--bot", default="", help="tên bot Telegram cấp key (mặc định key_TMP_bot)")
     rl.add_argument("--free", action="store_true", help="bản không khoá bản quyền")
     rl.set_defaults(fn=cmd_release)

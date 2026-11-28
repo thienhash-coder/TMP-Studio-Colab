@@ -1,6 +1,6 @@
 # TMP Studio Colab
 
-> Bản Colab của TMP-Studio: chức năng giống hệt bản gốc, chỉ khác **bước nhận dạng giọng nói chạy trên GPU Google Colab** (mặc định T4, model large-v3-turbo) thay cho GPU trên máy. Dịch, lồng tiếng, Studio, OCR, ghép video vẫn chạy local như cũ.
+> Bản Colab của TMP Studio Colab: chức năng giống hệt bản gốc, chỉ khác **bước nhận dạng giọng nói chạy trên GPU Google Colab** (mặc định T4, model large-v3-turbo) thay cho GPU trên máy. Dịch, lồng tiếng, Studio, OCR, ghép video vẫn chạy local như cũ.
 >
 > Cài đặt phần Colab một lần bằng `tmp_studio/colab/Cai-dat-Colab.cmd` (cần WSL2 + tài khoản Google, xem `tmp_studio/colab/Huong-dan-Colab.md`). Trong cấu hình, `asr.backend: colab` (mặc định) hoặc `local` để dùng faster-whisper trên máy, `asr.colab_gpu: T4 | L4 | A100`.
 
@@ -15,7 +15,7 @@ link ─► download ─► audio ─► separate ─► hardsub ─► asr ─�
 
 Mỗi bước lưu kết quả vào `workspace/<job>/`, nên chạy lại sẽ bỏ qua bước đã xong và chỉ làm lại phần thay đổi.
 
-**TMP-Studio miễn phí.** Thấy hữu ích thì [mời tác giả ly cà phê](#mời-tác-giả-cà-phê). Việc ủng hộ hoàn toàn tự nguyện, không ảnh hưởng đến quyền sử dụng.
+**TMP Studio Colab miễn phí.** Thấy hữu ích thì [mời tác giả ly cà phê](#mời-tác-giả-cà-phê). Việc ủng hộ hoàn toàn tự nguyện, không ảnh hưởng đến quyền sử dụng.
 
 ## Điểm nổi bật
 
@@ -27,7 +27,7 @@ Mỗi bước lưu kết quả vào `workspace/<job>/`, nên chạy lại sẽ b
 - **Làm sạch giọng tự thu:** lọc tiếng ù, giảm ồn, hạ nền ở khoảng nghỉ, cân âm lượng, giữ đúng nhịp với hình.
 - **Như một phần mềm riêng:** cửa sổ riêng có biểu tượng, không thanh địa chỉ, không cửa sổ dòng lệnh; đóng cửa sổ là tự tắt, còn video đang xử lý thì làm xong mới tắt.
 - **Ghép video:** nhiều video và ảnh thành một, khác khung hình vẫn ghép được, có chuyển cảnh, cắt đầu cuối từng đoạn.
-- **Trình dựng tự do kiểu CapCut:** nhiều track hình và tiếng, keyframe, chuyển cảnh, hiệu ứng, chỉnh màu, chữ chuyển động, giao diện tiếng Việt. Từ Studio bấm một nút là mở video đã xóa sub và lồng tiếng, phụ đề nằm trên track riêng sửa được; dựng xong gửi về TMP-Studio để kiểm định và đóng gói đăng. Dựa trên [FreeCut](https://github.com/walterlow/freecut) (giấy phép MIT).
+- **Trình dựng tự do kiểu CapCut:** nhiều track hình và tiếng, keyframe, chuyển cảnh, hiệu ứng, chỉnh màu, chữ chuyển động, giao diện tiếng Việt. Từ Studio bấm một nút là mở video đã xóa sub và lồng tiếng, phụ đề nằm trên track riêng sửa được; dựng xong gửi về TMP Studio Colab để kiểm định và đóng gói đăng. Dựa trên [FreeCut](https://github.com/walterlow/freecut) (giấy phép MIT).
 - **Sửa ảnh:** trình sửa ảnh đầy đủ (lớp, chữ, hiệu ứng, cắt, tẩy) nhúng sẵn, giao diện tiếng Việt, mở thẳng khung hình đã xóa sub, lưu làm ảnh bìa hoặc sticker. Dựa trên [miniPaint](https://github.com/viliusle/miniPaint) (giấy phép MIT).
 - **Lồng tiếng từng câu:** thu giọng của bạn bằng micro hoặc tải file âm thanh cho đúng câu đó, đọc thử bản đang sửa, dịch lại một câu.
 - **Studio như phần mềm dựng phim:**
@@ -51,13 +51,13 @@ Mỗi bước lưu kết quả vào `workspace/<job>/`, nên chạy lại sẽ b
 
 ## Cài đặt (Windows)
 
-Giải nén file zip, rồi bấm đúp file **`Cai dat TMP-Studio.cmd`**. Cần mạng Internet, lần đầu mất khoảng 5 đến 15 phút.
+Giải nén file zip, rồi bấm đúp file **`Cai dat TMP Studio Colab.cmd`**. Cần mạng Internet, lần đầu mất khoảng 5 đến 15 phút.
 
-Bộ cài tự tìm Python 3.11 đến 3.13 (chưa có thì cài Python 3.13 qua `winget`), môi trường cũ bị hỏng thì tự tạo lại, tạo `.venv`, cài thư viện, kiểm tra ffmpeg (chưa có thì cài qua `winget`), tạo `config.yaml`, chạy `doctor`, đặt biểu tượng **TMP-Studio** lên màn hình nền rồi mở phần mềm. Lỗi mạng giữa chừng thì chạy lại, phần đã tải không phải tải lại. Thư mục cài có dấu tiếng Việt hay dấu nháy đều được. Tạo lại biểu tượng bất cứ lúc nào bằng `.\tmp-studio.cmd shortcut`.
+Bộ cài tự tìm Python 3.11 đến 3.13 (chưa có thì cài Python 3.13 qua `winget`), môi trường cũ bị hỏng thì tự tạo lại, tạo `.venv`, cài thư viện, kiểm tra ffmpeg (chưa có thì cài qua `winget`), tạo `config.yaml`, chạy `doctor`, đặt biểu tượng **TMP Studio Colab** lên màn hình nền rồi mở phần mềm. Lỗi mạng giữa chừng thì chạy lại, phần đã tải không phải tải lại. Thư mục cài có dấu tiếng Việt hay dấu nháy đều được. Tạo lại biểu tượng bất cứ lúc nào bằng `.\tmp-studio-colab-cli.cmd shortcut`.
 
 Bộ cài dừng sớm, báo đúng một câu dễ hiểu, khi gặp lỗi hay gặp: bấm đúp ngay trong cửa sổ xem file zip (chưa giải nén), đặt trong Program Files (không ghi được), ổ còn dưới 4 GB, Windows 32-bit. Thư mục nằm trong OneDrive thì nhắc chuyển ra ngoài. Bản phát hành có `constraints.txt`: thư viện được cài đúng phiên bản đã chạy qua bộ test; không cài được thì tự thử lại với phiên bản mới nhất.
 
-**Cập nhật bản mới:** giải nén đè lên đúng thư mục cũ rồi bấm đúp `Cai dat TMP-Studio.cmd` lần nữa. Video, cấu hình, key, giọng đã thu được giữ nguyên. Lần mở đầu sau khi cập nhật, Trang chủ hiện **Có gì mới**.
+**Cập nhật bản mới:** giải nén đè lên đúng thư mục cũ rồi bấm đúp `Cai dat TMP Studio Colab.cmd` lần nữa. Video, cấu hình, key, giọng đã thu được giữ nguyên. Lần mở đầu sau khi cập nhật, Trang chủ hiện **Có gì mới**.
 
 Để dịch hay nhất, vào **Cài đặt → Kết nối AI**, chọn nhà cung cấp, dán API key, bấm **Dịch thử** (người mới thì làm ngay ở bước 1 của hướng dẫn lần đầu):
 
@@ -76,11 +76,11 @@ Lần đầu chạy, tool tải model nhận dạng (`large-v3-turbo` khoảng 1
 
 Tùy chọn **tách nhạc nền** để lồng tiếng sạch mà vẫn giữ BGM: `.\.venv\Scripts\pip install "audio-separator[gpu]"`. Gói này nặng vì kéo theo PyTorch. Nếu không cài, tool vẫn giữ tiếng gốc nhỏ và tự hạ nó xuống khi có lời lồng.
 
-## TMP-Studio (giao diện)
+## TMP Studio Colab (giao diện)
 
-Bấm đúp biểu tượng **TMP-Studio** hoặc file **`TMP-Studio.cmd`**: phần mềm mở thành cửa sổ riêng (dùng Edge hoặc Chrome có sẵn trên máy, hồ sơ riêng, không đụng tới trình duyệt của bạn). Đóng cửa sổ thì khoảng 3 phút sau phần mềm tự tắt; còn video đang xử lý, hoặc còn tab trình duyệt đang mở TMP-Studio, thì chưa tắt. Nhật ký nằm ở `workspace/studio.log`.
+Bấm đúp biểu tượng **TMP Studio Colab** hoặc file **`TMP-Studio-Colab.cmd`**: phần mềm mở thành cửa sổ riêng (dùng Edge hoặc Chrome có sẵn trên máy, hồ sơ riêng, không đụng tới trình duyệt của bạn). Đóng cửa sổ thì khoảng 3 phút sau phần mềm tự tắt; còn video đang xử lý, hoặc còn tab trình duyệt đang mở TMP Studio Colab, thì chưa tắt. Nhật ký nằm ở `workspace/studio.log`.
 
-Muốn xem nhật ký trên dòng lệnh, hoặc dùng trình duyệt thường: `.\tmp-studio.cmd ui` rồi mở http://127.0.0.1:8765.
+Muốn xem nhật ký trên dòng lệnh, hoặc dùng trình duyệt thường: `.\tmp-studio-colab-cli.cmd ui` rồi mở http://127.0.0.1:8766.
 
 | Trang | Làm gì |
 |---|---|
@@ -105,22 +105,22 @@ Cài đặt ở trang này được lưu vào `config.yaml` (bản cũ lưu ở 
 
 ## Trang chủ
 
-Mở TMP-Studio là vào **Trang chủ**:
+Mở TMP Studio Colab là vào **Trang chủ**:
 
 - **Bạn muốn làm gì:** 3 việc thường làm (dịch và lồng tiếng video, thumbnail, dựng tự do như CapCut). Bấm là vào thẳng.
 - **Đang chạy:** video đang dịch, đang dựng, kèm tiến độ.
 - **Gần đây:** video vừa làm ở một chỗ (video dịch, video ghép), lọc theo loại, bấm là mở lại.
-- **Máy đã sẵn sàng chưa:** FFmpeg, card đồ họa, mô hình AI trên máy, AI dịch, AI vẽ ảnh, giọng của tôi, trình dựng, ổ đĩa còn trống. Mục nào thiếu có nút sửa ngay. Trạng thái key vẽ ảnh lấy từ lần vẽ thật gần nhất: key Gemini gói miễn phí có key nhưng không vẽ được ảnh nào, TMP-Studio nói rõ điều đó thay vì báo "sẵn sàng".
+- **Máy đã sẵn sàng chưa:** FFmpeg, card đồ họa, mô hình AI trên máy, AI dịch, AI vẽ ảnh, giọng của tôi, trình dựng, ổ đĩa còn trống. Mục nào thiếu có nút sửa ngay. Trạng thái key vẽ ảnh lấy từ lần vẽ thật gần nhất: key Gemini gói miễn phí có key nhưng không vẽ được ảnh nào, TMP Studio Colab nói rõ điều đó thay vì báo "sẵn sàng".
 
-Video xong hay lỗi trong lúc bạn đang ở cửa sổ khác thì Windows hiện thông báo ở góc màn hình, bấm vào là mở đúng video (lần bấm đầu tiên trong TMP-Studio sẽ hỏi cho phép thông báo).
+Video xong hay lỗi trong lúc bạn đang ở cửa sổ khác thì Windows hiện thông báo ở góc màn hình, bấm vào là mở đúng video (lần bấm đầu tiên trong TMP Studio Colab sẽ hỏi cho phép thông báo).
 
-Có key Gemini mà AI dịch đang chọn (Claude, OpenAI...) chưa có key thì TMP-Studio tự dịch bằng Gemini, không phải dịch offline.
+Có key Gemini mà AI dịch đang chọn (Claude, OpenAI...) chưa có key thì TMP Studio Colab tự dịch bằng Gemini, không phải dịch offline.
 
 ### Hướng dẫn lần đầu
 
-Người mới mở TMP-Studio (chưa có video, câu chuyện nào) thì hướng dẫn 3 bước tự bật; ai cũng mở lại được bằng nút **Hướng dẫn 3 bước** ở Trang chủ hoặc `Ctrl+K`:
+Người mới mở TMP Studio Colab (chưa có video, câu chuyện nào) thì hướng dẫn 3 bước tự bật; ai cũng mở lại được bằng nút **Hướng dẫn 3 bước** ở Trang chủ hoặc `Ctrl+K`:
 
-1. **Kết nối AI miễn phí:** nút mở trang lấy key Gemini, chỉ cách bấm, một ô dán key. TMP-Studio dịch thử một câu bằng chính key đó; đúng thì mới lưu và từ đó dịch bằng Gemini (trừ khi đang dùng Claude, DeepSeek có key), sai thì không lưu gì và nói lý do.
+1. **Kết nối AI miễn phí:** nút mở trang lấy key Gemini, chỉ cách bấm, một ô dán key. TMP Studio Colab dịch thử một câu bằng chính key đó; đúng thì mới lưu và từ đó dịch bằng Gemini (trừ khi đang dùng Claude, DeepSeek có key), sai thì không lưu gì và nói lý do.
 2. **Chuẩn bị máy:** **Tải trước** mô hình AI còn thiếu (nhận giọng, giọng đọc VieNeu, nhận diện người nói) qua hàng đợi chung, có tiến độ, hủy được, để video đầu tiên chạy ngay. Thu **Giọng của tôi**. Cho biết có card NVIDIA không.
 3. **Làm video đầu tiên:** một việc duy nhất — dịch và lồng tiếng một video: dán link vào ô, bấm Bắt đầu.
 
@@ -132,7 +132,7 @@ Mọi thứ đã làm ở một chỗ: video dịch, video ghép. Lọc theo lo�
 
 - **Chọn nhiều** rồi xóa một lần. Mặc định giữ video, phụ đề, ảnh bìa đã xuất trong thư mục output; muốn giải phóng hết thì đánh dấu **Xóa luôn video đã xuất**. Mục đang chạy không xóa được.
 - **Dung lượng:** thanh màu cho biết ổ đĩa đang dùng cho video dịch, kể chuyện, quy trình, video đã xuất, mô hình AI.
-- **Dọn dẹp** chỉ xóa thứ TMP-Studio tự tạo lại được, không mất video nào:
+- **Dọn dẹp** chỉ xóa thứ TMP Studio Colab tự tạo lại được, không mất video nào:
   - bản xuất thêm còn sót trong thư mục làm việc (bản cũ quên xóa sau khi đã chép sang output; chỉ xóa khi output có bản cùng cỡ);
   - bản nền cho Trình dựng (mở lại sẽ tự dựng; dự án đã mở trong Trình dựng giữ bản riêng);
   - ảnh khung hình xem trước, giọng nghe thử, file dựng dở.
@@ -143,23 +143,24 @@ Mọi thứ đã làm ở một chỗ: video dịch, video ghép. Lọc theo lo�
 
 Bản phát hành cần kích hoạt; key miễn phí, do tác giả ký bằng khoá riêng giữ trên máy mình (không còn nằm trên VPS). Hạn 365 ngày, 2 máy cho mỗi tài khoản Telegram.
 
-- **Tác giả tạo cặp khoá mới (chỉ làm một lần, trên chính máy tác giả):** chạy `tmp-studio.cmd keygen generate`. Khoá RIÊNG chỉ lưu ở `%LOCALAPPDATA%\TMP-Studio\license_private.key` — ngoài repo, ngoài gói phát hành, không bao giờ commit lên git; mất file này là mất khả năng ký key mới. Khoá CÔNG KHAI ghi vào `tmp_studio/license_pubkey.txt` (được commit), `tmp_studio release` nhúng nó vào bản phát hành.
-- **Tác giả ký key cho một máy:** chạy `tmp-studio.cmd keygen sign --fingerprint <mã máy 32 ký tự hex> --customer <tên khách> --days 365`, chép key trả về gửi cho khách. Xem khoá công khai hiện tại: `tmp-studio.cmd keygen public`.
+- **Tác giả tạo cặp khoá mới (chỉ làm một lần, trên chính máy tác giả):** chạy `tmp-studio-colab-cli.cmd keygen generate`. Khoá RIÊNG chỉ lưu ở `%LOCALAPPDATA%\TMP-Studio-Colab\license_private.key` — ngoài repo, ngoài gói phát hành, không bao giờ commit lên git; mất file này là mất khả năng ký key mới. Khoá CÔNG KHAI ghi vào `tmp_studio/license_pubkey.txt` (được commit), `tmp_studio release` nhúng nó vào bản phát hành.
+- **Tác giả ký key cho một máy:** chạy `tmp-studio-colab-cli.cmd keygen sign --fingerprint <mã máy 32 ký tự hex> --customer <tên khách> --days 365`, chép key trả về gửi cho khách. Xem khoá công khai hiện tại: `tmp-studio-colab-cli.cmd keygen public`.
 - **CẢNH BÁO:** tạo cặp khoá mới làm khoá công khai trong bản phát hành đổi, nên mọi key cũ do cặp khoá trước cấp sẽ KHÔNG còn chạy nữa và phải cấp lại bằng khoá mới.
-- **Đổi tên từ iContent sang TMP-Studio (11/2026):** tên hiển thị, gói Python (`tmp_studio`), lệnh (`tmp-studio.cmd`, `python -m tmp_studio`) và thư mục dữ liệu (`%LOCALAPPDATA%\TMP-Studio`) đều đổi theo. Key kích hoạt cũ và kích hoạt cũ ở `%LOCALAPPDATA%\iContent` **KHÔNG** dùng được nữa: app mới kiểm `app: "TMP-Studio"` và đọc key ở thư mục dữ liệu mới, nên người dùng phải kích hoạt lại bằng key do tác giả ký mới cho mã máy của mình.
+- **Đổi tên từ iContent sang TMP-Studio (11/2026, bản gốc):** tên hiển thị, gói Python (`tmp_studio`), lệnh (`tmp-studio.cmd`, `python -m tmp_studio`) và thư mục dữ liệu (`%LOCALAPPDATA%\TMP-Studio`) đều đổi theo. Key kích hoạt cũ và kích hoạt cũ ở `%LOCALAPPDATA%\iContent` **KHÔNG** dùng được nữa.
+- **Tách thành TMP Studio Colab (11/2026):** fork từ TMP-Studio, mọi thứ đổi theo tên mới: app kiểm `app: "TMP-Studio-Colab"`, thư mục dữ liệu `%LOCALAPPDATA%\TMP-Studio-Colab`, cổng mặc định 8766, launcher `TMP-Studio-Colab.cmd` / `tmp-studio-colab-cli.cmd`. Key của bản TMP-Studio **KHÔNG** dùng được cho bản Colab: tác giả ký key mới cho mã máy của mình bằng `tmp-studio-colab-cli.cmd keygen sign` (khoá riêng giữ nguyên, chỉ khác tên app trong key).
 - **Khách:** lần mở đầu thấy màn **Kích hoạt** có **MÃ MÁY** (32 ký tự). Bấm **Nhận key qua Telegram** là mở bot với link `t.me/key_TMP_bot?start=tmp-studio_<mã máy>` (bot gửi key ngay), dán vào ô (dán cả tin nhắn của bot cũng được). Gia hạn: **Cài đặt › Bản quyền**; còn 14 ngày thì Trang chủ nhắc.
-- **Kiểm key** (`tmp_studio/license.py`, offline): key `<payload>.<chữ ký>` ký Ed25519 bằng khoá riêng của tác giả; app chỉ có khoá công khai. Phải đúng `app: "TMP-Studio"`, đúng mã máy, còn hạn. Mã máy = sha256(MachineGuid của Windows | id ngẫu nhiên của lần cài)[:32]. Key và id lần cài nằm ở `%LOCALAPPDATA%\TMP-Studio`, nên cập nhật bản mới, cài lại vào thư mục khác trên cùng máy không phải xin key lại; chép sang máy khác thì không chạy.
-- **Khoá ở máy chủ:** chưa kích hoạt thì mọi API chức năng trả 403 (chỉ còn `/api/license`, `/api/about`), kể cả từ Trình dựng; `tmp_studio run`, `tmp_studio download` cũng dừng và in mã máy. Hết hạn trong lúc đang mở thì lần bấm kế tiếp chuyển sang màn Gia hạn. Dòng lệnh: `.\tmp-studio.cmd license` xem mã máy, `.\tmp-studio.cmd license <key>` kích hoạt.
-- **Ai bị khoá:** chỉ bản đóng gói bằng `tmp_studio release` (gói có `tmp_studio/_build_info.py` nhúng khoá công khai, `ENFORCE = True`; sửa cấu hình, biến môi trường không tắt được). Chạy từ mã nguồn như máy tác giả thì không khoá. Thử khoá trên máy mình: đặt `TMP_STUDIO_LICENSE_ENFORCE=1` và `TMP_STUDIO_LICENSE_PUBKEY=<khoá công khai>`.
+- **Kiểm key** (`tmp_studio/license.py`, offline): key `<payload>.<chữ ký>` ký Ed25519 bằng khoá riêng của tác giả; app chỉ có khoá công khai. Phải đúng `app: "TMP-Studio-Colab"`, đúng mã máy, còn hạn. Mã máy = sha256(MachineGuid của Windows | id ngẫu nhiên của lần cài)[:32]. Key và id lần cài nằm ở `%LOCALAPPDATA%\TMP-Studio-Colab`, nên cập nhật bản mới, cài lại vào thư mục khác trên cùng máy không phải xin key lại; chép sang máy khác thì không chạy.
+- **Khoá ở máy chủ:** chưa kích hoạt thì mọi API chức năng trả 403 (chỉ còn `/api/license`, `/api/about`), kể cả từ Trình dựng; `tmp_studio run`, `tmp_studio download` cũng dừng và in mã máy. Hết hạn trong lúc đang mở thì lần bấm kế tiếp chuyển sang màn Gia hạn. Dòng lệnh: `.\tmp-studio-colab-cli.cmd license` xem mã máy, `.\tmp-studio-colab-cli.cmd license <key>` kích hoạt.
+- **Ai bị khoá:** chỉ bản đóng gói bằng `tmp_studio release` (gói có `tmp_studio/_build_info.py` nhúng khoá công khai, `ENFORCE = True`; sửa cấu hình, biến môi trường không tắt được). Chạy từ mã nguồn như máy tác giả thì không khoá. Thử khoá trên máy mình: đặt `TMP_STUDIO_COLAB_LICENSE_ENFORCE=1` và `TMP_STUDIO_COLAB_LICENSE_PUBKEY=<khoá công khai>`.
 
 ## Phát hành bản mới (cho tác giả)
 
 ```
-.\tmp-studio.cmd release            (bản khoá bản quyền, cần tmp_studio\license_pubkey.txt)
-.\tmp-studio.cmd release --free     (bản không khoá)
+.\tmp-studio-colab-cli.cmd release            (bản khoá bản quyền, cần tmp_studio\license_pubkey.txt)
+.\tmp-studio-colab-cli.cmd release --free     (bản không khoá)
 ```
 
-ra `dist\TMP-Studio-<phiên bản>.zip` (khoảng 95 MB) và file `.sha256`. Gói gồm mã nguồn, giao diện, Trình dựng đã build, bộ cài, `HUONG DAN.txt` cho người dùng, và `constraints.txt` (đúng phiên bản thư viện của máy đóng gói). Không bao giờ có `keys.json`, `config.yaml`, thư mục làm việc, output, giọng đã thu. Trước khi nén, lệnh dò lại toàn bộ: file nào chứa đúng một key đang có trên máy, hay mã của TMP-Studio có chuỗi giống API key, là dừng. File `.cmd`, `.ps1` luôn được ghi xuống dòng kiểu Windows. Nhớ tăng `__version__` trong `tmp_studio/__init__.py` và thêm dòng vào `CHANGES` trong `tmp_studio/about.py` (người dùng thấy ở **Có gì mới**).
+ra `dist\TMP-Studio-Colab-<phiên bản>.zip` (khoảng 95 MB) và file `.sha256`. Gói gồm mã nguồn, giao diện, Trình dựng đã build, bộ cài, `HUONG DAN.txt` cho người dùng, và `constraints.txt` (đúng phiên bản thư viện của máy đóng gói). Không bao giờ có `keys.json`, `config.yaml`, thư mục làm việc, output, giọng đã thu. Trước khi nén, lệnh dò lại toàn bộ: file nào chứa đúng một key đang có trên máy, hay mã của TMP Studio Colab có chuỗi giống API key, là dừng. File `.cmd`, `.ps1` luôn được ghi xuống dòng kiểu Windows. Nhớ tăng `__version__` trong `tmp_studio/__init__.py` và thêm dòng vào `CHANGES` trong `tmp_studio/about.py` (người dùng thấy ở **Có gì mới**).
 
 ## Thumbnail
 
@@ -176,7 +177,7 @@ Trang Sửa ảnh cũ (miniPaint) vẫn dùng để thiết kế lớp ảnh ph�
 
 ## Giọng của tôi
 
-Thu giọng của bạn để VieNeu lồng tiếng video bằng chính giọng đó: bấm nút micro cạnh ô chọn giọng trong Studio, nút **Thu giọng** ở Trang chủ, hoặc trong bước chuẩn bị máy của hướng dẫn lần đầu. Bấm **Thu âm** rồi đọc to đoạn gợi ý 10 đến 20 giây ở chỗ yên tĩnh, hoặc **Tải file ghi âm** (mp3, m4a, wav, cả video). TMP-Studio tự lấy 8 giây có tiếng nói rõ nhất, cắt ở chỗ lặng, chỉnh âm lượng, rồi báo nếu mẫu ngắn, ồn hoặc rè. Giọng đó hiện trong nhóm **Giọng của tôi** ở mọi ô chọn giọng VieNeu. Mẫu nằm trong `assets\voices` (không đưa lên git). Chỉ dùng giọng của chính mình, hoặc của người đã đồng ý.
+Thu giọng của bạn để VieNeu lồng tiếng video bằng chính giọng đó: bấm nút micro cạnh ô chọn giọng trong Studio, nút **Thu giọng** ở Trang chủ, hoặc trong bước chuẩn bị máy của hướng dẫn lần đầu. Bấm **Thu âm** rồi đọc to đoạn gợi ý 10 đến 20 giây ở chỗ yên tĩnh, hoặc **Tải file ghi âm** (mp3, m4a, wav, cả video). TMP Studio Colab tự lấy 8 giây có tiếng nói rõ nhất, cắt ở chỗ lặng, chỉnh âm lượng, rồi báo nếu mẫu ngắn, ồn hoặc rè. Giọng đó hiện trong nhóm **Giọng của tôi** ở mọi ô chọn giọng VieNeu. Mẫu nằm trong `assets\voices` (không đưa lên git). Chỉ dùng giọng của chính mình, hoặc của người đã đồng ý.
 
 Đo trên máy này: VieNeu đọc một đoạn hai câu tiếng Việt bằng giọng nhại trong 7 đến 14 giây (lần đầu với mỗi mẫu lâu hơn). Độ giống với mẫu đo bằng mô hình nhận diện người nói (1 là giống hệt): khoảng 0,85 với mẫu giọng nữ tiếng Việt, khoảng 0,7 với mẫu người thật nói tiếng Trung có nhạc nền; các giọng có sẵn của VieNeu chỉ được 0,02 đến 0,58 so với cùng mẫu. Nhận dạng lời lại bằng Whisper đúng khoảng 85% số từ, ngang các giọng có sẵn.
 
@@ -184,9 +185,9 @@ Thu giọng của bạn để VieNeu lồng tiếng video bằng chính giọng 
 
 Mở từ mục **Trình dựng** trên thanh bên, hoặc nút **Trình dựng** ở Studio để dựng tiếp một video đã làm. Trình dựng chạy ở cửa sổ riêng, ngay trên máy, không tải video lên đâu.
 
-1. **Lần đầu** trình dựng hỏi một thư mục để lưu dự án: tạo một thư mục mới (ví dụ `D:\TMP-Studio Editor`) rồi bấm Cho phép. Trình duyệt không cho chọn thư mục hệ thống hay `AppData`. Dự án và tư liệu nằm trong thư mục đó dưới dạng file thường. Đóng hẳn rồi mở lại, trình dựng có thể hỏi lại quyền: bấm **Kết nối lại**.
-2. **Video mở ra** đã xóa sub, đã cắt, đổi khung và lồng tiếng theo đúng những gì đã chỉnh trong Studio, vì TMP-Studio dựng một bản không ghi phụ đề (`editor_base.mp4`). Phụ đề tiếng Việt nằm trên một track riêng, đúng cỡ chữ và vị trí đã chọn. Phần hình và tiếng này đã được ghép sẵn, nên muốn sửa giọng lồng từng câu thì sửa bên Studio rồi mở lại và chọn tạo dự án mới.
-3. **Dựng xong** bấm **Xuất**, rồi **Gửi về TMP-Studio**. File nằm trong thư mục `output` với đuôi `_dung`, hiện ở Studio tab **Đăng**, phần **Bản từ trình dựng**, kiểm định được, và gói đăng bài tự kèm bản mới nhất (`video_da_dung`).
+1. **Lần đầu** trình dựng hỏi một thư mục để lưu dự án: tạo một thư mục mới (ví dụ `D:\TMP Studio Colab Editor`) rồi bấm Cho phép. Trình duyệt không cho chọn thư mục hệ thống hay `AppData`. Dự án và tư liệu nằm trong thư mục đó dưới dạng file thường. Đóng hẳn rồi mở lại, trình dựng có thể hỏi lại quyền: bấm **Kết nối lại**.
+2. **Video mở ra** đã xóa sub, đã cắt, đổi khung và lồng tiếng theo đúng những gì đã chỉnh trong Studio, vì TMP Studio Colab dựng một bản không ghi phụ đề (`editor_base.mp4`). Phụ đề tiếng Việt nằm trên một track riêng, đúng cỡ chữ và vị trí đã chọn. Phần hình và tiếng này đã được ghép sẵn, nên muốn sửa giọng lồng từng câu thì sửa bên Studio rồi mở lại và chọn tạo dự án mới.
+3. **Dựng xong** bấm **Xuất**, rồi **Gửi về TMP Studio Colab**. File nằm trong thư mục `output` với đuôi `_dung`, hiện ở Studio tab **Đăng**, phần **Bản từ trình dựng**, kiểm định được, và gói đăng bài tự kèm bản mới nhất (`video_da_dung`).
 
 Cần Edge hoặc Chrome đời mới và card đồ họa dùng được WebGPU; trang Trình dựng tự kiểm tra và báo trước nếu máy không đủ. Các tính năng AI có sẵn trong trình dựng (chép lời, giọng đọc, tạo nhạc) tải model riêng từ Hugging Face khi bấm dùng, không ảnh hưởng tới phần dựng. Phông chữ lấy từ Google Fonts khi có mạng, không có mạng thì dùng phông của máy.
 
@@ -195,17 +196,17 @@ Bản đã build của trình dựng nằm sẵn ở `tmp_studio/web/editor`, kh
 ## Dòng lệnh
 
 ```powershell
-.\tmp-studio.cmd run https://www.bilibili.com/video/BV1jcxX6CEyK
-.\tmp-studio.cmd run "7.43 复制打开抖音，看看【...】 https://v.douyin.com/xxxx/"   # dán nguyên đoạn chia sẻ
-.\tmp-studio.cmd run D:\clip.mp4 --style tiktok --aspect 9:16                    # file có sẵn
-.\tmp-studio.cmd run -f links.txt --encoder h264_nvenc                            # nhiều link, mỗi dòng 1 link
+.\tmp-studio-colab-cli.cmd run https://www.bilibili.com/video/BV1jcxX6CEyK
+.\tmp-studio-colab-cli.cmd run "7.43 复制打开抖音，看看【...】 https://v.douyin.com/xxxx/"   # dán nguyên đoạn chia sẻ
+.\tmp-studio-colab-cli.cmd run D:\clip.mp4 --style tiktok --aspect 9:16                    # file có sẵn
+.\tmp-studio-colab-cli.cmd run -f links.txt --encoder h264_nvenc                            # nhiều link, mỗi dòng 1 link
 ```
 
 | Tùy chọn | Ý nghĩa |
 |---|---|
 | `--style tiktok` | kiểu phụ đề: `classic`, `box`, `tiktok`, `karaoke` |
 | `--voice-mode per_line` | `auto` (mặc định): chọn nam/nữ theo giọng gốc. `per_line`: từng câu. `fixed`: một giọng. `clone`: bắt chước giọng gốc |
-| `--vieneu-voice "Thiện Minh"` | một giọng cố định. Danh sách: `.\tmp-studio.cmd voices` |
+| `--vieneu-voice "Thiện Minh"` | một giọng cố định. Danh sách: `.\tmp-studio-colab-cli.cmd voices` |
 | `--ref-audio mau.wav` | VieNeu clone giọng từ file mẫu 3–8 giây |
 | `--tts edge --voice vi-VN-NamMinhNeural` | dùng edge-tts (online; Microsoft giới hạn tần suất) |
 | `--no-dub` | chỉ làm phụ đề tiếng Việt, giữ tiếng gốc |
@@ -320,7 +321,7 @@ download:
 | [edge-tts](https://github.com/rany2/edge-tts) | TTS Microsoft miễn phí, có giọng vi-VN | engine phụ (khi test bị giới hạn tần suất sau vài trăm câu) |
 | [python-audio-separator](https://github.com/nomadkaraoke/python-audio-separator) | các model UVR (MDX/Roformer) | tách giọng gốc, giữ nhạc nền |
 
-Thay vì cài nguyên một bộ lớn như pyVideoTrans/VideoLingo (nặng, khó chỉnh theo quy trình riêng), TMP-Studio là một pipeline gọn. Mỗi bước là một module nhỏ trong `tmp_studio/`, nên dễ thay engine:
+Thay vì cài nguyên một bộ lớn như pyVideoTrans/VideoLingo (nặng, khó chỉnh theo quy trình riêng), TMP Studio Colab là một pipeline gọn. Mỗi bước là một module nhỏ trong `tmp_studio/`, nên dễ thay engine:
 - ASR: thêm FunASR / SenseVoice / Qwen3-ASR (tốt hơn Whisper với tiếng Trung).
 - TTS: thêm F5-TTS, CosyVoice hoặc GPT-SoVITS.
 - Tải: gọi thêm API Douyin self-host.
@@ -390,7 +391,7 @@ Cài như khách, trên máy này (đã có sẵn Python và ffmpeg):
 
 | Phép thử | Kết quả |
 |---|---|
-| Bấm `Cai dat TMP-Studio.cmd` trong thư mục mới `Công cụ làm phim's` | cài xong khoảng 8,5 phút khi phải tải hết, khoảng 3 phút khi pip đã có sẵn gói tải về |
+| Bấm `Cai dat TMP Studio Colab.cmd` trong thư mục mới `Công cụ làm phim's` | cài xong khoảng 8,5 phút khi phải tải hết, khoảng 3 phút khi pip đã có sẵn gói tải về |
 | Cài trên môi trường không có lệnh `py`, chỉ có `python` | chạy được |
 | Làm hỏng `.venv` (trỏ tới Python không tồn tại) rồi bấm cài lại | tự nhận ra, tạo lại, cài xong |
 | Một video thật 70 giây bằng đúng bản cài đó, dịch offline, khung 9:16 theo nhân vật | chạy trọn 192 giây, 53/53 câu có dịch và có giọng, điểm kiểm định 100/100 |
@@ -401,11 +402,11 @@ Trình dựng tự do, cùng video thử 139 giây, Edge 156:
 | Bước | Kết quả |
 |---|---|
 | Dựng bản không phụ đề cho trình dựng | 19 giây khi bản chính còn mới; 135 giây khi phải cập nhật cả bản chính |
-| Mở dự án từ Studio, thư mục làm việc thật có tên tiếng Việt trên ổ D | vào trình dựng sau 11 giây: 3 track (phụ đề, hình, tiếng), 89 câu phụ đề đúng dấu, đúng cỡ chữ và vị trí như TMP-Studio |
+| Mở dự án từ Studio, thư mục làm việc thật có tên tiếng Việt trên ổ D | vào trình dựng sau 11 giây: 3 track (phụ đề, hình, tiếng), 89 câu phụ đề đúng dấu, đúng cỡ chữ và vị trí như TMP Studio Colab |
 | Cắt clip, lưu, tải lại trang | phụ đề đi theo clip, mở lại vẫn đủ |
 | Xuất MP4 1080x1920 trong trình duyệt (H.264 bằng card đồ họa) | 17 đến 20 giây |
 | So bản xuất với bản nền | tiếng lệch 0 ms, tương quan 1,0000; hình đúng từng khung (giống nhất ở đúng thời điểm, không lệch 1 khung) |
-| Gửi về TMP-Studio | dưới 1 giây, đã tối ưu phát ngay khi tải, gửi lần sau không ghi đè lần trước, gói đăng bài kèm `video_da_dung.mp4` |
+| Gửi về TMP Studio Colab | dưới 1 giây, đã tối ưu phát ngay khi tải, gửi lần sau không ghi đè lần trước, gói đăng bài kèm `video_da_dung.mp4` |
 | Hủy giữa lúc dựng bản nền rồi bấm Thử lại | báo đã hủy, không để lại file dở, thử lại chạy tiếp được |
 | Build lại trình dựng từ mã gốc + bản vá | 71 giây, ra đúng bản đang dùng |
 
@@ -466,32 +467,32 @@ tmp_studio/
   render.py     ffmpeg: ghép dải đã xóa sub / làm mờ, lật, zoom, màu, đổi khung, burn ASS, watermark, logo, ducking, nhạc, loudnorm
   models.py     Segment, SRT, ASS (classic / box / tiktok / karaoke / pop)
   pipeline.py   điều phối + cache + options.json + nhận file sửa tay
-  web/          TMP-Studio: server.py (FastAPI, hàng đợi), content_api.py (Trang chủ, Thư viện, Giọng của tôi, Thumbnail, Ghép video) + static/ (giao diện: js/ theo module, không framework, chạy offline) + editor/ (FreeCut đã build)
+  web/          TMP Studio Colab: server.py (FastAPI, hàng đợi), content_api.py (Trang chủ, Thư viện, Giọng của tôi, Thumbnail, Ghép video) + static/ (giao diện: js/ theo module, không framework, chạy offline) + editor/ (FreeCut đã build)
   data/         model dò mặt YuNet (232 KB) và bảng Hán-Việt — không có trong repo, app tự tìm ở đây nếu có; thiếu vẫn chạy, chỉ tắt dò mặt và đổi tên kém hơn
   cli.py        lệnh ui / run / download / voices / doctor / shortcut / release / license
 ```
 
 ## Phần mềm bên thứ ba đi kèm
 
-- [miniPaint](https://github.com/viliusle/miniPaint) v4.14.3 của ViliusL, giấy phép MIT: trình sửa ảnh, nằm ở `tmp_studio/web/static/vendor/minipaint/` kèm giấy phép. Dùng nguyên bản dựng sẵn của tác giả, TMP-Studio chỉ thêm lớp giao diện tiếng Việt và màu sắc ở bên ngoài.
+- [miniPaint](https://github.com/viliusle/miniPaint) v4.14.3 của ViliusL, giấy phép MIT: trình sửa ảnh, nằm ở `tmp_studio/web/static/vendor/minipaint/` kèm giấy phép. Dùng nguyên bản dựng sẵn của tác giả, TMP Studio Colab chỉ thêm lớp giao diện tiếng Việt và màu sắc ở bên ngoài.
 - [FreeCut](https://github.com/walterlow/freecut) của walterlow, giấy phép MIT: trình dựng tự do, bản đã build nằm ở `tmp_studio/web/editor/`. Giấy phép của FreeCut và các thư viện nằm trong bản build ở `tmp_studio/web/editor/THIRD_PARTY_NOTICES.txt`, không có thư viện GPL hay AGPL.
 - [YuNet](https://huggingface.co/opencv/face_detection_yunet) của Shiqi Yu (qua OpenCV), giấy phép MIT: model dò khuôn mặt, app tự tìm ở `tmp_studio/data/` nếu có (không có trong repo); thiếu thì tắt dò mặt, các tính năng khác vẫn chạy.
 - Be Vietnam Pro, JetBrains Mono: phông chữ giấy phép SIL OFL.
-- [Unihan](https://www.unicode.org/charts/unihan.html) của Unicode, giấy phép Unicode License V3: pinyin trong bảng Hán-Việt (`tmp_studio/data/hanviet.tsv`, không có trong repo). Âm Hán-Việt trong file đó do TMP-Studio tự viết.
+- [Unihan](https://www.unicode.org/charts/unihan.html) của Unicode, giấy phép Unicode License V3: pinyin trong bảng Hán-Việt (`tmp_studio/data/hanviet.tsv`, không có trong repo). Âm Hán-Việt trong file đó do TMP Studio Colab tự viết.
 
 ### Vì sao không nhúng OpenMontage
 
-Đã đọc kỹ [OpenMontage](https://github.com/calesthio/OpenMontage) (hệ thống sản xuất video chạy bằng AI coding assistant) và học nhiều ý tưởng hay: khung theo khuôn mặt, kiểm định sau khi dựng, nhiều bản theo nền tảng, gói đăng bài. Nhưng TMP-Studio **tự viết lại các kỹ thuật này, không dùng dòng mã nào của dự án đó**, vì:
+Đã đọc kỹ [OpenMontage](https://github.com/calesthio/OpenMontage) (hệ thống sản xuất video chạy bằng AI coding assistant) và học nhiều ý tưởng hay: khung theo khuôn mặt, kiểm định sau khi dựng, nhiều bản theo nền tảng, gói đăng bài. Nhưng TMP Studio Colab **tự viết lại các kỹ thuật này, không dùng dòng mã nào của dự án đó**, vì:
 
-- OpenMontage dùng giấy phép **AGPL-3.0**: nhúng mã vào rồi phát cho người dùng thì toàn bộ TMP-Studio phải theo AGPL và công khai mã nguồn. Đây là quyết định của tác giả TMP-Studio, không nên xảy ra ngầm.
-- Nó không có phần điều phối bằng code: cần một AI coding assistant (Claude Code, Cursor...) cầm lái, người dùng TMP-Studio không có.
+- OpenMontage dùng giấy phép **AGPL-3.0**: nhúng mã vào rồi phát cho người dùng thì toàn bộ TMP Studio Colab phải theo AGPL và công khai mã nguồn. Đây là quyết định của tác giả TMP Studio Colab, không nên xảy ra ngầm.
+- Nó không có phần điều phối bằng code: cần một AI coding assistant (Claude Code, Cursor...) cầm lái, người dùng TMP Studio Colab không có.
 - Phần dựng hình dùng Remotion (Node, dùng thương mại miễn phí chỉ cho cá nhân và công ty tới 3 người) và phần tạo video AI cần key trả phí.
 
-Nếu dùng riêng cho mình thì vẫn có thể clone OpenMontage và mở trong Claude Code để làm video giải thích, hoạt hình: đó là việc TMP-Studio không làm, và hai bên không ảnh hưởng nhau.
+Nếu dùng riêng cho mình thì vẫn có thể clone OpenMontage và mở trong Claude Code để làm video giải thích, hoạt hình: đó là việc TMP Studio Colab không làm, và hai bên không ảnh hưởng nhau.
 
 ## Mời tác giả cà phê
 
-TMP-Studio được làm ra với tinh thần chia sẻ, mong góp một phần nhỏ giúp những người làm nội dung bớt vất vả hơn mỗi ngày. Nếu TMP-Studio đã giúp ích cho công việc của bạn, bạn có thể mời tác giả một ly cà phê.
+TMP Studio Colab được làm ra với tinh thần chia sẻ, mong góp một phần nhỏ giúp những người làm nội dung bớt vất vả hơn mỗi ngày. Nếu TMP Studio Colab đã giúp ích cho công việc của bạn, bạn có thể mời tác giả một ly cà phê.
 
 | | |
 |---|---|

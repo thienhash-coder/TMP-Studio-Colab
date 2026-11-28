@@ -1,8 +1,8 @@
-﻿# Màn hình chờ cài đặt TMP-Studio (thay cửa sổ dòng lệnh đen).
+﻿# Màn hình chờ cài đặt TMP Studio Colab (thay cửa sổ dòng lệnh đen).
 # Chạy setup.ps1 ẩn ở dưới, hiện bước đang làm + nhật ký + thanh tiến độ,
 # theo đúng kiểu màn hình chờ lúc mở app (tmp_studio/web/static/splash.html).
-# Dùng bởi: bộ cài .exe ([Run] trong installer/TMP-Studio.iss)
-# và "Cai dat TMP-Studio.cmd" (bản zip).
+# Dùng bởi: bộ cài .exe ([Run] trong installer/TMP-Studio-Colab.iss)
+# và "Cai dat TMP Studio Colab.cmd" (bản zip).
 # Cần Windows PowerShell 5.1 trở lên (có sẵn trên Windows 10/11).
 # Lưu ý: file này phải lưu dạng UTF-8 có BOM thì chữ tiếng Việt mới hiện đúng.
 
@@ -13,9 +13,9 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $setupPs1 = Join-Path $root "setup.ps1"
 $iconPng = Join-Path $root "tmp_studio\web\static\icon.png"
-$appCmd = Join-Path $root "TMP-Studio.cmd"
-$logFile = Join-Path $env:TEMP "TMP-Studio-setup.log"
-$wrapFile = Join-Path $env:TEMP "TMP-Studio-setup-run.ps1"
+$appCmd = Join-Path $root "TMP-Studio-Colab.cmd"
+$logFile = Join-Path $env:TEMP "TMP-Studio-Colab-setup.log"
+$wrapFile = Join-Path $env:TEMP "TMP-Studio-Colab-setup-run.ps1"
 
 function Quote($s) { return "'" + ($s -replace "'", "''") + "'" }
 
@@ -32,7 +32,7 @@ $green = [System.Drawing.Color]::FromArgb(120, 220, 130)
 $panelBg = [System.Drawing.Color]::FromArgb(20, 18, 16)
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Cài đặt TMP-Studio"
+$form.Text = "Cài đặt TMP Studio Colab"
 $form.Size = New-Object System.Drawing.Size(540, 480)
 $form.StartPosition = "CenterScreen"
 $form.FormBorderStyle = "FixedDialog"
@@ -50,7 +50,7 @@ try { $pic.Image = [System.Drawing.Image]::FromFile($iconPng) } catch {}
 $form.Controls.Add($pic)
 
 $title = New-Object System.Windows.Forms.Label
-$title.Text = "TMP-Studio"
+$title.Text = "TMP Studio Colab"
 $title.Font = New-Object System.Drawing.Font("Segoe UI", 18, [System.Drawing.FontStyle]::Bold)
 $title.ForeColor = $fgBright
 $title.Size = New-Object System.Drawing.Size(500, 32)
@@ -92,7 +92,7 @@ $logBox.Location = New-Object System.Drawing.Point(20, 200)
 $form.Controls.Add($logBox)
 
 $btnOpen = New-Object System.Windows.Forms.Button
-$btnOpen.Text = "Mở TMP-Studio"
+$btnOpen.Text = "Mở TMP Studio Colab"
 $btnOpen.Size = New-Object System.Drawing.Size(130, 30)
 $btnOpen.Location = New-Object System.Drawing.Point(130, 385)
 $btnOpen.Enabled = $false
@@ -166,7 +166,7 @@ $timer.Add_Tick({
         $script:finished = $true
         if ($script:proc.ExitCode -eq 0) {
             $bar.Value = 100
-            $status.Text = "Cài đặt xong! Đang mở TMP-Studio..."
+            $status.Text = "Cài đặt xong! Đang mở TMP Studio Colab..."
             $status.ForeColor = $green
             $btnOpen.Enabled = $true
             Open-App
@@ -202,7 +202,7 @@ if (-not (Test-Path -LiteralPath $setupPs1)) {
         try { Remove-Item -LiteralPath $logFile -Force } catch {}
     }
     $wrap = "$ErrorActionPreference = 'Continue'`r`n"
-    $wrap += "`$env:TMP_STUDIO_INSTALLER = '1'`r`n"
+    $wrap += "`$env:TMP_STUDIO_COLAB_INSTALLER = '1'`r`n"
     $wrap += "Start-Transcript -Path " + (Quote $logFile) + " -Force | Out-Null`r`n"
     $flags = " -NoLaunch"
     if ($NoShortcut) { $flags += " -NoShortcut" }

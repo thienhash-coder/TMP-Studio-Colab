@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>TMP-Studio</title>
+<title>TMP Studio Colab</title>
 <link rel="icon" type="image/png" href="icon.png">
 <style>
   html, body { height: 100%; margin: 0; background: #0b0a09; color: #bab2a6; font: 13px/1.5 "Segoe UI", system-ui, sans-serif; overflow: hidden; }
@@ -21,13 +21,13 @@
 <body>
 <main>
   <img src="icon.png" alt="">
-  <h1>TMP-Studio</h1>
+  <h1>TMP Studio Colab</h1>
   <div class="bar" id="bar"><i></i></div>
   <p id="msg">Đang khởi động</p>
 </main>
 <script>
   // tải một ảnh từ máy chủ để biết máy chủ đã chạy: cách này không vướng quy tắc chặn của trình duyệt giữa file và http
-  const to = new URLSearchParams(location.search).get('to') || 'http://127.0.0.1:8765';
+  const to = new URLSearchParams(location.search).get('to') || 'http://127.0.0.1:8766';
   const started = Date.now();
   function probe() {
     const im = new Image();

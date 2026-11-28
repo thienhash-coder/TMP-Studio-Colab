@@ -1,15 +1,15 @@
-"""Bản quyền TMP-Studio: key do bot Telegram @key_TMP_bot (dự án iKey_bot) cấp, ký Ed25519, gắn với mã máy. Kiểm hoàn toàn offline.
+"""Bản quyền TMP Studio Colab: key do bot Telegram @key_TMP_bot (dự án iKey_bot) cấp, ký Ed25519, gắn với mã máy. Kiểm hoàn toàn offline.
 
-Key là `<payload>.<chữ ký>` (base64url). Payload là JSON kiểu iTube mà bot ký cho TMP-Studio:
-    {"app": "TMP-Studio", "license_id", "customer", "issued", "features", "fingerprint", "expires"}
+Key là `<payload>.<chữ ký>` (base64url). Payload là JSON kiểu iTube mà bot ký cho TMP Studio Colab:
+    {"app": "TMP-Studio-Colab", "license_id", "customer", "issued", "features", "fingerprint", "expires"}
 chữ ký Ed25519 trên đúng các byte của payload. Máy người dùng chỉ có khoá CÔNG KHAI: kiểm được key, không tự tạo được key.
 
 Ai khoá: bản phát hành (`tmp_studio release`) sinh tmp_studio/_build_info.py nhúng khoá công khai và ENFORCE=True, nên sửa config hay
-biến môi trường không tắt được. Chạy từ mã nguồn (máy tác giả) thì không khoá, trừ khi đặt TMP_STUDIO_LICENSE_ENFORCE=1 và
-TMP_STUDIO_LICENSE_PUBKEY (để thử).
+biến môi trường không tắt được. Chạy từ mã nguồn (máy tác giả) thì không khoá, trừ khi đặt TMP_STUDIO_COLAB_LICENSE_ENFORCE=1 và
+TMP_STUDIO_COLAB_LICENSE_PUBKEY (để thử).
 
 Mã máy = sha256(MachineGuid của Windows | id ngẫu nhiên của lần cài)[:32]: đúng 32 ký tự 0-9a-f, dạng duy nhất bot nhận ra. Id lần cài và
-key nằm ở %LOCALAPPDATA%\\TMP-Studio, ngoài thư mục cài: giải nén bản mới, cài lại vào thư mục khác trên cùng máy vẫn còn kích hoạt;
+key nằm ở %LOCALAPPDATA%\\TMP Studio Colab, ngoài thư mục cài: giải nén bản mới, cài lại vào thư mục khác trên cùng máy vẫn còn kích hoạt;
 chép sang máy khác thì mã máy khác, key không chạy.
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ from typing import Any
 
 from . import _ed25519 as ed
 
-APP = "TMP-Studio"
+APP = "TMP-Studio-Colab"
 PRODUCT = "tmp-studio"                 # mã sản phẩm trong bot: link t.me/<bot>?start=tmp-studio_<mã máy>
 DEFAULT_BOT = "key_TMP_bot"
 TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{40,}\.[A-Za-z0-9_-]{40,}")      # giống bot: dán cả tin nhắn có key cũng nhận
@@ -55,13 +55,13 @@ def enforced() -> bool:
     info = _build_info()
     if info is not None and hasattr(info, "ENFORCE"):
         return bool(info.ENFORCE)
-    return os.environ.get("TMP_STUDIO_LICENSE_ENFORCE", "").strip().lower() in ("1", "true", "yes", "on")
+    return os.environ.get("TMP_STUDIO_COLAB_LICENSE_ENFORCE", "").strip().lower() in ("1", "true", "yes", "on")
 
 
 def public_key() -> bytes | None:
     info = _build_info()
     raw = getattr(info, "PUBLIC_KEY", "") if info is not None else ""
-    raw = raw or os.environ.get("TMP_STUDIO_LICENSE_PUBKEY", "").strip()
+    raw = raw or os.environ.get("TMP_STUDIO_COLAB_LICENSE_PUBKEY", "").strip()
     try:
         key = _b64d(raw) if raw else b""
     except (ValueError, TypeError):
@@ -71,16 +71,16 @@ def public_key() -> bytes | None:
 
 def bot_name() -> str:
     info = _build_info()
-    return (getattr(info, "TELEGRAM", "") if info is not None else "") or os.environ.get("TMP_STUDIO_LICENSE_BOT", "") or DEFAULT_BOT
+    return (getattr(info, "TELEGRAM", "") if info is not None else "") or os.environ.get("TMP_STUDIO_COLAB_LICENSE_BOT", "") or DEFAULT_BOT
 
 
 def data_dir() -> Path:
     """Nơi giữ key và id lần cài, ngoài thư mục cài đặt."""
-    custom = os.environ.get("TMP_STUDIO_LICENSE_DIR")
+    custom = os.environ.get("TMP_STUDIO_COLAB_LICENSE_DIR")
     if custom:
         return Path(custom)
     base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".config")
-    return Path(base) / "TMP-Studio"
+    return Path(base) / "TMP-Studio-Colab"
 
 
 # ---------------------------------------------------------------- mã máy
@@ -136,7 +136,7 @@ def verify_token(token: str) -> tuple[bool, dict[str, Any] | None, str]:
     """-> (đúng chữ ký và đúng phần mềm, claims, lý do nếu sai). Chưa xét máy, hạn."""
     pub = public_key()
     if not pub:
-        return False, None, "Bản TMP-Studio này chưa gắn khoá bản quyền của tác giả. Hãy tải bản cài mới."
+        return False, None, "Bản TMP Studio Colab này chưa gắn khoá bản quyền của tác giả. Hãy tải bản cài mới."
     token = extract_token(token)
     if token.count(".") != 1:
         return False, None, "Key sai định dạng. Hãy chép nguyên dòng key bot gửi (rất dài, có một dấu chấm ở giữa)."
@@ -154,7 +154,7 @@ def verify_token(token: str) -> tuple[bool, dict[str, Any] | None, str]:
     except ValueError:
         return False, None, "Nội dung key không hợp lệ."
     if claims.get("app") not in (None, APP):
-        return False, None, f"Đây là key của {claims.get('app')}, không phải TMP-Studio."
+        return False, None, f"Đây là key của {claims.get('app')}, không phải TMP Studio Colab."
     return True, claims, ""
 
 
@@ -182,7 +182,7 @@ def _license_file() -> Path:
 
 
 def _load_token() -> str:
-    env = os.environ.get("TMP_STUDIO_LICENSE_KEY", "").strip()
+    env = os.environ.get("TMP_STUDIO_COLAB_LICENSE_KEY", "").strip()
     if env:
         return env
     try:
@@ -194,7 +194,7 @@ def _load_token() -> str:
 def _evaluate(token: str) -> dict[str, Any]:
     fp = machine_fingerprint()
     if not token:
-        return {"licensed": False, "reason": "no_license", "claims": None, "message": "Máy này chưa kích hoạt TMP-Studio."}
+        return {"licensed": False, "reason": "no_license", "claims": None, "message": "Máy này chưa kích hoạt TMP Studio Colab."}
     ok, claims, err = verify_token(token)
     if not ok:
         return {"licensed": False, "reason": "invalid", "claims": None, "message": err}
@@ -248,7 +248,7 @@ def install_token(text: str) -> tuple[bool, str]:
     tmp.write_text(json.dumps({"token": extract_token(text), "installed": _now().isoformat(timespec="seconds")}), encoding="utf-8")
     os.replace(tmp, f)
     state(refresh=True)
-    return True, "Đã kích hoạt TMP-Studio."
+    return True, "Đã kích hoạt TMP Studio Colab."
 
 
 def telegram_link(fp: str | None = None) -> str:

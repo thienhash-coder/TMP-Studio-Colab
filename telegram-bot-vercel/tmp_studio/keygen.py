@@ -6,9 +6,9 @@ Từ nay tác giả tự giữ khoá riêng:
 
   1. Chạy trên CHÍNH máy của tác giả (không chạy trên máy khác, không chạy
      trên cloud), lệnh này sinh một cặp khoá Ed25519 mới:
-         tmp-studio.cmd keygen generate
+         tmp-studio-colab-cli.cmd keygen generate
      - Khoá RIÊNG (seed 32 byte, base64url 43 ký tự) chỉ lưu ở
-       ``%LOCALAPPDATA%\\TMP-Studio\\license_private.key`` — ngoài thư mục
+       ``%LOCALAPPDATA%\\TMP Studio Colab\\license_private.key`` — ngoài thư mục
        repo, ngoài gói phát hành, không bao giờ commit lên git.
        Mất file này là mất khả năng ký key mới cho cặp khoá đó: sao lưu
        nó vào chỗ an toàn (USB / trình quản lý mật khẩu), chỉ mình bạn giữ.
@@ -16,10 +16,10 @@ Từ nay tác giả tự giữ khoá riêng:
        file này được commit, và `tmp_studio release` sẽ nhúng nó vào bản
        phát hành để app kiểm key.
   2. Ký key cho một máy bằng khoá riêng đó, cũng trên máy của tác giả:
-         tmp-studio.cmd keygen sign --fingerprint <mã máy 32 ký tự hex> --customer <tên khách> --days 365
+         tmp-studio-colab-cli.cmd keygen sign --fingerprint <mã máy 32 ký tự hex> --customer <tên khách> --days 365
      Key trả về có đúng định dạng mà `tmp_studio/license.py` kiểm:
      ``<payload>.<chữ ký>``, payload là JSON
-     {"app": "TMP-Studio", "license_id", "customer", "issued",
+     {"app": "TMP-Studio-Colab", "license_id", "customer", "issued",
       "features": ["full"], "fingerprint": ..., "expires": ...}.
 
 CẢNH BÁO: tạo cặp khoá mới làm khoá công khai trong bản phát hành đổi,
@@ -90,12 +90,12 @@ def _write_private(path: Path, seed: bytes) -> None:
     if path == root or root in path.parents:
         raise RuntimeError(
             f"Không ghi khoá riêng vào trong repo ({path}). "
-            "Khoá riêng phải nằm ngoài repo, ví dụ %LOCALAPPDATA%\\TMP-Studio\\license_private.key, "
+            "Khoá riêng phải nằm ngoài repo, ví dụ %LOCALAPPDATA%\\TMP Studio Colab\\license_private.key, "
             "để nó không bao giờ lọt lên git hay vào gói phát hành.")
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".part")
     tmp.write_text(
-        "# KHOÁ RIÊNG ký bản quyền TMP-Studio — CHỈ MÌNH BẠN GIỮ, KHÔNG BAO GIỜ GỬI CHO AI, KHÔNG COMMIT LÊN GIT.\n"
+        "# KHOÁ RIÊNG ký bản quyền TMP Studio Colab — CHỈ MÌNH BẠN GIỮ, KHÔNG BAO GIỜ GỬI CHO AI, KHÔNG COMMIT LÊN GIT.\n"
         "# Mất file này là mất khả năng ký key mới cho cặp khoá này. Sao lưu vào chỗ an toàn.\n"
         + _b64e(seed) + "\n",
         encoding="utf-8")
@@ -110,10 +110,10 @@ def _write_pubkey(path: Path, pub_b64: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".part")
     tmp.write_text(
-        "# Dán vào dòng dưới cùng khoá CÔNG KHAI TMP-Studio mà lệnh keygen sinh ra trên máy tác giả:\n"
-        "#     tmp-studio.cmd keygen generate\n"
+        "# Dán vào dòng dưới cùng khoá CÔNG KHAI TMP Studio Colab mà lệnh keygen sinh ra trên máy tác giả:\n"
+        "#     tmp-studio-colab-cli.cmd keygen generate\n"
         "# Một dòng 43 ký tự. Khoá công khai đưa lên git được. Không bao giờ dán khoá bí mật vào đây.\n"
-        "# Có dòng khoá thì `tmp-studio.cmd release` ra bản khoá bản quyền; chưa có thì lệnh đó từ chối (trừ khi thêm --free).\n"
+        "# Có dòng khoá thì `tmp-studio-colab-cli.cmd release` ra bản khoá bản quyền; chưa có thì lệnh đó từ chối (trừ khi thêm --free).\n"
         "# LƯU Ý: tạo cặp khoá mới làm mọi key cũ do cặp khoá trước cấp hết hiệu lực, phải cấp lại.\n"
         + pub_b64 + "\n",
         encoding="utf-8")
@@ -146,7 +146,7 @@ def build_token(seed: bytes, fingerprint: str, customer: str, days: int = 365,
     """Ký một key kích hoạt cho đúng một mã máy, đúng định dạng license.py kiểm."""
     fingerprint = fingerprint.strip().lower()
     if not FP_RE.match(fingerprint):
-        raise RuntimeError("Mã máy phải đúng 32 ký tự hex (0-9a-f), lấy bằng: tmp-studio.cmd license")
+        raise RuntimeError("Mã máy phải đúng 32 ký tự hex (0-9a-f), lấy bằng: tmp-studio-colab-cli.cmd license")
     if not customer.strip():
         raise RuntimeError("Thiếu tên khách (--customer).")
     now = datetime.now(timezone.utc)
@@ -158,7 +158,7 @@ def build_token(seed: bytes, fingerprint: str, customer: str, days: int = 365,
     else:
         exp = None
     claims = {
-        "app": "TMP-Studio",
+        "app": "TMP-Studio-Colab",
         "license_id": license_id or uuid.uuid4().hex[:12],
         "customer": customer.strip(),
         "issued": now.isoformat(timespec="seconds"),
@@ -206,7 +206,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     g = sub.add_parser("generate", help="tạo cặp khoá Ed25519 mới, khoá riêng giữ trên máy này")
-    g.add_argument("--private-out", help="chỗ lưu khoá riêng (mặc định: %%LOCALAPPDATA%%\\TMP-Studio\\license_private.key)")
+    g.add_argument("--private-out", help="chỗ lưu khoá riêng (mặc định: %%LOCALAPPDATA%%\\TMP Studio Colab\\license_private.key)")
     g.add_argument("--pubkey-out", help="chỗ ghi khoá công khai (mặc định: tmp_studio/license_pubkey.txt)")
     g.add_argument("--force", action="store_true", help="ghi đè khoá riêng đã có (làm key cũ hết hiệu lực)")
     g.set_defaults(fn=cmd_generate)
