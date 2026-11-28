@@ -256,7 +256,10 @@ def run_job(src: str, cfg, from_stage: str | None = None, overrides: dict | None
         stage("asr")
         redo_words = from_stage in ("download", "audio", "separate", "asr") or not words_path.exists()
         if redo_words:
-            from .asr import transcribe_words
+            if cfg.asr.get("backend", "colab") == "colab":
+                from .asr_colab import transcribe_words_colab as transcribe_words
+            else:
+                from .asr import transcribe_words
             ffmpeg(["-i", (sep[0] if sep else audio).name, "-ac", "1", "-ar", "16000", "asr.wav"], cwd=job)
             log("asr", "Nhận dạng giọng nói ...")
             words = transcribe_words(job / "asr.wav", cfg.asr)
