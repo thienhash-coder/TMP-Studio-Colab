@@ -26,7 +26,7 @@ wsl -l -v | findstr /I "Ubuntu" >nul 2>&1
 if %errorlevel% neq 0 (
   echo Chua co Ubuntu trong WSL. Dang cai WSL2 + Ubuntu...
   echo (Tai khoang vai tram MB, xong may se can khoi dong lai.)
-  wsl --install -d Ubuntu
+  wsl --install -d Ubuntu --web-download
   echo.
   echo ============================================================
   echo  Da cai xong WSL2 + Ubuntu.
