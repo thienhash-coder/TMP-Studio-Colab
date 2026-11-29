@@ -948,7 +948,7 @@ h1, h2, h3, h4 { letter-spacing: -.012em; }
 
 /* ---- màn hình chờ lúc mở */
 .splash { display: grid; place-items: center; align-content: center; gap: 18px; height: 100%; min-height: 60vh; animation: fade .3s ease both; }
-.splash svg { width: 56px; height: 56px; filter: drop-shadow(0 10px 30px rgba(255, 178, 36, .3)); }
+.splash svg, .splash img { width: 56px; height: 56px; filter: drop-shadow(0 10px 30px rgba(255, 178, 36, .3)); }
 
 /* ---- nhịp vào trang */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
