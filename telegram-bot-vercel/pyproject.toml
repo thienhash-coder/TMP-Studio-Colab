@@ -1,0 +1,12 @@
+# Bot webhook TMP Studio Colab — chi dung thu vien chuan Python.
+# Vercel Python runtime hien tai doi phai khai bao entrypoint o day;
+# khong khai bao thi deploy loi `[PYTHON_ENTRYPOINT_NOT_FOUND]`.
+# Khong co dependency ngoai nen dependencies de trong.
+[project]
+name = "tmp-studio-colab-key-bot"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.vercel]
+entrypoint = "api.webhook:handler"
