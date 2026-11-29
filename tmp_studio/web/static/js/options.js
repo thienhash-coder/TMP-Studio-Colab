@@ -94,6 +94,11 @@ export const FIELDS = {
   'audio.loudnorm': { label: 'Chuẩn hóa âm lượng cho mạng xã hội', type: 'toggle', fallback: true },
 
   'asr.model': { label: 'Model nhận dạng (Whisper)', type: 'select', fallback: 'large-v3-turbo', hint: 'Model chưa có sẽ được tải ở lần chạy đầu', options: [['large-v3-turbo', 'large-v3-turbo: nhanh, 1,6 GB (khuyên dùng)'], ['large-v3', 'large-v3: kỹ hơn chút, 3 GB'], ['medium', 'medium: 1,5 GB'], ['small', 'small: rất nhanh, 0,5 GB']] },
+  'asr.groq_api_key': {
+    label: 'API key Groq (nhận dạng)', type: 'password', placeholder: 'Dán key Groq vào đây (gsk_…)',
+    hint: 'Nhận dạng chạy qua API Groq nên không cần máy mạnh. Key miễn phí, không cần thẻ. Để trống là giữ key đã lưu.',
+    hintLink: { url: 'https://console.groq.com/keys', label: 'Lấy key miễn phí tại console.groq.com/keys' },
+  },
   'download.cookies_file': { label: 'File cookies.txt (Douyin cần)', type: 'text', placeholder: 'cookies.txt' },
   'download.cookies_from_browser': { label: 'Hoặc đọc cookie từ trình duyệt', type: 'select', fallback: '', options: [['', 'Không'], ['firefox', 'Firefox'], ['chrome', 'Chrome'], ['edge', 'Edge']] },
   'download.proxy': { label: 'Proxy', type: 'text', placeholder: 'http://127.0.0.1:7890' },
@@ -105,7 +110,7 @@ export const GROUPS = {
   subs: { title: 'Phụ đề', icon: 'sub', paths: ['edit.sub_style', 'edit.burn_subs', 'edit.font', 'edit.font_size_ratio', 'edit.primary_color', 'edit.highlight_color', 'edit.uppercase'] },
   picture: { title: 'Hình ảnh', icon: 'image', paths: ['edit.blur_hardsub', 'edit.hardsub_mode', 'edit.aspect', 'edit.flip', 'edit.zoom', 'edit.speed', 'edit.saturation', 'edit.watermark_text', 'edit.logo', 'edit.logo_pos', 'edit.logo_scale', 'edit.encoder'] },
   sound: { title: 'Âm thanh', icon: 'wave', paths: ['audio.duck', 'audio.original_volume', 'audio.separate', 'audio.music', 'audio.music_volume'] },
-  system: { title: 'Tải video & nhận dạng', icon: 'cpu', paths: ['asr.model', 'download.cookies_file', 'download.cookies_from_browser', 'download.proxy'] },
+  system: { title: 'Tải video & nhận dạng', icon: 'cpu', paths: ['asr.model', 'asr.groq_api_key', 'download.cookies_file', 'download.cookies_from_browser', 'download.proxy'] },
 };
 
 function subMock(id) {
@@ -212,6 +217,30 @@ export function buildControl(path, vals, base, fire) {
       row.append(lab, inp);
       break;
     }
+    case 'password': {
+      // Ô nhập key: server không bao giờ trả key thật về (chỉ trả cờ S.groqKeySet),
+      // nên ô luôn bắt đầu trống; đã lưu key thì hiện gợi ý "Đã lưu key ••••".
+      const inp = el('input', {
+        class: 'input', type: 'password', autocomplete: 'off', spellcheck: 'false', 'aria-label': def.label,
+        oninput: () => { setPath(vals, path, inp.value); fire(path); },
+      });
+      const toggle = el('button', {
+        type: 'button', class: 'btn btn-sm btn-icon', title: 'Hiện key', 'aria-label': 'Hiện key',
+        onclick: () => {
+          const show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          toggle.classList.toggle('btn-primary', show);
+          toggle.title = show ? 'Ẩn key' : 'Hiện key';
+          toggle.setAttribute('aria-label', toggle.title);
+        },
+      }, icon('eye'));
+      c.sync = () => {
+        if (document.activeElement !== inp) { const v = get(); inp.value = v == null ? '' : String(v); }
+        inp.placeholder = S.groqKeySet ? 'Đã lưu key •••• — dán key mới để thay' : (def.placeholder || '');
+      };
+      row.append(lab, el('div', { class: 'key-row' }, inp, toggle));
+      break;
+    }
     case 'file': {
       const name = el('span', { class: 'file-name' });
       const pick = el('input', {
@@ -307,6 +336,7 @@ export function buildControl(path, vals, base, fire) {
       row.append(lab, el('div', { class: 'muted', text: '(?)' }));
   }
   if (def.hint) row.append(el('div', { class: 'opt-hint', text: def.hint }));
+  if (def.hintLink) row.append(el('div', { class: 'opt-hint' }, el('a', { href: def.hintLink.url, target: '_blank', rel: 'noreferrer', text: def.hintLink.label })));
   return c;
 }
 
