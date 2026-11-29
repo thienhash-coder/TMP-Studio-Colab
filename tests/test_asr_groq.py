@@ -134,6 +134,16 @@ class GroqTest(unittest.TestCase):
         self.assertIn(b"timestamp_granularities[]", req.data)
         self.assertIn(b"verbose_json", req.data)
 
+    def test_local_model_name_mapped(self):
+        # Config that luu ten ngan "large-v3-turbo" (mac dinh cua config.py);
+        # backend phai doi sang ten day du cua Groq API chu khong bao loi.
+        calls = self._mock_urlopen(FIXTURE)
+        acfg = dict(self.acfg, model="large-v3-turbo")
+        words = asr_groq.transcribe_words_groq(self._wav(30), acfg)
+        self.assertEqual(words, EXPECTED_WORDS)
+        self.assertIn(b"whisper-large-v3-turbo", calls[0].data)
+        self.assertNotIn(b"model\r\n\r\nlarge-v3-turbo\r\n", calls[0].data)
+
     @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg chưa cài")
     def test_chunking_offsets(self):
         """Audio 650s -> 2 đoạn (0s, 600s); giờ từng từ cộng đúng giờ bắt đầu đoạn."""
