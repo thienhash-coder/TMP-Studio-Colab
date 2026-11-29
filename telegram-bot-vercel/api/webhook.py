@@ -1,4 +1,4 @@
-# Webhook Telegram cap key TMP-Studio — chay tren Vercel (Python serverless).
+# Webhook Telegram cap key TMP Studio Colab — chay tren Vercel (Python serverless).
 #
 # Telegram gui moi tin nhan den day bang HTTPS POST, ham xu ly xong tra ve
 # 200 ngay. Khong chay lien tuc nhu ban long-polling nen khong ton tien
@@ -6,9 +6,9 @@
 # lam 2-3 tac vu HTTP nhe (doc/ghi Upstash, gui tin), xong trong 1-2 giay.
 #
 # Bien moi truong can dat tren Vercel (Settings -> Environment Variables):
-#   TELEGRAM_BOT_TOKEN       token cua bot @key_TMP_bot
+#   TELEGRAM_BOT_TOKEN       token cua bot cap key Colab (lay tu @BotFather)
 #   LICENSE_PRIVATE_KEY      dong khoa rieng 43 ky tu trong file
-#                            %LOCALAPPDATA%\TMP-Studio\license_private.key
+#                            %LOCALAPPDATA%\TMP-Studio-Colab\license_private.key
 #                            (chi dong khoa, khong lay 2 dong chu thich #)
 #   UPSTASH_REDIS_REST_URL   REST URL cua database Upstash Redis mien phi
 #   UPSTASH_REDIS_REST_TOKEN REST token cua database do
@@ -104,8 +104,8 @@ def send(chat_id: int, text: str) -> None:
 
 
 WELCOME = (
-    "Chào bạn, đây là bot cấp key TMP-Studio.\n\n"
-    "Để lấy key, bạn gửi mã máy của mình vào đây: mở TMP-Studio, màn hình "
+    "Chào bạn, đây là bot cấp key TMP Studio Colab.\n\n"
+    "Để lấy key, bạn gửi mã máy của mình vào đây: mở TMP Studio Colab, màn hình "
     "kích hoạt hiện <b>MÃ MÁY</b> (32 ký tự), bấm <b>Nhận key qua Telegram</b> "
     "là bot tự nhận mã máy, hoặc bạn tự gửi 32 ký tự đó vào khung chat này.\n\n"
     "Key có hạn 365 ngày, dùng cho đúng một máy đó. Mỗi tài khoản Telegram "
@@ -117,7 +117,7 @@ def key_message(key: str, *, again: bool = False) -> str:
     head = "Key của máy này đã cấp trước đây, gửi lại cho bạn:" if again else "Key của bạn đây:"
     return (
         f"{head}\n\n<code>{html.escape(key)}</code>\n\n"
-        "Cách dùng: mở TMP-Studio, dán key vào ô kích hoạt rồi bấm Kích hoạt. "
+        "Cách dùng: mở TMP Studio Colab, dán key vào ô kích hoạt rồi bấm Kích hoạt. "
         "Key có hạn 365 ngày, chỉ dùng được trên đúng máy đã xin key."
     )
 
@@ -136,15 +136,17 @@ def handle_issue(chat_id: int, user: dict, fingerprint: str) -> None:
     if not FP_RE.match(fp):
         send(chat_id,
              "Mã máy không đúng dạng: phải là 32 ký tự gồm chữ số và chữ a-f. "
-             "Bạn mở TMP-Studio xem lại mã máy trên màn hình kích hoạt rồi gửi lại nhé.")
+             "Bạn mở TMP Studio Colab xem lại mã máy trên màn hình kích hoạt rồi gửi lại nhé.")
         return
     uid = str(user["id"])
-    rec = kv_get(f"fp:{fp}")
+    # Khoa Redis co tien to "colab:" de khong lan voi bot TMP-Studio
+    # (hai bot dung chung mot database Upstash).
+    rec = kv_get(f"fp:colab:{fp}")
     if rec:
         log(f"Cấp lại key cũ cho {fp} (tg {uid}).")
         send(chat_id, key_message(json.loads(rec)["key"], again=True))
         return
-    mine = json.loads(kv_get(f"user:{uid}") or "[]")
+    mine = json.loads(kv_get(f"user:colab:{uid}") or "[]")
     if len(mine) >= MAX_MACHINES_PER_USER:
         log(f"Từ chối {fp}: tg {uid} đã có {len(mine)} máy.")
         send(chat_id,
@@ -167,9 +169,9 @@ def handle_issue(chat_id: int, user: dict, fingerprint: str) -> None:
         "issued": time.strftime("%Y-%m-%d %H:%M:%S"),
         "days": DAYS,
     }
-    kv_set(f"fp:{fp}", json.dumps(record, ensure_ascii=False))
+    kv_set(f"fp:colab:{fp}", json.dumps(record, ensure_ascii=False))
     mine.append(fp)
-    kv_set(f"user:{uid}", json.dumps(mine))
+    kv_set(f"user:colab:{uid}", json.dumps(mine))
     log(f"Đã cấp key cho {fp} ({customer}).")
     send(chat_id, key_message(key))
 
@@ -187,7 +189,9 @@ def handle_update(update: dict) -> None:
     if text.startswith("/start"):
         payload = text[len("/start"):].strip()
         fp = ""
-        if payload.startswith("tmp-studio_"):
+        if payload.startswith("tmp-studio-colab_"):
+            fp = payload[len("tmp-studio-colab_"):]
+        elif payload.startswith("tmp-studio_"):
             fp = payload[len("tmp-studio_"):]
         elif FP_RE.match(payload):
             fp = payload
@@ -203,7 +207,7 @@ def handle_update(update: dict) -> None:
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        body = json.dumps({"ok": True, "bot": "tmp-studio-key-bot"}).encode("utf-8")
+        body = json.dumps({"ok": True, "bot": "tmp-studio-colab-key-bot"}).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
