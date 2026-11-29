@@ -173,10 +173,20 @@ class GroqTest(unittest.TestCase):
                    for s, e, w, b in EXPECTED_WORDS]
         self.assertEqual(words[6:], shifted)
 
-    def test_missing_key(self):
-        acfg = {"model": "whisper-large-v3-turbo", "language": "zh"}
-        with self.assertRaisesRegex(RuntimeError, "Groq API key"):
-            asr_groq.transcribe_words_groq(self._wav(10), acfg)
+    def test_missing_key_falls_back_to_local(self):
+        # Không có key (config lẫn env) thì rơi về faster-whisper local,
+        # không gọi HTTP Groq, không báo lỗi dừng job.
+        sentinel = [(0.0, 1.0, "你好", 2)]
+        no_http = mock.patch.object(
+            asr_groq.urllib.request, "urlopen",
+            side_effect=AssertionError("không được gọi Groq khi chưa có key"))
+        with (no_http,
+              mock.patch("tmp_studio.asr.transcribe_words",
+                         return_value=sentinel) as local):
+            words = asr_groq.transcribe_words_groq(
+                self._wav(10), {"model": "whisper-large-v3-turbo", "language": "zh"})
+        local.assert_called_once()
+        self.assertEqual(words, sentinel)
 
     def test_env_key_used(self):
         with mock.patch.dict(os.environ, {"GROQ_API_KEY": "gsk_env_key"}):
