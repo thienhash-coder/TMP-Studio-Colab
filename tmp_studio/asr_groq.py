@@ -157,6 +157,13 @@ def _post_transcription(chunk_path: Path, api_key: str, model: str,
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": f"multipart/form-data; boundary={boundary}",
+            # Cloudflare dung truoc API Groq chan request co User-Agent
+            # mac dinh cua Python ("Python-urllib/...") voi loi 1010;
+            # gui kem User-Agent cua trinh duyet de khong bi chan.
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                          "AppleWebKit/537.36 (KHTML, like Gecko) "
+                          "Chrome/120.0.0.0 Safari/537.36",
+            "Accept": "application/json",
         },
         method="POST",
     )
@@ -177,6 +184,12 @@ def _post_transcription(chunk_path: Path, api_key: str, model: str,
                     "Groq API key không đúng hoặc đã bị thu hồi (HTTP 401). "
                     "Tạo key mới tại https://console.groq.com/keys rồi dán lại "
                     f"vào config.yaml (asr.groq_api_key). ({detail})"
+                ) from e
+            if e.code == 403:
+                raise RuntimeError(
+                    "Groq từ chối kết nối (HTTP 403, thường là Cloudflare chặn). "
+                    "Kiểm tra lại API key trong Cài đặt, rồi chạy lại job này. "
+                    f"({detail})"
                 ) from e
             retryable = e.code == 429 or e.code >= 500
             if not retryable or attempt == MAX_ATTEMPTS - 1:
@@ -218,8 +231,11 @@ def _words_with_brk(payload: dict, offset: float, total: float) -> list[tuple]:
         # Từ cuối đoạn = từ mà giờ kết thúc trùng giờ kết thúc của 1 đoạn
         # (giờ đoạn cũng phải cộng offset như giờ từ, nếu không đoạn sau
         # khi cắt audio sẽ không bao giờ nhận ra từ cuối đoạn).
-        seg_ends = {round(float(s["end"]) + offset, 3) for s in segments
-                    if isinstance(s, dict) and "end" in s}
+        # Gio ket thuc that cua Groq lech nhau vai chuc ms giua tu va doan
+        # (vi du tu ket thuc 14.08, doan ket thuc 14.10) nen so sanh
+        # dung sai so 0.05 giay thay vi doi khop tuyet doi.
+        seg_ends = [round(float(s["end"]) + offset, 3) for s in segments
+                    if isinstance(s, dict) and "end" in s]
         for j, w in enumerate(words_raw):
             text = (w.get("word") or "")
             if not text.strip():
@@ -229,7 +245,7 @@ def _words_with_brk(payload: dict, offset: float, total: float) -> list[tuple]:
             if total and start >= total - 0.15:
                 continue
             end = min(end, total) if total else end
-            if round(end, 3) in seg_ends:
+            if any(abs(round(end, 3) - se) <= 0.05 for se in seg_ends):
                 brk = 2
             elif j + 1 < len(words_raw) and str(words_raw[j + 1].get("word") or "").startswith(" "):
                 brk = 1

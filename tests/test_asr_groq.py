@@ -133,6 +133,21 @@ class GroqTest(unittest.TestCase):
         self.assertIn(b"whisper-large-v3-turbo", req.data)
         self.assertIn(b"timestamp_granularities[]", req.data)
         self.assertIn(b"verbose_json", req.data)
+        # Cloudflare truoc API Groq chan User-Agent mac dinh cua Python
+        # (loi 1010); request phai gia lam trinh duyet.
+        ua = req.get_header("User-agent") or ""
+        self.assertIn("Mozilla/5.0", ua)
+        self.assertNotIn("Python-urllib", ua)
+
+    def test_segment_end_tolerance(self):
+        # Giờ kết thúc từ và đoạn của Groq thật lệch nhau vài chục ms;
+        # vẫn phải nhận ra từ cuối đoạn (brk=2), không đòi khớp tuyệt đối.
+        payload = json.loads(json.dumps(FIXTURE))
+        payload["segments"][0]["end"] = 3.02
+        payload["segments"][1]["end"] = 7.03
+        self._mock_urlopen(payload)
+        words = asr_groq.transcribe_words_groq(self._wav(30), self.acfg)
+        self.assertEqual(words, EXPECTED_WORDS)
 
     def test_local_model_name_mapped(self):
         # Config that luu ten ngan "large-v3-turbo" (mac dinh cua config.py);
