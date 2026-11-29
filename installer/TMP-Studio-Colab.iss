@@ -19,7 +19,7 @@
 #endif
 
 [Setup]
-AppId={971B6338-147A-460A-B69B-49291D3E9CA3}
+AppId={{971B6338-147A-460A-B69B-49291D3E9CA3}
 AppName=TMP Studio Colab
 AppVersion={#AppVersion}
 AppPublisher=TMP Studio Colab
