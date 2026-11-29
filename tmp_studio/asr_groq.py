@@ -49,6 +49,13 @@ from .util import check_cancel, ffmpeg, log, progress
 
 GROQ_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 GROQ_MODELS = ("whisper-large-v3-turbo", "whisper-large-v3")
+# Config local luu ten model ngan ("large-v3-turbo"); Groq API can ten day du.
+_GROQ_MODEL_ALIASES = {
+    "large-v3-turbo": "whisper-large-v3-turbo",
+    "large-v3": "whisper-large-v3",
+    "whisper-large-v3-turbo": "whisper-large-v3-turbo",
+    "whisper-large-v3": "whisper-large-v3",
+}
 # WAV 16kHz mono 16-bit ~32.000 byte/giây: 600 giây ~19,2 MB < 25 MB.
 MAX_CHUNK_SECONDS = 600.0
 MAX_ATTEMPTS = 5            # 1 lần gửi + 4 lần thử lại khi 429 / lỗi mạng
@@ -257,6 +264,7 @@ def transcribe_words_groq(wav16k: str | Path, acfg) -> list[tuple]:
     check_cancel()
 
     model = _cfg_get(acfg, "model", "large-v3-turbo")
+    model = _GROQ_MODEL_ALIASES.get(model, model)
     if model not in GROQ_MODELS:
         raise RuntimeError(
             f"Backend Groq chỉ nhận model whisper-large-v3-turbo hoặc "
