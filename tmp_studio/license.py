@@ -1,4 +1,4 @@
-"""Bản quyền TMP Studio Colab: key do bot Telegram @key_TMP_bot (dự án iKey_bot) cấp, ký Ed25519, gắn với mã máy. Kiểm hoàn toàn offline.
+"""Bản quyền TMP Studio Colab: key do bot Telegram @key_TMPColab_bot cấp, ký Ed25519, gắn với mã máy. Kiểm hoàn toàn offline.
 
 Key là `<payload>.<chữ ký>` (base64url). Payload là JSON kiểu iTube mà bot ký cho TMP Studio Colab:
     {"app": "TMP-Studio-Colab", "license_id", "customer", "issued", "features", "fingerprint", "expires"}
@@ -29,8 +29,8 @@ from typing import Any
 from . import _ed25519 as ed
 
 APP = "TMP-Studio-Colab"
-PRODUCT = "tmp-studio"                 # mã sản phẩm trong bot: link t.me/<bot>?start=tmp-studio_<mã máy>
-DEFAULT_BOT = "key_TMP_bot"
+PRODUCT = "tmp-studio-colab"           # mã sản phẩm trong bot: link t.me/<bot>?start=tmp-studio-colab_<mã máy>
+DEFAULT_BOT = "key_TMPColab_bot"
 TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{40,}\.[A-Za-z0-9_-]{40,}")      # giống bot: dán cả tin nhắn có key cũng nhận
 FP_RE = re.compile(r"[0-9a-f]{32}")
 _lock = threading.Lock()

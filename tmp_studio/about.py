@@ -42,7 +42,7 @@ CHANGES = [
         "Máy không có winget vẫn tự tải được ffmpeg.",
     ]},
     {"version": "0.3.0", "date": "11/2026", "items": [
-        "Kích hoạt miễn phí qua bot Telegram @key_TMP_bot: bấm Nhận key qua Telegram, dán key là xong. Cập nhật bản mới không phải xin lại key.",
+        "Kích hoạt miễn phí qua bot Telegram @key_TMPColab_bot: bấm Nhận key qua Telegram, dán key là xong. Cập nhật bản mới không phải xin lại key.",
         "Không còn lỗi dừng ở bước nhận giọng với một số video (thư viện nhận giọng không gióng được giờ từng từ ở cuối video).",
         "Bỏ câu \"cảm ơn đã xem\" mà máy tự nghe nhầm sau khi video đã hết tiếng.",
         "Dán nhầm key AI thì báo rõ key không đúng và cách chép lại, thay vì mã lỗi khó hiểu.",
