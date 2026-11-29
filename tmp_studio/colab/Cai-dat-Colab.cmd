@@ -22,7 +22,7 @@ echo.
 :: --- Bước 1: bật WSL2, cài Ubuntu nếu chưa có ---
 echo [1/3] Kiem tra WSL2 va Ubuntu...
 wsl --set-default-version 2
-wsl -l -v | findstr /I "Ubuntu" >nul 2>&1
+wsl -d Ubuntu -- true >nul 2>&1
 if %errorlevel% neq 0 (
   echo Chua co Ubuntu trong WSL. Dang cai WSL2 + Ubuntu...
   echo (Tai khoang vai tram MB, xong may se can khoi dong lai.)
