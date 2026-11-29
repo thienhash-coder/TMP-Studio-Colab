@@ -159,17 +159,12 @@ async function boot() {
   $('#cmdk-btn').addEventListener('click', () => openPalette());
   // bản phát hành chưa kích hoạt: chỉ hiện màn Kích hoạt, không gọi chức năng nào (máy chủ cũng chặn)
   licenseHooks.add((st) => { S.license = st; showLicenseGate(st); });
-  // Vẽ trang ngay, đừng đợi license/status: trước đây màn chờ (logo +
-  // spinner) phải đợi 3 lượt gọi máy chủ nối tiếp nhau (license -> status
-  // -> home) nên trên máy chậm dính vài giây. License/status tải nền;
-  // nếu bị khoá thì màn Kích hoạt phủ lên trên (nó là dialog phủ toàn màn hình).
-  route();
-  loadStatus();
+  try { S.license = await api('GET', '/api/license'); } catch (_) { S.license = null; }
+  if (S.license && S.license.locked) { showLicenseGate(S.license); return; }
+  loadStatus().then(() => route());
   loadFonts();
   loadVoices();
   pollQueue();
   setInterval(loadStatus, 60000);
-  try { S.license = await api('GET', '/api/license'); } catch (_) { S.license = null; }
-  if (S.license && S.license.locked) showLicenseGate(S.license);
 }
 boot();
