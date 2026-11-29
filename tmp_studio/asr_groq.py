@@ -26,10 +26,12 @@ rồi gửi từng đoạn; giờ từng từ được cộng thêm giờ bắt 
 
 API key: lấy từ cfg.asr.groq_api_key, nếu trống thì từ biến môi trường
 GROQ_API_KEY. Tạo key miễn phí tại https://console.groq.com/keys
-(không cần thẻ). Không có key thì báo lỗi rõ ràng để Thiên dán key vào
-config — KHÔNG tự rơi về local: trên máy GT 1030 2GB, large-v3 local
-chạy int8 gần như điếc, rơi về im lặng sẽ cho kết quả sai mà Thiên
-không biết vì sao. Lỗi được báo rõ để Thiên dán key rồi chạy lại.
+(không cần thẻ). Không có key thì TỰ RƠI VỀ nhận dạng local
+(faster-whisper trên máy, hàm asr.transcribe_words) và ghi cảnh báo
+vào log — theo yêu cầu của Thiên 2026-11-29: tool vẫn chạy được khi
+chưa dán key. Lưu ý: trên máy GT 1030 2GB, large-v3 local chạy int8
+gần như điếc, nên muốn nhận dạng chuẩn thì dán key Groq vào Cài đặt.
+Key sai (401) hay lỗi mạng vẫn báo lỗi như cũ, không rơi về local.
 """
 
 from __future__ import annotations
@@ -279,6 +281,18 @@ def transcribe_words_groq(wav16k: str | Path, acfg) -> list[tuple]:
         raise RuntimeError(f"Không tìm thấy file audio để gửi lên Groq: {wav_path}")
     check_cancel()
 
+    # Chưa có key thì rơi về nhận dạng local thay vì báo lỗi dừng job:
+    # kiểm tra key TRƯỚC khi kiểm tra model để mọi cấu hình model đều
+    # rơi về được. Key sai (401) hay lỗi mạng vẫn báo lỗi như cũ.
+    try:
+        api_key = _api_key(acfg)
+    except RuntimeError:
+        log("asr", "Không có Groq API key — chuyển sang nhận dạng local "
+                   "trên máy (chậm hơn; model large-v3 trên card yếu có thể "
+                   "kém chính xác). Dán key vào Cài đặt › API key Groq để dùng lại Groq.")
+        from .asr import transcribe_words
+        return transcribe_words(wav16k, acfg)
+
     model = _cfg_get(acfg, "model", "large-v3-turbo")
     model = _GROQ_MODEL_ALIASES.get(model, model)
     if model not in GROQ_MODELS:
@@ -286,7 +300,6 @@ def transcribe_words_groq(wav16k: str | Path, acfg) -> list[tuple]:
             f"Backend Groq chỉ nhận model whisper-large-v3-turbo hoặc "
             f"whisper-large-v3, đã cấu hình: {model}"
         )
-    api_key = _api_key(acfg)
     language = _cfg_get(acfg, "language", "zh")
     prompt = _cfg_get(acfg, "initial_prompt", "")
 
