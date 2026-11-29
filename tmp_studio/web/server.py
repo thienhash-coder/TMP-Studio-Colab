@@ -352,7 +352,16 @@ def create_app(config_path: str | None = None) -> FastAPI:
         user = {}
         if st.config_path.exists():
             user = yaml.safe_load(st.config_path.read_text(encoding="utf-8")) or {}
-        return {"config": st.cfg(), "defaults": DEFAULTS, "user": user, "path": str(st.config_path)}
+        cfg = st.cfg()
+        # Key Groq không bao giờ rời máy chủ dưới dạng thô (xem keys.key_status()):
+        # trình duyệt chỉ biết là đã có key hay chưa, qua cờ groq_key_set.
+        key_set = bool((cfg.get("asr") or {}).get("groq_api_key"))
+        if key_set:
+            cfg["asr"]["groq_api_key"] = ""
+        if isinstance(user.get("asr"), dict) and user["asr"].get("groq_api_key"):
+            user["asr"]["groq_api_key"] = ""
+        return {"config": cfg, "defaults": DEFAULTS, "user": user, "path": str(st.config_path),
+                "groq_key_set": key_set}
 
     @app.put("/api/config")
     def put_config(body: dict = Body(...)):
@@ -360,6 +369,34 @@ def create_app(config_path: str | None = None) -> FastAPI:
         if not isinstance(user, dict):
             raise HTTPException(400, "user phải là object")
         user = diff_dicts(with_overrides(DEFAULTS, user), DEFAULTS)
+        # Key Groq: GET không trả key thật nên client chỉ gửi key khi người dùng
+        # vừa dán key mới; gửi rỗng / không gửi = giữ key đã lưu, không xoá.
+        asr = user.get("asr")
+        if asr is not None and not isinstance(asr, dict):
+            asr = {}
+            user["asr"] = asr
+        submitted = asr.get("groq_api_key") if isinstance(asr, dict) else None
+        submitted = submitted.strip() if isinstance(submitted, str) else ""
+        if submitted:
+            if len(submitted) > 500:
+                raise HTTPException(400, "API key Groq quá dài")
+            if not isinstance(asr, dict):
+                asr = user["asr"] = {}
+            asr["groq_api_key"] = submitted
+        else:
+            stored_key = ""
+            if st.config_path.exists():
+                try:
+                    old = yaml.safe_load(st.config_path.read_text(encoding="utf-8")) or {}
+                    stored_key = str((old.get("asr") or {}).get("groq_api_key") or "")
+                except Exception:
+                    stored_key = ""
+            if stored_key:
+                if not isinstance(asr, dict):
+                    asr = user["asr"] = {}
+                asr["groq_api_key"] = stored_key
+            elif isinstance(asr, dict):
+                asr.pop("groq_api_key", None)
         try:
             load_config(None, user)
         except Exception as e:

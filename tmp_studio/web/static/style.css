@@ -221,6 +221,7 @@ select.input-xs { padding-right: 22px; background-position: right 5px center; }
 .opt-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--tx2); font-weight: 500; }
 .opt-inline { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .opt-hint { font-size: 11.5px; color: var(--tx3); line-height: 1.45; }
+.opt-hint a { color: var(--amber); }
 .mod-dot { display: none; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
 .modified .mod-dot { display: inline-block; }
 .opt-form { display: flex; flex-direction: column; }

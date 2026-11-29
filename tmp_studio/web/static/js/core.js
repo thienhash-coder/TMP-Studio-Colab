@@ -517,6 +517,7 @@ export async function loadConfig() {
   S.defaults = r.defaults || {};
   S.user = r.user || {};
   S.cfgPath = r.path || '';
+  S.groqKeySet = !!r.groq_key_set;      // key Groq thật không bao giờ trả về trình duyệt, chỉ có cờ này
   return r;
 }
 export async function ensureConfig() { if (!S.config) await loadConfig(); }
