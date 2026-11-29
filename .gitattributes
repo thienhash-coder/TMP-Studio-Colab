@@ -1,0 +1,7 @@
+# Shell script chay trong WSL/Ubuntu: bat buoc xuong dong LF.
+# Git tren Windows mac dinh doi LF -> CRLF khi checkout, bash doc
+# "set -euo pipefail\r" se bao "invalid option name" va dung lai.
+*.sh text eol=lf
+# File .cmd/.bat chay tren Windows: giu CRLF nhu cu.
+*.cmd text eol=crlf
+*.bat text eol=crlf
