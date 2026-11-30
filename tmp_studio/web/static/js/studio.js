@@ -328,13 +328,14 @@ export async function viewStudio(main, alive, id) {
     const recChip = el('span', { class: 'ln-rec', title: 'Câu này dùng giọng bạn thu', text: 'Giọng thu', hidden: !s.rec });
     const ocrChip = el('span', { class: 'ln-ocr', title: 'Câu này lấy từ phụ đề gốc trên màn hình vì ASR không nghe được — kiểm tra lại chữ và giờ giấc', text: 'OCR', hidden: s.src !== 'ocr' });
     const splitBtn = el('button', { class: 'btn btn-xs btn-icon btn-ghost', title: 'Tách câu tại vị trí con trỏ', 'aria-label': 'Tách câu', onclick: () => splitLine(r) }, icon('scissors'));
+    const deleteBtn = el('button', { class: 'btn btn-xs btn-icon btn-ghost', title: 'Xóa câu này', 'aria-label': 'Xóa câu này', onclick: () => deleteLine(r) }, icon('trash'));
     const mergeBtn = el('button', { class: 'btn btn-xs btn-icon btn-ghost', title: 'Gộp với câu sau', 'aria-label': 'Gộp với câu sau', onclick: () => mergeLine(r) }, icon('merge'));
     const root = el('div', { class: 'ln', dataset: { id: String(s.id) }, onclick: (e) => { if (e.target === root) setActive(r.i, false); } },
       el('div', { class: 'ln-gutter' }, el('span', { class: 'ln-idx mono', text: String(i + 1) }), el('span', { class: 'ln-dirty', title: 'Chưa lưu' })),
       el('div', { class: 'ln-main' },
         el('div', { class: 'ln-top' }, timeBtn, gEl, recChip, ocrChip, speed, el('span', { class: 'grow' }), playBtn),
         zh, ta,
-        el('div', { class: 'ln-foot' }, meter, syl, el('span', { class: 'grow' }), el('span', { class: 'ln-tools' }, voiceSel, speakBtn, retransBtn, recBtn, splitBtn, mergeBtn))));
+        el('div', { class: 'ln-foot' }, meter, syl, el('span', { class: 'grow' }), el('span', { class: 'ln-tools' }, voiceSel, speakBtn, retransBtn, recBtn, splitBtn, deleteBtn, mergeBtn))));
     Object.assign(r, { root, ta, playBtn, speakBtn, recChip, updTime, updMeta, markDirty, grow: () => grow(ta) });
     function updTime() { timeBtn.textContent = `${fmtTime(s.start)} → ${fmtTime(s.end)}`; }
     function updMeta() {
@@ -400,7 +401,9 @@ export async function viewStudio(main, alive, id) {
   function updateStats() {
     const n = st.segs.length;
     const tr = st.segs.filter((s) => (s.trans || '').trim()).length;
-    st.dirty = st.rows.filter((r) => r.root.classList.contains('dirty')).length;
+    // câu đã xóa khỏi danh sách cũng là thay đổi chưa lưu: id còn trong snap mà không còn trong segs
+    const gone = [...st.snap.keys()].filter((k) => !st.segs.some((s) => s.id === k)).length;
+    st.dirty = st.rows.filter((r) => r.root.classList.contains('dirty')).length + gone;
     const sp = st.segs.map((s) => Number(s.speed)).filter((x) => x > 0);
     const avg = sp.length ? sp.reduce((a, b) => a + b, 0) / sp.length : 0;
     put(stats,
@@ -663,6 +666,15 @@ export async function viewStudio(main, alive, id) {
     pushHistory();
     focusLine(r.i);
   }
+  function deleteLine(r) {
+    const n = st.segs.length;
+    st.segs.splice(r.i, 1);
+    buildRows(false);
+    pushHistory();
+    player.refreshSub();
+    focusLine(Math.min(r.i, st.segs.length - 1));
+    toast(`Đã xóa câu ${r.i + 1} trên ${n}. Bấm Ctrl+Z để hoàn tác`, 'info');
+  }
 
   // ---- hoàn tác / làm lại
   const editState = () => JSON.stringify({ s: st.segs.map((x) => { const o = {}; for (const k of HISTORY_FIELDS) o[k] = x[k]; return o; }), c: cuts(), o: overlays(), p: pins(), f: [getPath(st.vals, 'edit.focus_x'), getPath(st.vals, 'edit.focus_y')] });
@@ -711,7 +723,7 @@ export async function viewStudio(main, alive, id) {
     const payload = st.segs.map((s) => ({ id: s.id, start: s.start, end: s.end, text: s.text || '', trans: s.trans || '', voice: s.voice || '', gender: s.gender || '', speaker: s.speaker || '', rec: s.rec || '' }));
     const sent = st.segs.map((s) => [s.id, snapOf(s)]);      // gõ thêm lúc đang gửi thì câu đó vẫn là chưa lưu
     await api('PUT', `/api/jobs/${enc(id)}/segments`, { segments: payload });
-    sent.forEach(([k, v]) => st.snap.set(k, v));
+    st.snap = new Map(sent);      // đồng thời gỡ id của câu đã xóa, để lần sau không còn tính là chưa lưu
     st.recs = new Map(payload.map((x) => [x.id, x.rec]));
     st.rows.forEach((r) => r.root.classList.toggle('dirty', snapOf(r.s) !== st.snap.get(r.s.id)));
     st.job.segments = st.segs.map((s) => Object.assign({}, s));
