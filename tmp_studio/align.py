@@ -1,8 +1,12 @@
 """Ghép nhận dạng giọng nói (thời gian từng từ) với phụ đề gốc đọc bằng OCR.
 
-Phụ đề in sẵn do người làm video tự gõ -> ranh giới câu chuẩn (thường mỗi câu = một lượt lời của một
-người) và chữ chính xác hơn ASR. Mỗi từ ASR được gán vào câu phụ đề đang hiện lúc từ đó được nói;
-các từ không có phụ đề đi kèm thì ngắt câu như bình thường.
+OCR-first: chữ của câu lấy từ phụ đề trên màn hình trước (nhà làm phim tự gõ -> chữ
+chuẩn, ranh giới câu chuẩn), rồi dùng từng chữ ASR để chỉnh giờ cho khớp giọng nói
+thật: mỗi từ ASR được khớp với chữ màn hình theo thứ tự, câu lấy đoạn chữ màn hình
+mà từ của nó khớp được, giờ lấy từ từ đầu tới từ cuối. Chữ Whisper nghe sót (vd.
+"吵" của "吵死了", "还" của "还真馋") được bù từ chữ màn hình; từ nói trước khi
+phụ đề hiện cũng được gắn vào câu đó. Các từ không có phụ đề đi kèm thì ngắt câu
+như bình thường.
 
 Câu sub gốc nào ASR không nghe được chữ nào (model điếc, tiếng nhỏ, nhạc át) thì bù bằng chính chữ
 OCR trên màn hình (src="ocr"), để câu chuyện không bị mất đoạn. Chỉ bù khi câu đó chưa bị câu ASR
@@ -59,6 +63,118 @@ def _sim(a: str, b: str) -> float:
     if not a or not b:
         return 0.0
     return SequenceMatcher(None, a, b).ratio()
+
+
+def _core_spans(screen_core: str, word_cores: list[str]) -> list[tuple[int | None, int | None, int]]:
+    """Khớp từng chữ của các từ ASR với chữ trên màn hình, theo thứ tự (OCR-first).
+
+    Trả về cho mỗi từ (c0, c1, n): khoảng chữ nửa mở [c0, c1) trong screen_core mà
+    từ đó khớp được, và n là số chữ của từ đã khớp; (None, None, 0) nếu từ không
+    khớp chữ nào (nghe nhầm / nghe thừa). Dùng SequenceMatcher trên chuỗi chữ đã
+    bỏ dấu câu, nên chữ nghe sót hay nghe thừa đều xử lý được: chỉ những chữ khớp
+    mới được gán, chữ sót thì để trống để bước sau bù từ chữ màn hình.
+    """
+    cand = "".join(word_cores)
+    if not screen_core or not cand:
+        return [(None, None, 0)] * len(word_cores)
+    starts: list[int] = []
+    pos = 0
+    for wc in word_cores:
+        starts.append(pos)
+        pos += len(wc)
+    cand_to_screen: dict[int, int] = {}
+    for a, b, size in SequenceMatcher(None, screen_core, cand).get_matching_blocks():
+        for k in range(size):
+            cand_to_screen[b + k] = a + k
+    out: list[tuple[int | None, int | None, int]] = []
+    for i, wc in enumerate(word_cores):
+        s0, s1 = starts[i], starts[i] + len(wc)
+        hits = [cand_to_screen[j] for j in range(s0, s1) if j in cand_to_screen]
+        out.append((min(hits), max(hits) + 1, len(hits)) if hits else (None, None, 0))
+    return out
+
+
+def _screen_span_text(screen: str, core_len: int, c0: int, c1: int) -> str:
+    """Lấy đoạn chữ màn hình tương ứng với khoảng chữ core [c0, c1) (kèm dấu câu trong khoảng).
+
+    core là _norm(screen) (chỉ còn ký tự chữ/số); đoạn trả về cắt từ chữ core đầu
+    tới chữ core cuối, giữ nguyên dấu câu xen giữa. Chạm đầu/cuối câu thì lấy luôn
+    dấu câu ở đầu/cuối (vd. "别动孩子。" giữ dấu 。).
+    """
+    idx = [i for i, ch in enumerate(screen) if re.match(r"\w", ch, re.UNICODE)]
+    if not idx or c0 >= len(idx) or c1 <= 0:
+        return ""
+    a = 0 if c0 <= 0 else idx[c0]
+    b = len(screen) if c1 >= len(idx) else idx[c1 - 1] + 1
+    return screen[a:b]
+
+
+def _rescue_orphans(groups: list[tuple[int | None, list[tuple]]], events: list[dict]) -> list[tuple[int | None, list[tuple]]]:
+    """Gắn từ không có phụ đề (ev=None) vào sự kiện kề bên khi chữ khớp phần còn thiếu.
+
+    Một từ nói trước khi phụ đề hiện (vd. "还" lúc 63,73s, phụ đề "还真馋" tới 64,75s
+    mới hiện) không gắn được sự kiện nào bằng giờ giữa, nhưng chữ của nó khớp đúng
+    phần đầu còn thiếu của chữ màn hình -> đưa nó vào nhóm của sự kiện đó để câu
+    thành đầy đủ, thay vì để nó thành một mảnh riêng rồi lồng lặp lại.
+    Chỉ gắn khi chữ khớp đúng và giờ kề nhau (trong 3 giây) để khỏi gán nhầm.
+    """
+    groups = [(ev, list(ws)) for ev, ws in groups]
+    for _round in range(3):
+        changed = False
+        # Phần đầu/cuối chữ màn hình mà mỗi nhóm sự kiện còn thiếu (chưa có từ nào khớp).
+        missing: dict[int, tuple[str, str]] = {}
+        for gi, (ev, ws) in enumerate(groups):
+            if ev is None or not ws:
+                continue
+            core = _norm(events[ev]["text"])
+            spans = _core_spans(core, [_norm(w[2]) for w in ws])
+            hit = [c for c in spans if c[0] is not None]
+            if not hit:
+                missing[gi] = (core, "")
+            else:
+                missing[gi] = (core[:min(c[0] for c in hit)], core[max(c[1] for c in hit):])
+        gi = 0
+        while gi < len(groups):
+            ev, ws = groups[gi]
+            if ev is not None or not ws:
+                gi += 1
+                continue
+            # Nhóm mồ côi: thử gắn đuôi của nó vào sự kiện SAU (phần đầu thiếu),
+            # và đầu của nó vào sự kiện TRƯỚC (phần cuối thiếu).
+            core_ws = [_norm(w[2]) for w in ws]
+            # --- gắn vào sự kiện sau: đuôi nhóm mồ côi == phần đầu thiếu ---
+            if gi + 1 < len(groups) and groups[gi + 1][0] is not None:
+                lead, _ = missing.get(gi + 1, ("", ""))
+                if lead:
+                    acc = ""
+                    k = len(ws)
+                    while k > 0 and len(acc) < len(lead):
+                        acc = core_ws[k - 1] + acc
+                        k -= 1
+                    if acc == lead and ws[-1][1] >= float(events[groups[gi + 1][0]]["start"]) - 3.0:
+                        groups[gi + 1][1][:0] = ws[k:]
+                        del ws[k:]
+                        changed = True
+            # --- gắn vào sự kiện trước: đầu nhóm mồ côi == phần cuối thiếu ---
+            if ws and gi > 0 and groups[gi - 1][0] is not None:
+                _, trail = missing.get(gi - 1, ("", ""))
+                if trail:
+                    acc = ""
+                    k = 0
+                    while k < len(ws) and len(acc) < len(trail):
+                        acc += core_ws[k]
+                        k += 1
+                    if acc == trail and ws[0][0] <= float(events[groups[gi - 1][0]]["end"]) + 3.0:
+                        groups[gi - 1][1].extend(ws[:k])
+                        del ws[:k]
+                        changed = True
+            if not ws:
+                del groups[gi]
+                continue
+            gi += 1
+        if not changed:
+            break
+    return [(ev, ws) for ev, ws in groups if ws]
 
 
 def _refine(groups: list[tuple[int | None, list[tuple]]], events: list[dict], reach: int = 4) -> None:
@@ -296,8 +412,11 @@ def _merge_screen_fragments(out: list[Segment], acfg) -> int:
             if done:
                 break
         # Gộp xong thì xét lại từ chỗ cũ (danh sách đã ngắn đi); không gộp được
-        # thì bỏ qua cả dãy. Mỗi vòng hoặc giảm số câu hoặc tiến i lên nên dừng.
-        i = i if done else j
+        # thì chỉ tiến lên một câu, KHÔNG bỏ qua cả dãy: một mảnh ocr rỗng trong dãy
+        # (vd. "还" sau câu "啥肉?") có thể là đầu của câu sau, phải được xét lại từ
+        # chính nó thì mới gộp được với "真馋" thành "还真馋". Bỏ qua cả dãy làm mảnh
+        # đó mất cơ hội gộp (lỗi PR #31: thử riêng thì gộp đúng, chạy thật thì không).
+        i = i if done else i + 1
     return merged
 
 
@@ -318,6 +437,9 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
     for _ in range(2):
         _refine(groups, events)
     groups = [g for g in groups if g[1]]
+    # OCR-first: từ nói trước/sau giờ phụ đề nhưng khớp chữ màn hình thì gắn vào câu đó
+    # (vd. "还" nói trước khi "还真馋" hiện), để câu thành đầy đủ ngay từ đầu.
+    groups = _rescue_orphans(groups, events)
     # Sự kiện sub nào Whisper đã nghe được phần lớn: chữ Whisper gán cho câu đó giống
     # chữ trên màn hình (>= 0,6) thì không bù, để khỏi đọc trùng câu đó hai lần.
     heard: dict[int, str] = {}
@@ -334,6 +456,7 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
             out += resegment(ws, acfg)          # lời thoại không có phụ đề đi kèm
             continue
         screen = events[ev]["text"]
+        core = _norm(screen)
         st_ev, en_ev = float(events[ev]["start"]), float(events[ev]["end"])
         runs = _split_gaps(ws)                  # chữ cách nhau >= 1 giây không cùng một lượt lời
         kept = []
@@ -365,14 +488,98 @@ def fuse(words: list[tuple], events: list[dict], acfg) -> list[Segment]:
                     and span <= float(getattr(acfg, "max_duration", 6.0))):
                 kept = [[w for run in kept for w in run]]
                 merged += 1
+        # OCR-first: chữ của câu lấy từ màn hình, giờ lấy từ lời nói. Khớp từng chữ
+        # của nhóm với chữ màn hình rồi chia chữ màn hình cho các cụm: chữ nghe sót
+        # ở đầu/cuối câu thuộc về cụm đầu/cuối, chữ sót giữa hai cụm thuộc về cụm
+        # trước. Nhờ vậy "死了。" thành "吵死了", "真馋" thành "还真馋" — chữ đúng như
+        # nhà làm phim viết, giờ vẫn là giờ nói thật. Chỉ lấy chữ màn hình khi phần
+        # lớn chữ của cụm đã khớp (>= 50%); cụm nghe nhầm hẳn thì giữ nguyên chữ
+        # nghe được để bước bù OCR còn xóa đúng nó (vd. "老,是老。" của "狼是狼").
+        spans = _core_spans(core, [_norm(w[2]) for w in ws])
+        span_of = {id(w): sp for w, sp in zip(ws, spans)}
+        run_info: list[tuple[list[tuple], int | None, int | None, bool]] = []
         for run in kept:
-            text = " ".join("".join(w[2] for w in run).split()).strip(" ，,、")
+            hit = [span_of[id(w)] for w in run if span_of[id(w)][0] is not None]
+            total = sum(len(_norm(w[2])) for w in run)
+            matched = sum(span_of[id(w)][2] for w in run)
+            if hit and total > 0 and matched * 2 >= total:
+                run_info.append((run, min(c[0] for c in hit), max(c[1] for c in hit), True))
+            else:
+                run_info.append((run, None, None, False))
+        use_idx = [i for i, (_, _, _, u) in enumerate(run_info) if u]
+        for k, i in enumerate(use_idx):
+            run, c0, c1, _ = run_info[i]
+            if k == 0:
+                c0 = 0
+            if k == len(use_idx) - 1:
+                c1 = len(core)
+            elif k + 1 < len(use_idx):
+                c1 = run_info[use_idx[k + 1]][1]
+            run_info[i] = (run, c0, c1, True)
+        # Chữ nói thêm sau khi phụ đề đã tắt (vd. "水" của "有有一点水", "和" của
+        # "修修能用"): từ đó không có trong chữ màn hình nhưng nói thật, và nói quá
+        # giờ phụ đề nên không phải nghe nhầm chữ màn hình -> giữ lại, nối vào cuối
+        # câu cuối cùng của sự kiện. Từ nghe nhầm trong giờ phụ đề (vd. "拽" của
+        # "寨") thì không nối, vì chữ màn hình đã có sẵn trong câu.
+        last_run = run_info[use_idx[-1]][0] if use_idx else None
+        extra = ""
+        if last_run is not None:
+            hit_idx = [j for j, w in enumerate(last_run) if span_of[id(w)][0] is not None]
+            if hit_idx:
+                last_hit = max(hit_idx)
+                extra = "".join(
+                    w[2] for w in last_run[last_hit + 1:]
+                    if span_of[id(w)][0] is None and w[1] > en_ev
+                )
+        # Chữ nói thêm trước khi phụ đề hiện (vd. "我们抢小队" trước "他们抢大队"):
+        # cả một cụm nói thật nhưng phụ đề chỉ hiện nửa sau -> giữ lại, nối vào đầu
+        # câu đầu tiên. Chỉ nối khi cụm đủ dài (>= 2 chữ) và nói trước giờ phụ đề,
+        # để khỏi nối nhầm một chữ nghe nhầm chữ đầu màn hình (vd. "拽" của "寨"
+        # chỉ có một chữ). Cụm nói lắp như "有井" trước "井真有井" cũng được giữ
+        # (đúng lời nói thật, như bản cũ) — thà giữ lời vấp còn hơn mất một vế câu.
+        first_run = run_info[use_idx[0]][0] if use_idx else None
+        prefix = ""
+        if first_run is not None:
+            hit_idx = [j for j, w in enumerate(first_run) if span_of[id(w)][0] is not None]
+            if hit_idx:
+                first_hit = min(hit_idx)
+                lead = first_run[:first_hit]
+                if (lead and lead[0][0] < st_ev
+                        and sum(len(_norm(w[2])) for w in lead) >= 2
+                        and all(span_of[id(w)][0] is None for w in lead)):
+                    prefix = "".join(w[2] for w in lead)
+        for run, c0, c1, use_screen in run_info:
+            if use_screen:
+                text = _screen_span_text(screen, len(core), c0, c1)
+                if not text or not any(ch.isalnum() for ch in text):
+                    text = " ".join("".join(w[2] for w in run).split()).strip(" ，,、")
+                else:
+                    if run is first_run and prefix:
+                        text = prefix + text
+                    if run is last_run and extra:
+                        text += extra
+            else:
+                text = " ".join("".join(w[2] for w in run).split()).strip(" ，,、")
             if not any(ch.isalnum() for ch in text):
                 continue
             if len(text) > max_chars * 1.6:       # phụ đề đứng yên quá lâu -> chia nhỏ, cùng giữ chữ trên màn hình
-                for s in resegment(run, acfg):
+                subs = resegment(run, acfg)
+                for s in subs:
                     s.ocr = screen
-                    out.append(s)
+                    # Câu dài chia nhỏ: mỗi mảnh lấy đoạn chữ màn hình theo từ của nó.
+                    sub = [w for w in run if s.start - 0.01 <= w[0] and w[1] <= s.end + 0.01]
+                    hit = [span_of[id(w)] for w in sub if span_of[id(w)][0] is not None]
+                    tot = sum(len(_norm(w[2])) for w in sub)
+                    mat = sum(span_of[id(w)][2] for w in sub)
+                    if hit and tot > 0 and mat * 2 >= tot:
+                        t2 = _screen_span_text(screen, len(core), min(c[0] for c in hit), max(c[1] for c in hit))
+                        if t2 and any(ch.isalnum() for ch in t2):
+                            s.text = t2
+                if run is first_run and prefix and subs:
+                    subs[0].text = prefix + subs[0].text
+                if run is last_run and extra and subs:
+                    subs[-1].text += extra
+                out.extend(subs)
                 continue
             out.append(Segment(id=0, start=round(run[0][0], 3), end=round(run[-1][1], 3), text=text, ocr=screen))
     out.sort(key=lambda s: s.start)
