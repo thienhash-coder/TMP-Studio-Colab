@@ -1,5 +1,5 @@
 /* Mời tác giả cà phê: TMP Studio Colab miễn phí, ủng hộ hoàn toàn tự nguyện. Thông tin lấy từ /api/about (về sau chỉ sửa 1 chỗ). */
-import { api, copyText, el, icon, modalHead, openModal } from './core.js';
+import { api, copyText, el, icon, modalHead, openModal, S } from './core.js';
 
 let about = null;
 async function loadAbout() {
@@ -42,7 +42,8 @@ export async function viewAbout(main) {
   main.append(
     el('div', { class: 'page-head' },
       el('div', { class: 'page-head-text' }, el('div', { class: 'eyebrow', text: 'Giới thiệu' }), el('h1', { text: 'TMP Studio Colab' }),
-        el('p', { text: 'Công cụ miễn phí giúp người làm nội dung Việt dịch và lồng tiếng video Trung Quốc, chạy ngay trên máy của bạn.' }))),
+        el('p', { text: 'Công cụ miễn phí giúp người làm nội dung Việt dịch và lồng tiếng video Trung Quốc, chạy ngay trên máy của bạn.' }),
+        S.status && S.status.version ? el('p', { class: 'muted small', text: 'Phiên bản ' + S.status.version }) : null)),
     el('div', { class: 'panel about-coffee' }, card),
     el('div', { class: 'about-grid' },
       el('div', { class: 'panel' }, el('h3', { text: 'Dữ liệu của bạn ở đâu' }),

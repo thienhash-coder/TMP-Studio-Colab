@@ -573,6 +573,8 @@ export async function loadStatus() {
   try { S.status = await api('GET', '/api/status'); } catch (_) { S.status = null; }
   const dot = $('#sys-dot'), link = $('#sys-link');
   const s = S.status;
+  const ver = $('#rail-ver');
+  if (ver) ver.textContent = s && s.version ? 'v' + s.version : '';
   if (!dot) return;
   if (!s) { dot.className = 'sys-dot bad'; link.title = 'Mất kết nối với TMP Studio Colab'; return; }
   const ready = s.translator && s.translator.ready;
