@@ -24,6 +24,9 @@ VOLUNTARY = "Việc ủng hộ hoàn toàn tự nguyện, không ảnh hưởng 
 
 # hiện một lần sau khi cập nhật (Trang chủ, js/onboard.js): mới nhất trước, viết cho người dùng, không phải cho lập trình viên
 CHANGES = [
+    {"version": "0.6.0", "date": "11/2026", "items": [
+        "Studio có thêm nút Xóa câu (hình thùng rác, cạnh nút Tách câu): bấm là câu đó biến khỏi phụ đề, bấm Ctrl+Z để hoàn tác.",
+    ]},
     {"version": "0.5.0", "date": "11/2026", "items": [
         "Bản Colab: bước nhận dạng giọng nói chạy trên GPU Google Colab (mặc định T4) thay cho GPU trên máy — máy yếu vẫn dùng được large-v3.",
         "Dịch, lồng tiếng, Studio, OCR, ghép video vẫn chạy local như bản gốc; muốn dùng nhận dạng local thì đổi asr.backend thành local trong cấu hình.",

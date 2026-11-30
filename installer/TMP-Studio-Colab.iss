@@ -6,7 +6,7 @@
 ; File này MỚI VIẾT LẠI cho TMP Studio Colab 0.4.0 — chưa từng có trong repo trước đây, CHƯA ĐƯỢC KIỂM CHỨNG
 ; bằng một lần chạy release thật. Lần đầu chạy `release` trên máy Windows phải xem kỹ log của Inno Setup.
 #ifndef AppVersion
-  #define AppVersion "0.5.0"
+  #define AppVersion "0.6.0"
 #endif
 #ifndef StageDir
   #define StageDir "."
