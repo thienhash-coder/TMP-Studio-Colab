@@ -210,7 +210,8 @@ if (-not (Test-Path -LiteralPath $setupPs1)) {
     $wrap += "`$code = `$LASTEXITCODE`r`n"
     $wrap += "try { Stop-Transcript | Out-Null } catch {}`r`n"
     $wrap += "exit `$code`r`n"
-    [System.IO.File]::WriteAllText($wrapFile, $wrap, (New-Object System.Text.UTF8Encoding($false)))
+    # Ghi kèm BOM để PowerShell đọc đúng đường dẫn có dấu tiếng Việt
+    [System.IO.File]::WriteAllText($wrapFile, $wrap, (New-Object System.Text.UTF8Encoding($true)))
     $script:proc = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $wrapFile) -WindowStyle Hidden -PassThru
     $timer.Start()
 }
