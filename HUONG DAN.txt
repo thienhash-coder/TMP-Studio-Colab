@@ -18,10 +18,24 @@ Cả hai cách đều cần mạng Internet, lần đầu mất khoảng 5 đế
 Lần đầu chạy, tool tải thêm model hỗ trợ về máy, có hiện tiến độ.
 Cài xong có biểu tượng TMP Studio Colab trên màn hình nền.
 
-Cập nhật bản mới: giải nén đè lên đúng thư mục cũ rồi bấm đúp
-"Cai dat TMP Studio Colab.cmd" lần nữa. Video, cấu hình, key, giọng đã thu
-được giữ nguyên. Sau khi cập nhật, tắt hẳn tool rồi mở lại (tool đang chạy
+Cập nhật bản mới: video, cấu hình, key, giọng đã thu được giữ nguyên.
+- Bản .exe: chạy file cài bản mới, nó tự cài đè đúng thư mục cũ
+  (tool đang mở thì tự tắt trước).
+- Bản zip: giải nén đè lên đúng thư mục cũ rồi bấm đúp
+  "Cai dat TMP Studio Colab.cmd" lần nữa.
+Sau khi cập nhật, tắt hẳn tool rồi mở lại (tool đang chạy
 vẫn giữ bản cũ trong bộ nhớ).
+
+GỠ CÀI ĐẶT
+
+Cài bằng .exe: Cài đặt Windows > Ứng dụng > TMP Studio Colab >
+Gỡ cài đặt. Trình gỡ hỏi có giữ video, cấu hình không.
+
+MÁY CẦN CÓ
+
+Windows 10 hoặc 11 bản 64-bit, RAM từ 8 GB, ổ đĩa trống từ 8 GB.
+Card NVIDIA (GTX 1650 trở lên) giúp dựng video nhanh hơn nhiều;
+không có vẫn chạy được, chậm hơn.
 
 KÍCH HOẠT (miễn phí)
 
@@ -65,9 +79,12 @@ LƯU Ý
   tài khoản trên các nền tảng đó.
 - Nhật ký chạy nằm ở workspace/studio.log.
 
+GẶP LỖI
+
+Chụp màn hình cửa sổ cài đặt gửi cho tác giả. Đã mở được TMP Studio Colab thì xem Trang chủ, mục Máy đã sẵn sàng chưa.
+
 TẢI BẢN MỚI VÀ HỖ TRỢ
 
 - Tải tool: bot Telegram @tai_tool_free_bot, hoặc trang Releases trên GitHub
   (thienhash-coder/TMP-Studio-Colab).
-- Miễn phí. Thấy hữu ích thì mời tác giả ly cà phê:
-  Vietcombank 0341006970765 (NHU DINH HA).
+- Miễn phí. Thấy hữu ích thì mời tác giả ly cà phê: Vietcombank 0341006970765 (NHU DINH HA)
